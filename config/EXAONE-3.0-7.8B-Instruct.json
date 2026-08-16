@@ -1,0 +1,58 @@
+{
+    "type": "function",
+    "tenant": "t1",
+    "namespace": "ns1",
+    "name": "EXAONE-3.0-7.8B-Instruct",
+    "spec": {
+        "image": "vllm/vllm-openai:v0.9.0",
+        "commands": [
+            "--model",
+            "LGAI-EXAONE/EXAONE-3.0-7.8B-Instruct",
+            "--enforce-eager",
+            "--disable-custom-all-reduce",
+            "--trust-remote-code",
+            "--max-model-len",
+            "2000",
+            "--tensor-parallel-size=2"
+        ],
+        "resources": {
+            "CPU": 6000,
+            "Mem": 50000,
+            "GPU": {
+                "Type": "Any",
+                "Count": 2,
+                "vRam": 15000
+            }
+        },
+        "envs": [
+            [
+                "LD_LIBRARY_PATH",
+                "/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH"
+            ]
+        ],
+        "mounts": [
+            {
+                "hostpath": "/opt/inferx/cache",
+                "mountpath": "/root/.cache/huggingface"
+            }
+        ],
+        "endpoint": {
+            "path": "/v1/completions",
+            "port": 8000,
+            "schema": "Http"
+        },
+        "probe": {
+            "path": "/health",
+            "port": 8000,
+            "schema": "Http"
+        },
+        "api_type": {
+            "openai": {
+                "name": "LGAI-EXAONE/EXAONE-3.0-7.8B-Instruct",
+                "max_tokens": 1000,
+                "temperature": 0
+            }
+        },
+        "keepalive": "Blob"
+    }
+}

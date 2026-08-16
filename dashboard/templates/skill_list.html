@@ -1,0 +1,1167 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .skills-page-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #d7dee8;
+    }
+
+    .skills-page-nav a {
+        background: transparent;
+        color: #475569;
+        border: none;
+        border-radius: 0;
+        outline: none;
+        padding: 8px 6px 10px 6px;
+        text-decoration: none;
+        font-size: clamp(17px, 1.35vw, 20px);
+        font-weight: 600;
+        line-height: 1.15;
+        position: relative;
+        transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .skills-page-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -8px;
+        height: 2px;
+        background: transparent;
+        border-radius: 999px;
+    }
+
+    .skills-page-nav a:hover {
+        background: transparent;
+        color: #1f2937;
+    }
+
+    .skills-page-nav a.active {
+        background: transparent;
+        color: #be123c;
+    }
+
+    .skills-page-nav a.active::after {
+        background: #d64161;
+    }
+
+    .skills-page-nav a:focus-visible {
+        outline: 2px solid #f3b4c0;
+        outline-offset: 2px;
+    }
+
+    .skills-page {
+        display: grid;
+        gap: 24px;
+    }
+
+    .skills-section {
+        display: grid;
+        gap: 14px;
+    }
+
+    .skills-guide {
+        border: 1px solid #dbe3ef;
+        border-radius: 8px;
+        background: #f8fbff;
+        padding: 12px 16px;
+        display: grid;
+        gap: 8px;
+    }
+
+    .skills-guide-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .skills-guide h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #1f2937;
+    }
+
+    .skills-guide p {
+        margin: 0;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .skills-guide-steps {
+        margin: 0;
+        padding-left: 18px;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .skills-guide-values {
+        display: grid;
+        gap: 10px;
+    }
+
+    .skills-guide-row {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+    }
+
+    .skills-guide-row strong {
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .skills-guide-value {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background: #fff;
+        padding: 6px 8px 6px 10px;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .skills-guide-value-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .skills-guide-copy-btn {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 1px solid #c9d5e6;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex: 0 0 auto;
+        position: relative;
+    }
+
+    .skills-guide-copy-btn:hover {
+        background: #f6faff;
+        border-color: #afc2db;
+    }
+
+    .skills-guide-copy-btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        pointer-events: none;
+    }
+
+    .skills-guide-copy-btn::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 6px);
+        transform: translateX(-50%);
+        background: #111827;
+        color: #ffffff;
+        font-size: 11px;
+        line-height: 1.2;
+        padding: 3px 6px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .skills-guide-copy-btn:hover::after,
+    .skills-guide-copy-btn:focus-visible::after {
+        opacity: 1;
+    }
+
+    .skills-guide-copy-btn.copied {
+        border-color: #16a34a;
+        color: #166534;
+        background: #f0fdf4;
+    }
+
+    .skills-guide-note {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .skills-guide.expanded {
+        padding: 16px 18px;
+        gap: 12px;
+    }
+
+    .skills-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .skills-header h2 {
+        margin: 0;
+        font-size: 22px;
+        color: #1f2937;
+    }
+
+    .skills-subtitle {
+        margin: 4px 0 0 0;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .skills-empty {
+        padding: 14px 16px;
+        border: 1px solid #d7dee8;
+        border-radius: 4px;
+        background: #f8fbff;
+        color: #475569;
+    }
+
+    .skills-marketplace-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .skills-marketplace-search {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .skills-marketplace-search label {
+        display: grid;
+        gap: 6px;
+        color: #0f172a;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .skills-marketplace-search input {
+        min-width: 280px;
+        max-width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #b7c6dc;
+        border-radius: 4px;
+        background: #fff;
+        color: #1f2937;
+        font: inherit;
+    }
+
+    .skills-marketplace-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .skills-marketplace-toggle input {
+        margin: 0;
+        min-width: auto;
+    }
+
+    .skills-marketplace-pager {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .skill-card-alias {
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .skills-marketplace-table td {
+        vertical-align: top;
+    }
+
+    .skills-marketplace-description {
+        color: #334155;
+        min-width: 280px;
+    }
+
+    .skills-marketplace-description {
+        text-align: left !important;
+    }
+
+    .skill-visibility-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 6px;
+    }
+
+    .skill-visibility-badge.published {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .skill-visibility-badge.unpublished {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .skills-readonly-note {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .subscription-row-edit[hidden],
+    .skill-subscribe-modal[hidden] {
+        display: none;
+    }
+
+    .subscription-alias-editor {
+        display: grid;
+        gap: 8px;
+        min-width: 240px;
+    }
+
+    .subscription-alias-editor input,
+    .skill-subscribe-form input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 1px solid #b7c6dc;
+        border-radius: 4px;
+        background: #fff;
+        color: #1f2937;
+        font: inherit;
+    }
+
+    .subscription-inline-actions,
+    .skill-subscribe-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .skill-validation-error {
+        color: #b91c1c;
+        font-size: 13px;
+    }
+
+    .skill-validation-hint {
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .skill-subscribe-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 1000;
+    }
+
+    .skill-subscribe-dialog {
+        width: min(100%, 480px);
+        background: #fff;
+        border-radius: 6px;
+        border: 1px solid #d7dee8;
+        padding: 18px;
+        display: grid;
+        gap: 14px;
+        box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18);
+    }
+
+    .skill-subscribe-dialog h3 {
+        margin: 0;
+        font-size: 20px;
+        color: #111827;
+    }
+
+    .skill-subscribe-form {
+        display: grid;
+        gap: 12px;
+    }
+
+    .skill-subscribe-form label {
+        display: block;
+        margin-bottom: 6px;
+        color: #0f172a;
+        font-weight: 600;
+    }
+
+    .skill-subscribe-form p {
+        margin: 0;
+    }
+
+    .skill-subscribe-meta {
+        color: #475569;
+        font-size: 14px;
+    }
+</style>
+
+{% set current_view = skills_view | default('my_skills') %}
+
+<div class="skills-page">
+    <nav class="skills-page-nav" aria-label="Skills pages">
+        <a href="{{ url_for('prefix.ListSkills') }}" class="{% if current_view == 'my_skills' %}active{% endif %}">My Skills</a>
+        <a href="{{ url_for('prefix.SkillMarketplace') }}" class="{% if current_view == 'marketplace' %}active{% endif %}">Public</a>
+    </nav>
+
+    <section class="skills-guide">
+        <div class="skills-guide-header">
+            <h2>How to Use Skills Through MCP</h2>
+            <button id="skills-guide-toggle" class="ix-btn secondary" type="button" aria-expanded="false" aria-controls="skills-guide-body">Show</button>
+        </div>
+        <div id="skills-guide-body" hidden>
+            <p>To use skills in agents such as OpenCode or OpenClaw, first subscribe the skills you want exposed to tenant <strong>{{ active_tenant }}</strong>, then configure your agent with the InferX MCP server URL and API key.</p>
+            <ol class="skills-guide-steps">
+                <li>Subscribe a skill from the `Public` tab or your own skills.</li>
+                <li>Configure your MCP client or agent with the MCP server URL below.</li>
+                <li>Use the API key below when you config agent for authentication.</li>
+            </ol>
+            <div class="skills-guide-values">
+                <div class="skills-guide-row">
+                    <strong>MCP URL</strong>
+                    <div class="skills-guide-value">
+                        <span class="skills-guide-value-text">{{ mcp_server_url }}</span>
+                        <button
+                            type="button"
+                            class="skills-guide-copy-btn"
+                            data-copy-value="{{ mcp_server_url }}"
+                            data-tooltip="Copy"
+                            aria-label="Copy MCP URL"
+                            title="Copy MCP URL"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="9" width="10" height="10"></rect>
+                                <rect x="5" y="5" width="10" height="10"></rect>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="skills-guide-row">
+                    <strong>API Key</strong>
+                    <div class="skills-guide-value">
+                        <span class="skills-guide-value-text">{{ mcp_api_key_display }}</span>
+                        <button
+                            type="button"
+                            class="skills-guide-copy-btn"
+                            data-copy-value="{{ mcp_api_key_value if mcp_api_key_copyable else mcp_api_key_display }}"
+                            data-tooltip="Copy"
+                            aria-label="Copy API key"
+                            title="Copy API key"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="9" width="10" height="10"></rect>
+                                <rect x="5" y="5" width="10" height="10"></rect>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if current_view == 'my_skills' %}
+    <section class="skills-section">
+        <div class="skills-header">
+            <div>
+                <h2>My Own Skills</h2>
+                <p class="skills-subtitle">Skills you own under tenant <strong>{{ active_tenant }}</strong>.</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <a class="ix-btn secondary" href="{{ url_for('prefix.InferXAgent') }}">InferX Agent</a>
+                <a class="ix-btn" href="{{ url_for('prefix.SkillCreate') }}">Create Skill</a>
+            </div>
+        </div>
+
+        {% if my_skills %}
+        <table class="ix-table">
+            <thead>
+                <tr>
+                    <th>Namespace</th>
+                    <th>Name</th>
+                    <th>Model</th>
+                    <th>MCP</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for skill in my_skills %}
+                <tr
+                    data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                    data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                    data-skillname="{{ skill.get('skillname') }}"
+                >
+                    <td>{{ skill.get('owner_namespace') }}</td>
+                    <td><a href="{{ url_for('prefix.SkillDetail', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}">{{ skill.get('skillname') }}</a></td>
+                    <td>{{ skill.get('template_display_name') }}</td>
+                    <td>
+                        <div class="skill-card-alias" data-role="alias-display">
+                            {% if skill.get('is_subscribed') and skill.get('tool_alias') %}
+                            Exposed as <strong>{{ skill.get('tool_alias') }}</strong>
+                            {% else %}
+                            Not exposed
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>{{ 'Published' if skill.get('is_published') else 'Unpublished' }}</td>
+                    <td>
+                        <div class="ix-row-actions">
+                            {% if can_manage_subscriptions %}
+                            {% if skill.get('is_subscribed') %}
+                            <button
+                                class="ix-btn danger"
+                                type="button"
+                                data-action="unsubscribe-marketplace"
+                                data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                                data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                                data-skillname="{{ skill.get('skillname') }}"
+                            >
+                                Unsubscribe
+                            </button>
+                            {% else %}
+                            <button
+                                class="ix-btn"
+                                type="button"
+                                data-action="open-subscribe-modal"
+                                data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                                data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                                data-skillname="{{ skill.get('skillname') }}"
+                            >
+                                Subscribe
+                            </button>
+                            {% endif %}
+                            {% endif %}
+                            {% if is_inferx_admin %}
+                            {% if skill.get('is_published') %}
+                            <form method="post" action="{{ url_for('prefix.SkillUnpublish', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}">
+                                <button class="ix-btn secondary" type="submit">Unpublish</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('prefix.SkillPublish', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}">
+                                <button class="ix-btn secondary" type="submit">Publish</button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                            <form method="post" action="{{ url_for('prefix.SkillDelete', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}" onsubmit="return confirm('Delete this skill?');">
+                                <button class="ix-btn danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="skills-empty">You have no skills yet. Create your first skill.</div>
+        {% endif %}
+    </section>
+    <section class="skills-section" id="skills-subscriptions">
+        <div class="skills-header">
+            <div>
+                <h2>My Subscribed Skills</h2>
+                <p class="skills-subtitle">Skills currently exposed to tenant <strong>{{ active_tenant }}</strong> through MCP subscriptions.</p>
+            </div>
+        </div>
+
+        {% if subscriptions %}
+        <table class="ix-table">
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Owner</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in subscriptions %}
+                <tr
+                    data-role="subscription-row"
+                    data-owner-tenant="{{ row.get('owner_tenant') }}"
+                    data-owner-namespace="{{ row.get('owner_namespace') }}"
+                    data-skillname="{{ row.get('skillname') }}"
+                    data-tool-alias="{{ row.get('tool_alias') }}"
+                >
+                    <td>
+                        <a href="{{ url_for('prefix.SkillDetail', owner=row.get('owner_tenant'), ns=row.get('owner_namespace'), name=row.get('skillname')) }}">{{ row.get('skillname') }}</a>
+                    </td>
+                    <td>{{ row.get('owner_tenant') }}/{{ row.get('owner_namespace') }}</td>
+                    <td class="skills-marketplace-description">{{ row.get('description') or '—' }}</td>
+                    <td>
+                        {% if can_manage_subscriptions %}
+                        <div class="ix-row-actions">
+                            <button class="ix-btn danger" type="button" data-action="unsubscribe-subscription">Unsubscribe</button>
+                        </div>
+                        {% else %}
+                        <span class="skills-readonly-note">Read-only</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="skills-empty">No active subscriptions.</div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if current_view == 'marketplace' %}
+    <section class="skills-section" id="skills-marketplace">
+        <div class="skills-header">
+            <div>
+                <h2>Public</h2>
+                <p class="skills-subtitle">
+                    {% if is_inferx_admin and marketplace_include_unpublished %}
+                    Published and unpublished functions from all tenants. Subscribe to expose selected functions to your tenant.
+                    {% else %}
+                    Published functions from all tenants. Subscribe to expose selected external functions to your tenant.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="skills-marketplace-controls">
+            <form method="get" action="{{ url_for('prefix.SkillMarketplace') }}" class="skills-marketplace-search">
+                <label>
+                    Search
+                    <input
+                        type="search"
+                        name="keyword"
+                        value="{{ marketplace_keyword or '' }}"
+                        placeholder="Search by function, owner, namespace, or description"
+                    >
+                </label>
+                <input type="hidden" name="page" value="1">
+                <input type="hidden" name="page_size" value="{{ marketplace_page_size or 24 }}">
+                {% if is_inferx_admin %}
+                <label class="skills-marketplace-toggle">
+                    <input type="checkbox" name="include_unpublished" value="1" {% if marketplace_include_unpublished %}checked{% endif %}>
+                    Show unpublished
+                </label>
+                {% endif %}
+                <button class="ix-btn" type="submit">Apply</button>
+                {% if marketplace_keyword %}
+                <a class="ix-btn secondary" href="{% if is_inferx_admin and marketplace_include_unpublished %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24, include_unpublished=1) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24) }}{% endif %}">Clear</a>
+                {% endif %}
+            </form>
+            <div class="skills-marketplace-pager">
+                <span>Page {{ marketplace_page or 1 }}</span>
+                {% if (marketplace_page or 1) > 1 %}
+                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% endif %}">Previous</a>
+                {% endif %}
+                {% if marketplace_has_next %}
+                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% endif %}">Next</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if marketplace_skills %}
+        <table class="ix-table skills-marketplace-table">
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Owner</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for skill in marketplace_skills %}
+                <tr
+                    data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                    data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                    data-skillname="{{ skill.get('skillname') }}"
+                >
+                    <td>
+                        <a href="{{ url_for('prefix.SkillDetail', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}">{{ skill.get('skillname') }}</a>
+                    </td>
+                    <td>{{ skill.get('owner_tenant') }}/{{ skill.get('owner_namespace') }}</td>
+                    <td class="skills-marketplace-description">{{ skill.get('description') or '—' }}</td>
+                    <td>
+                        <div>
+                            <span class="skill-visibility-badge {{ 'published' if skill.get('is_published') else 'unpublished' }}">
+                                {{ 'Published' if skill.get('is_published') else 'Unpublished' }}
+                            </span>
+                        </div>
+                        <div class="skill-card-alias" data-role="alias-display">
+                            {% if skill.get('is_subscribed') and skill.get('tool_alias') %}
+                            Subscribed as <strong>{{ skill.get('tool_alias') }}</strong>
+                            {% else %}
+                            Not subscribed
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if can_manage_subscriptions %}
+                        <div class="ix-row-actions">
+                            {% if skill.get('is_subscribed') %}
+                            <button
+                                class="ix-btn danger"
+                                type="button"
+                                data-action="unsubscribe-marketplace"
+                                data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                                data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                                data-skillname="{{ skill.get('skillname') }}"
+                            >
+                                Unsubscribe
+                            </button>
+                            {% else %}
+                            <button
+                                class="ix-btn"
+                                type="button"
+                                data-action="open-subscribe-modal"
+                                data-owner-tenant="{{ skill.get('owner_tenant') }}"
+                                data-owner-namespace="{{ skill.get('owner_namespace') }}"
+                                data-skillname="{{ skill.get('skillname') }}"
+                            >
+                                Subscribe
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="skills-readonly-note">Read-only</div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="skills-empty">{% if is_inferx_admin and marketplace_include_unpublished %}No skills are currently available.{% else %}No published skills are currently available.{% endif %}</div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+
+<script>
+    (function () {
+        const guideEl = document.querySelector('.skills-guide');
+        const guideToggleBtn = document.getElementById('skills-guide-toggle');
+        const guideBodyEl = document.getElementById('skills-guide-body');
+        if (!guideEl || !guideToggleBtn || !guideBodyEl) return;
+
+        async function copyGuideValue(button) {
+            const text = String(button?.dataset?.copyValue || '');
+            if (!text) return;
+            const defaultTooltip = String(button.getAttribute('data-default-tooltip') || button.getAttribute('data-tooltip') || 'Copy');
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (_) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+
+            button.classList.add('copied');
+            button.setAttribute('data-tooltip', 'Copied');
+            window.setTimeout(() => {
+                button.classList.remove('copied');
+                button.setAttribute('data-tooltip', defaultTooltip);
+            }, 1200);
+        }
+
+        const setGuideVisible = (visible) => {
+            guideBodyEl.hidden = !visible;
+            guideEl.classList.toggle('expanded', visible);
+            guideToggleBtn.textContent = visible ? 'Hide' : 'Show';
+            guideToggleBtn.setAttribute('aria-expanded', visible ? 'true' : 'false');
+        };
+
+        setGuideVisible(false);
+        guideEl.querySelectorAll('.skills-guide-copy-btn').forEach((button) => {
+            if (!button.hasAttribute('data-default-tooltip')) {
+                button.setAttribute('data-default-tooltip', button.getAttribute('data-tooltip') || 'Copy');
+            }
+        });
+        guideToggleBtn.addEventListener('click', () => {
+            setGuideVisible(!!guideBodyEl.hidden);
+        });
+        guideEl.querySelectorAll('.skills-guide-copy-btn').forEach((button) => {
+            button.addEventListener('click', () => copyGuideValue(button));
+        });
+    })();
+</script>
+
+{% if can_manage_subscriptions %}
+<div id="skill-subscribe-modal" class="skill-subscribe-modal" hidden>
+    <div class="skill-subscribe-dialog" role="dialog" aria-modal="true" aria-labelledby="skill-subscribe-modal-title">
+        <div>
+            <h3 id="skill-subscribe-modal-title">Subscribe to Skill</h3>
+            <p id="skill-subscribe-modal-skill" class="skill-subscribe-meta"></p>
+        </div>
+        <div class="skill-subscribe-form">
+            <div>
+                <label for="skill-subscribe-alias-input">Tool alias</label>
+                <input id="skill-subscribe-alias-input" type="text" value="">
+                <p class="skill-validation-hint">Agents will call this skill as "<span id="skill-subscribe-alias-preview"></span>"</p>
+                <div id="skill-subscribe-alias-error" class="skill-validation-error"></div>
+            </div>
+            <div class="skill-subscribe-actions">
+                <button id="skill-subscribe-confirm-btn" class="ix-btn" type="button" disabled>Subscribe</button>
+                <button id="skill-subscribe-cancel-btn" class="ix-btn secondary" type="button">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const canManage = {{ can_manage_subscriptions | tojson }};
+        if (!canManage) return;
+
+        const subscribeUrl = {{ url_for('prefix.SkillSubscriptionSubscribe') | tojson }};
+        const unsubscribeUrl = {{ url_for('prefix.SkillSubscriptionUnsubscribe') | tojson }};
+        const updateAliasUrl = {{ url_for('prefix.SkillSubscriptionUpdateAlias') | tojson }};
+
+        const subscriptionsRoot = document.getElementById('skills-subscriptions');
+        const modal = document.getElementById('skill-subscribe-modal');
+        const modalSkillText = document.getElementById('skill-subscribe-modal-skill');
+        const modalAliasInput = document.getElementById('skill-subscribe-alias-input');
+        const modalAliasPreview = document.getElementById('skill-subscribe-alias-preview');
+        const modalAliasError = document.getElementById('skill-subscribe-alias-error');
+        const modalConfirmBtn = document.getElementById('skill-subscribe-confirm-btn');
+        const modalCancelBtn = document.getElementById('skill-subscribe-cancel-btn');
+
+        let modalState = null;
+
+        function parseJsonResponse(response) {
+            return response.text().then((text) => {
+                let payload = null;
+                try {
+                    payload = text ? JSON.parse(text) : null;
+                } catch (_) {
+                    payload = null;
+                }
+                if (!response.ok) {
+                    const message = (payload && (payload.error || payload.message)) || text || `HTTP ${response.status}`;
+                    throw new Error(message);
+                }
+                return payload;
+            });
+        }
+
+        function isAliasFormatValid(alias) {
+            return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(alias);
+        }
+
+        function setSkillSubscribed(ownerTenant, ownerNamespace, skillname, alias) {
+            const rows = document.querySelectorAll(
+                `[data-owner-tenant="${CSS.escape(ownerTenant)}"][data-owner-namespace="${CSS.escape(ownerNamespace)}"][data-skillname="${CSS.escape(skillname)}"]`
+            );
+            rows.forEach((row) => {
+                const aliasDisplay = row.querySelector('[data-role="alias-display"]');
+                if (aliasDisplay) {
+                    aliasDisplay.innerHTML = alias ? `Exposed as <strong>${alias}</strong>` : 'Not exposed';
+                    if (row.closest('#skills-marketplace')) {
+                        aliasDisplay.innerHTML = alias ? `Subscribed as <strong>${alias}</strong>` : 'Not subscribed';
+                    }
+                }
+
+                const actions = row.querySelector('.ix-row-actions');
+                if (!actions) return;
+                const subscribeButton = actions.querySelector('button[data-action="open-subscribe-modal"], button[data-action="unsubscribe-marketplace"]');
+                if (!subscribeButton) return;
+
+                subscribeButton.className = alias ? 'ix-btn danger' : 'ix-btn';
+                subscribeButton.dataset.action = alias ? 'unsubscribe-marketplace' : 'open-subscribe-modal';
+                subscribeButton.dataset.ownerTenant = ownerTenant;
+                subscribeButton.dataset.ownerNamespace = ownerNamespace;
+                subscribeButton.dataset.skillname = skillname;
+                subscribeButton.textContent = alias ? 'Unsubscribe' : 'Subscribe';
+            });
+        }
+
+        function removeSubscriptionRow(ownerTenant, ownerNamespace, skillname) {
+            if (!subscriptionsRoot) return;
+            const row = subscriptionsRoot.querySelector(
+                `[data-role="subscription-row"][data-owner-tenant="${CSS.escape(ownerTenant)}"][data-owner-namespace="${CSS.escape(ownerNamespace)}"][data-skillname="${CSS.escape(skillname)}"]`
+            );
+            if (row) row.remove();
+        }
+
+        function upsertSubscriptionRow(payload) {
+            if (!subscriptionsRoot) return;
+            const ownerTenant = String(payload.owner_tenant || '');
+            const ownerNamespace = String(payload.owner_namespace || '');
+            const skillname = String(payload.skillname || '');
+            const alias = String(payload.tool_alias || '');
+            const row = subscriptionsRoot.querySelector(
+                `[data-role="subscription-row"][data-owner-tenant="${CSS.escape(ownerTenant)}"][data-owner-namespace="${CSS.escape(ownerNamespace)}"][data-skillname="${CSS.escape(skillname)}"]`
+            );
+            if (row) {
+                row.dataset.toolAlias = alias;
+                const readNode = row.querySelector('[data-role="alias-read"]');
+                if (readNode) readNode.textContent = alias;
+                const inputNode = row.querySelector('[data-role="alias-input"]');
+                if (inputNode) inputNode.value = alias;
+                return;
+            }
+            window.location.reload();
+        }
+
+        function setModalValidation(valid, message) {
+            if (modalAliasPreview) modalAliasPreview.textContent = String(modalAliasInput.value || '').trim().toLowerCase();
+            if (modalAliasError) modalAliasError.textContent = message || '';
+            if (modalConfirmBtn) modalConfirmBtn.disabled = !valid;
+            if (modalState) modalState.valid = !!valid;
+        }
+
+        function setInlineValidation(row, valid, message) {
+            const aliasError = row?.querySelector('[data-role="alias-error"]');
+            const saveButton = row?.querySelector('button[data-action="save-alias"]');
+            if (aliasError) aliasError.textContent = message || '';
+            if (saveButton) saveButton.disabled = !valid;
+        }
+
+        function scheduleModalValidation() {
+            const alias = String(modalAliasInput.value || '').trim();
+            if (modalAliasPreview) modalAliasPreview.textContent = alias.toLowerCase();
+            if (!isAliasFormatValid(alias)) {
+                setModalValidation(false, 'Alias may contain only letters, numbers, hyphens, underscores, and periods.');
+                return;
+            }
+            setModalValidation(true, '');
+        }
+
+        function openSubscribeModal(ownerTenant, ownerNamespace, skillname) {
+            modalState = {
+                ownerTenant,
+                ownerNamespace,
+                skillname,
+                valid: false,
+            };
+            modalSkillText.textContent = `${ownerTenant}/${ownerNamespace}/${skillname}`;
+            modalAliasInput.value = `${skillname}.${ownerNamespace}.${ownerTenant}`;
+            setModalValidation(false, '');
+            modal.hidden = false;
+            scheduleModalValidation();
+            window.setTimeout(() => modalAliasInput.focus(), 0);
+        }
+
+        function scheduleInlineAliasValidation(row) {
+            const aliasInput = row?.querySelector('[data-role="alias-input"]');
+            const alias = String(aliasInput?.value || '').trim();
+            if (!isAliasFormatValid(alias)) {
+                setInlineValidation(row, false, 'Alias may contain only letters, numbers, hyphens, underscores, and periods.');
+                return;
+            }
+            setInlineValidation(row, true, '');
+        }
+
+        function closeSubscribeModal() {
+            modal.hidden = true;
+            modalState = null;
+            modalAliasInput.value = '';
+            modalAliasError.textContent = '';
+            modalConfirmBtn.disabled = true;
+        }
+
+        function submitSubscription(ownerTenant, ownerNamespace, skillname, alias) {
+            return fetch(subscribeUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner_tenant: ownerTenant,
+                    owner_namespace: ownerNamespace,
+                    skillname,
+                    tool_alias: alias,
+                }),
+            }).then(parseJsonResponse);
+        }
+
+        function unsubscribeSkill(ownerTenant, ownerNamespace, skillname) {
+            return fetch(unsubscribeUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner_tenant: ownerTenant,
+                    owner_namespace: ownerNamespace,
+                    skillname,
+                }),
+            }).then(parseJsonResponse);
+        }
+
+        function saveAlias(ownerTenant, ownerNamespace, skillname, alias) {
+            return fetch(updateAliasUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner_tenant: ownerTenant,
+                    owner_namespace: ownerNamespace,
+                    skillname,
+                    tool_alias: alias,
+                }),
+            }).then(parseJsonResponse);
+        }
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            const ownerTenant = button.dataset.ownerTenant || '';
+            const ownerNamespace = button.dataset.ownerNamespace || '';
+            const skillname = button.dataset.skillname || '';
+            if (button.dataset.action === 'open-subscribe-modal') {
+                openSubscribeModal(ownerTenant, ownerNamespace, skillname);
+            } else if (button.dataset.action === 'unsubscribe-marketplace') {
+                if (!window.confirm('Unsubscribe from this function?')) return;
+                unsubscribeSkill(ownerTenant, ownerNamespace, skillname)
+                    .then(() => {
+                        setSkillSubscribed(ownerTenant, ownerNamespace, skillname, '');
+                        removeSubscriptionRow(ownerTenant, ownerNamespace, skillname);
+                        window.location.reload();
+                    })
+                    .catch((error) => {
+                        window.alert(error.message || 'Failed to unsubscribe');
+                    });
+            }
+        });
+
+        subscriptionsRoot?.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            const row = button.closest('[data-role="subscription-row"]');
+            if (!row) return;
+            const ownerTenant = row.dataset.ownerTenant || '';
+            const ownerNamespace = row.dataset.ownerNamespace || '';
+            const skillname = row.dataset.skillname || '';
+            const aliasRead = row.querySelector('[data-role="alias-read"]');
+            const aliasEdit = row.querySelector('[data-role="alias-edit"]');
+            const aliasInput = row.querySelector('[data-role="alias-input"]');
+            const aliasError = row.querySelector('[data-role="alias-error"]');
+
+            if (button.dataset.action === 'edit-alias') {
+                if (aliasRead) aliasRead.hidden = true;
+                if (aliasEdit) aliasEdit.hidden = false;
+                if (aliasError) aliasError.textContent = '';
+                if (aliasInput) {
+                    aliasInput.value = row.dataset.toolAlias || aliasInput.value || '';
+                    aliasInput.focus();
+                }
+                setInlineValidation(row, isAliasFormatValid(String(aliasInput?.value || '').trim()), '');
+                scheduleInlineAliasValidation(row);
+                return;
+            }
+
+            if (button.dataset.action === 'cancel-alias') {
+                if (aliasRead) aliasRead.hidden = false;
+                if (aliasEdit) aliasEdit.hidden = true;
+                if (aliasError) aliasError.textContent = '';
+                if (aliasInput) aliasInput.value = row.dataset.toolAlias || '';
+                return;
+            }
+
+            if (button.dataset.action === 'save-alias') {
+                const alias = String(aliasInput?.value || '').trim().toLowerCase();
+                if (!isAliasFormatValid(alias)) {
+                    if (aliasError) aliasError.textContent = 'Alias may contain only letters, numbers, hyphens, underscores, and periods.';
+                    return;
+                }
+                if (aliasError) aliasError.textContent = '';
+                saveAlias(ownerTenant, ownerNamespace, skillname, alias)
+                    .then((payload) => {
+                        row.dataset.toolAlias = payload.tool_alias || '';
+                        if (aliasRead) {
+                            aliasRead.textContent = payload.tool_alias || '';
+                            aliasRead.hidden = false;
+                        }
+                        if (aliasEdit) aliasEdit.hidden = true;
+                        if (aliasInput) aliasInput.value = payload.tool_alias || '';
+                        setSkillSubscribed(ownerTenant, ownerNamespace, skillname, payload.tool_alias || '');
+                    })
+                    .catch((error) => {
+                        if (aliasError) aliasError.textContent = error.message || 'Failed to update alias';
+                    });
+                return;
+            }
+
+            if (button.dataset.action === 'unsubscribe-subscription') {
+                if (!window.confirm('Unsubscribe from this function?')) return;
+                unsubscribeSkill(ownerTenant, ownerNamespace, skillname)
+                    .then(() => {
+                        setSkillSubscribed(ownerTenant, ownerNamespace, skillname, '');
+                        row.remove();
+                        window.location.reload();
+                    })
+                    .catch((error) => {
+                        window.alert(error.message || 'Failed to unsubscribe');
+                    });
+            }
+        });
+
+        subscriptionsRoot?.addEventListener('input', (event) => {
+            const input = event.target.closest('[data-role="alias-input"]');
+            if (!input) return;
+            const row = input.closest('[data-role="subscription-row"]');
+            if (!row) return;
+            scheduleInlineAliasValidation(row);
+        });
+
+        modalAliasInput?.addEventListener('input', scheduleModalValidation);
+        modalCancelBtn?.addEventListener('click', closeSubscribeModal);
+        modal?.addEventListener('click', (event) => {
+            if (event.target === modal) closeSubscribeModal();
+        });
+        modalConfirmBtn?.addEventListener('click', () => {
+            if (!modalState || !modalState.valid) return;
+            const ownerTenant = modalState.ownerTenant;
+            const ownerNamespace = modalState.ownerNamespace;
+            const skillname = modalState.skillname;
+            const alias = String(modalAliasInput.value || '').trim().toLowerCase();
+            submitSubscription(ownerTenant, ownerNamespace, skillname, alias)
+                .then((payload) => {
+                    closeSubscribeModal();
+                    setSkillSubscribed(ownerTenant, ownerNamespace, skillname, payload.tool_alias || alias);
+                    upsertSubscriptionRow(payload);
+                })
+                .catch((error) => {
+                    setModalValidation(false, error.message || 'Failed to subscribe');
+                });
+        });
+    }());
+</script>
+{% endif %}
+{% endblock %}

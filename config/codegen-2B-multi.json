@@ -1,0 +1,60 @@
+{
+    "type": "function",
+    "tenant": "public",
+    "namespace": "Salesforce",
+    "name": "codegen-2B-multi",
+    "object": {
+        "spec": {
+            "image": "vllm-openai-upgraded:v0.1.0",
+            "entrypoint": [
+                "/usr/bin/python3"
+            ],
+            "commands": [
+                "/usr/lib/run_model.py",
+                "Salesforce/codegen-2B-multi",
+                "200"
+            ],
+            "resources": {
+                "CPU": 20000,
+                "Mem": 12000,
+                "GPU": {
+                    "Type": "Any",
+                    "Count": 1,
+                    "vRam": 13000
+                }
+            },
+            "envs": [
+                [
+                    "LD_LIBRARY_PATH",
+                    "/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH"
+                ]
+            ],
+            "mounts": [
+                {
+                    "hostpath": "/opt/inferx/cache",
+                    "mountpath": "/root/.cache/huggingface"
+                }
+            ],
+            "endpoint": {
+                "port": 8000,
+                "schema": "Http",
+                "probe": "/health"
+            },
+            "sample_query": {
+                "apiType": "standard",
+                "prompt": "def hello_world():",
+                "path": "v1/completions",
+                "body": {
+                    "model": "N/A",
+                    "max_tokens": "200",
+                    "temperature": "0"
+                }
+            },
+            "standby": {
+                "gpu": "Blob",
+                "pageable": "Blob",
+                "pinned": "Blob"
+            }
+        }
+    }
+}

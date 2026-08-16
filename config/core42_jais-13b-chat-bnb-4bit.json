@@ -1,0 +1,59 @@
+{
+    "type": "function",
+    "tenant": "t1",
+    "namespace": "ns1",
+    "name": "core42_jais-13b-chat-bnb-4bit",
+    "object": {
+        "spec": {
+            "image": "vllm/vllm-openai:v0.9.0",
+            "commands": [
+                "--model",
+                "jwnder/core42_jais-13b-chat-bnb-4bit",
+                "--enforce-eager",
+                "--disable-custom-all-reduce",
+                "--trust-remote-code",
+                "--max-model-len",
+                "2000"
+            ],
+            "resources": {
+                "CPU": 6000,
+                "Mem": 20000,
+                "GPU": {
+                    "Type": "Any",
+                    "Count": 1,
+                    "vRam": 15000
+                }
+            },
+            "envs": [
+                [
+                    "LD_LIBRARY_PATH",
+                    "/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH"
+                ]
+            ],
+            "mounts": [
+                {
+                    "hostpath": "/opt/inferx/cache",
+                    "mountpath": "/root/.cache/huggingface"
+                }
+            ],
+            "endpoint": {
+                "path": "/v1/completions",
+                "port": 8000,
+                "schema": "Http"
+            },
+            "probe": {
+                "path": "/health",
+                "port": 8000,
+                "schema": "Http"
+            },
+            "api_type": {
+                "openai": {
+                    "name": "jwnder/core42_jais-13b-chat-bnb-4bit",
+                    "max_tokens": 1000,
+                    "temperature": 0
+                }
+            },
+            "keepalive": "Blob"
+        }
+    }
+}

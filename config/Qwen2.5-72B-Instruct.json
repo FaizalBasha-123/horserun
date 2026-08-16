@@ -1,0 +1,92 @@
+{
+    "type": "function",
+    "tenant": "public",
+    "namespace": "Qwen",
+    "name": "Qwen2.5-72B-Instruct",
+    "object": {
+        "spec": {
+            "image": "vllm/vllm-openai:v0.9.0",
+            "commands": [
+                "--model",
+                "Qwen/Qwen2.5-72B-Instruct",
+                "--trust-remote-code",
+                "--gpu-memory-utilization",
+                "0.95",
+                "--max-model-len",
+                "2000",
+                "--tensor-parallel-size=4"
+            ],
+            "resources": {
+                "CPU": 20000,
+                "Mem": 80000,
+                "GPU": {
+                    "Type": "Any",
+                    "Count": 4,
+                    "vRam": 60000
+                }
+            },
+            "envs": [
+                [
+                    "LD_LIBRARY_PATH",
+                    "/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH"
+                ],
+                [
+                    "VLLM_CUDART_SO_PATH",
+                    "/usr/local/cuda-12.1/targets/x86_64-linux/lib/libcudart.so.12"
+                ],
+                [
+                    "HF_HUB_OFFLINE",
+                    "1"
+                ],
+                [
+                    "TRANSFORMERS_OFFLINE",
+                    "1"
+                ]
+            ],
+            "mounts": [
+                {
+                    "hostpath": "/opt/inferx/cache",
+                    "mountpath": "/root/.cache/huggingface"
+                }
+            ],
+            "endpoint": {
+                "port": 8000,
+                "schema": "Http",
+                "probe": "/health"
+            },
+            "sample_query": {
+                "apiType": "text2text",
+                "prompt": "write a quick sort algorithm.",
+                "prompts": [
+                    "Write a Python function that computes Fibonacci numbers. Explain time complexity.",
+                    "Translate the following Chinese text to English: 今天天气很好。",
+                    "Explain general relativity in simple language.",
+                    "Write a legal contract clause about liability and indemnification.",
+                    "Summarize the plot of a fantasy novel involving dragons.",
+                    "Solve this calculus integral: ∫ x^3 log(x) dx",
+                    "Generate a JSON schema describing a user profile.",
+                    "Explain why emojis like 😀🔥🚀 represent byte-level tokens."
+                ],
+                "path": "v1/completions",
+                "body": {
+                    "model": "Qwen/Qwen2.5-72B-Instruct",
+                    "max_tokens": "1000",
+                    "temperature": "0",
+                    "stream": "true"
+                }
+            },
+            "standby": {
+                "gpu": "Mem",
+                "pageable": "File",
+                "pinned": "File"
+            },
+            "policy": {
+                "Link": {
+                    "objType": "funcpolicy",
+                    "namespace": "system",
+                    "name": "funcpolicy_4GPU"
+                }
+            }
+        }
+    }
+}

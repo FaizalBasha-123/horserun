@@ -1,0 +1,85 @@
+{
+    "type": "function",
+    "tenant": "public",
+    "namespace": "Qwen",
+    "name": "Qwen2.5-7B-Instruct-1M",
+    "object": {
+        "spec": {
+            "image": "vllm/vllm-openai:v0.10.0",
+            "commands": [
+                "--model",
+                "Qwen/Qwen2.5-7B-Instruct-1M",
+                "--disable-custom-all-reduce",
+                "--trust-remote-code",
+                "--uvicorn-log-level",
+                "warning",
+                "--async-scheduling",
+                "--max-model-len",
+                "2000",
+                "--tensor-parallel-size=2"
+            ],
+            "resources": {
+                "CPU": 20000,
+                "Mem": 60000,
+                "GPU": {
+                    "Type": "Any",
+                    "Count": 2,
+                    "vRam": 12200
+                }
+            },
+            "envs": [
+                [
+                    "LD_LIBRARY_PATH",
+                    "/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH"
+                ],
+                [
+                    "VLLM_CUDART_SO_PATH",
+                    "/usr/local/cuda-12.1/targets/x86_64-linux/lib/libcudart.so.12"
+                ]
+            ],
+            "mounts": [
+                {
+                    "hostpath": "/opt/inferx/cache",
+                    "mountpath": "/root/.cache/huggingface"
+                }
+            ],
+            "endpoint": {
+                "port": 8000,
+                "schema": "Http",
+                "probe": "/health"
+            },
+            "sample_query": {
+                "apiType": "text2text",
+                "prompt": "Give me a short introduction to large language model.",
+                "path": "v1/completions",
+                "body": {
+                    "model": "Qwen/Qwen2.5-7B-Instruct-1M",
+                    "max_tokens": "1000",
+                    "temperature": "0",
+                    "stream": "true"
+                }
+            },
+            "standby": {
+                "gpu": "Mem",
+                "pageable": "File",
+                "pinned": "File"
+            },
+            "policy": {
+                "Obj": {
+                    "min_replica": 0,
+                    "max_replica": 1,
+                    "standby_per_node": 1,
+                    "parallel": 180,
+                    "queue_len": 1000,
+                    "queue_timeout": 30.0,
+                    "scaleout_policy": {
+                        "WaitQueueRatio": {
+                            "wait_ratio": 0.5
+                        }
+                    },
+                    "scalein_timeout": 0.01
+                }
+            }
+        }
+    }
+}

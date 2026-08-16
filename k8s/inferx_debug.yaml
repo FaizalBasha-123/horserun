@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: inferx-debug
+spec:
+  nodeSelector:
+    inferx_storage: data 
+  tolerations:
+    - key: "node.coreweave.cloud/reserved"
+      operator: "Exists"
+      effect: "NoExecute"             
+  containers:
+    - name: debug
+      image: ubuntu:22.04
+      command: ["sleep", "infinity"]
+      securityContext:
+        privileged: true
+      volumeMounts:
+        - name: host-root
+          mountPath: /opt/inferx
+        - mountPath: /opt/cache   
+          name: model-storage
+  volumes:
+    - name: model-storage
+      persistentVolumeClaim:
+        claimName: modelstore
+    - name: host-root
+      hostPath:
+        path: /opt/inferx
+        type: Directory
+  restartPolicy: Never

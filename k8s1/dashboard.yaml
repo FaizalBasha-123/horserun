@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inferx-dashboard
+  labels:
+    app: inferx-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inferx-dashboard
+  template:
+    metadata:
+      labels:
+        app: inferx-dashboard
+    spec:
+      nodeSelector:
+        inferx_storage: data  
+      containers:
+        - name: inferx-dashboard
+          image: inferx/inferx_dashboard:${VERSION}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KEYCLOAK_URL
+              value: "http://keycloak:8080/authn"
+            - name: KEYCLOAK_REALM_NAME
+              value: "inferx"
+            - name: KEYCLOAK_CLIENT_ID
+              value: "infer_client"
+            - name: KEYCLOAK_CLIENT_SECRET
+              value: "Nv0cPI1cAedpWYeEkZNL8PYqGrzIEOE7"
+            - name: INFERX_APIGW_ADDR
+              value: "http://gateway:4000"
+            - name: INFERX_VLLM_IMAGE_WHITELIST
+              value: |
+                vllm/vllm-openai:v0.12.0
+                vllm/vllm-openai:v0.13.0
+                vllm/vllm-openai:v0.14.0
+                vllm/vllm-openai:v0.15.0
+                vllm/vllm-openai:v0.16.0
+                vllm/vllm-openai:v0.17.1
+                vllm/vllm-omni:v0.14.0
+                inferx/vibevoice:v0.1.0
+                inferx/inferx-ocr:v0.1.0
+            - name: INFERX_FUNCTION_MAPPINGS
+              value: |
+                [
+                  { "preset": "260K", "token_length": 30000, "catalog": "qwen--qwen2.5-coder-7b-instruct-gptq-int4" },
+                  { "preset": "1M", "token_length": 30000, "catalog": "qwen--qwen2.5-coder-7b-instruct-gptq-int4-v1" }
+                ]
+            - name: DASHBOARD_GATEWAY_ALIGNED_ANONYMOUS_ACCESS
+              value: "false"
+            - name: SECRDB_ADDR
+              value: "postgresql://secret:123456@secret-db:5432/secretdb"
+            # Stripe payment integration
+            - name: STRIPE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stripe-secrets
+                  key: stripe-secret-key
+            - name: STRIPE_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: stripe-secrets
+                  key: stripe-webhook-secret
+            - name: INFERX_ADMIN_APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: billing-secrets
+                  key: api-key
+          volumeMounts:
+            - name: cert-volume
+              mountPath: /etc/letsencrypt/
+            - name: opt-inferx-kb
+              mountPath: /opt/inferx/kb
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 1250
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: cert-volume
+          hostPath:
+            path: /etc/letsencrypt/
+        - name: opt-inferx-kb
+          hostPath:
+            path: /opt/inferx/kb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inferx-dashboard
+spec:
+  type: NodePort
+  selector:
+    app: inferx-dashboard
+  ports:
+    - name: http
+      port: 1250
+      targetPort: 1250
+      nodePort: 31250  

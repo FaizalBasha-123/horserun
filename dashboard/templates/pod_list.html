@@ -1,0 +1,557 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .content table.ix-table {
+        font-size: 14px;
+    }
+
+    .pod-page-intro {
+        margin: 0 0 14px 0;
+        padding: 12px 14px;
+        border: 1px solid #dbe3ef;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #334155;
+    }
+
+    .pod-page-intro h2 {
+        margin: 0 0 6px 0;
+        font-size: 18px;
+        color: #0f172a;
+    }
+
+    .pod-page-intro p {
+        margin: 0;
+        color: #475569;
+        line-height: 1.45;
+    }
+
+    .pod-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .pod-list-table {
+        table-layout: auto;
+        min-width: 1280px;
+    }
+
+    .pod-list-table th {
+        white-space: nowrap;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .pod-name-col,
+    .pod-name-cell {
+        width: 25%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .pod-name-cell a {
+        display: block;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .gpu-slot-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    .gpu-slot-table th,
+    .gpu-slot-table td {
+        border: 1px solid black;
+        padding: 4px;
+        text-align: center;
+    }
+
+    .gpu-slot-table thead th {
+        background-color: #f2f2f2;
+    }
+
+    .btn-terminate {
+        background: #c0392b;
+        color: white;
+        border: none;
+        padding: 3px 10px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .btn-terminate:hover {
+        background: #a93226;
+    }
+
+    .btn-terminate:disabled {
+        background: #888;
+        cursor: default;
+    }
+
+    .pod-operations {
+        min-width: 110px;
+    }
+
+    .btn-terminate {
+        white-space: nowrap;
+    }
+
+    .pod-list-table th.sortable-header {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .pod-list-table th.sortable-header:hover {
+        background: #eef4fb;
+    }
+
+    .pod-list-table th.sortable-header:focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: -2px;
+    }
+
+    .pod-sort-indicator {
+        display: inline-block;
+        min-width: 12px;
+        margin-left: 4px;
+        font-size: 11px;
+        line-height: 1;
+        color: #64748b;
+    }
+</style>
+
+<div class="pod-page-intro">
+    <h2>Instances</h2>
+    <p>
+        This page shows the instances created for your models. Use it to check instance state and do operations such as termination.
+    </p>
+</div>
+
+<div class="pod-table-wrap">
+<table class="ix-table pod-list-table" style="width:100%; text-align: center; border-collapse: collapse;" border="1">
+    <thead>
+    <tr>
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="tenant" data-sort-type="text">
+            Tenant <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="namespace" data-sort-type="text">
+            Namespace <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th rowspan="2" class="pod-name-col sortable-header" tabindex="0" aria-sort="none" data-sort-key="instance" data-sort-type="text">
+            Instance Name <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="state" data-sort-type="text">
+            State <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        {% if is_inferx_admin %}
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="node-name" data-sort-type="text">
+            Node Name <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        {% endif %}
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="req-gpu-count" data-sort-type="number">
+            Req. GPU Count <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="req-gpu-vram" data-sort-type="number">
+            Req. GPU vRam (MB) <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="type" data-sort-type="text">
+            Type <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        {% if is_inferx_admin %}
+        <th colspan="3">Standby (MB)</th>
+        {% endif %}
+        <th rowspan="2" class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="allocated-gpu-vram" data-sort-type="number">
+            Allocated GPU vRam (MB) <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        {% if is_inferx_admin %}
+        <th colspan="2">Allocated GPU Slots</th>
+        {% endif %}
+        <th rowspan="2">Operations</th>
+    </tr>
+    <tr>
+        {% if is_inferx_admin %}
+        <th class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="standby-gpu" data-sort-type="number">
+            GPU <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="standby-pageable" data-sort-type="number">
+            Pageable <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th class="sortable-header" tabindex="0" aria-sort="none" data-sort-key="standby-pinned" data-sort-type="number">
+            Pinned <span class="pod-sort-indicator" aria-hidden="true"></span>
+        </th>
+        <th>GPU</th>
+        <th>Slot Count</th>
+        {% endif %}
+    </tr>
+    </thead>
+
+    {% for pod in pods %}
+    {% set pod_spec = pod["object"]["spec"] %}
+    {% set alloc_resources = pod_spec["allocResources"] %}
+    {% set req_gpu = pod_spec["reqResources"]["GPU"] %}
+    {% set standby = pod_spec["standby"] %}
+    {% set snapshot_standby = pod_spec["snapshotStandbyInfo"] %}
+    {% set gpu_map = pod["object"]["spec"]["allocResources"]["GPUs"]["map"] %}
+    {% set gpu_rows = gpu_map|length if gpu_map else 1 %}
+    {% set pod_name_prefix = pod['tenant'] ~ '/' ~ pod['namespace'] ~ '/' %}
+    {% set pod_display_name = pod['name'].replace(pod_name_prefix, '', 1) %}
+    {% set endpoint_consumer_tenant = pod.get('endpoint_consumer_tenant', '') %}
+    {% set pod_state_display = 'Working' if pod.get('leased') == true else pod['object']['status']['state'] %}
+    {% set pod_state_priority = 0 if pod_state_display == 'Working' else 1 if pod_state_display == 'Ready' else 2 %}
+    <tbody
+        class="pod-sort-group"
+        data-sort-tenant="{{ pod['tenant']|lower }}"
+        data-sort-namespace="{{ pod['namespace']|lower }}"
+        data-sort-instance="{{ pod_display_name|lower }}"
+        data-sort-state="{{ pod_state_display|lower }}"
+        data-sort-state-priority="{{ pod_state_priority }}"
+        data-sort-req-gpu-count="{{ req_gpu['Count'] }}"
+        data-sort-req-gpu-vram="{{ req_gpu['vRam'] }}"
+        data-sort-type="{{ pod_spec['create_type']|lower }}"
+        data-sort-allocated-gpu-vram="{{ alloc_resources['GPUs']['vRam'] }}"
+        {% if is_inferx_admin %}
+        data-sort-node-name="{{ alloc_resources['nodename']|lower }}"
+        data-sort-standby-gpu="{{ snapshot_standby['gpu'] // (1024 * 1024) }}"
+        data-sort-standby-pageable="{{ snapshot_standby['pageable'] // (1024 * 1024) }}"
+        data-sort-standby-pinned="{{ snapshot_standby['pinned'] // (1024 * 1024) }}"
+        {% endif %}
+    >
+    {% for idx in range(gpu_rows) %}
+    <tr>
+        {% if idx == 0 %}
+        <td rowspan="{{ gpu_rows }}">
+            <a href="{{ hosturl }}listpod?tenant={{ pod['tenant'] }}">
+                <span class="pod-list-tenant-label" data-tenant-name="{{ pod['tenant'] }}">{{ pod['tenant'] }}</span>
+            </a>
+            {% if endpoint_consumer_tenant %}
+            <span>
+                (
+                <span class="pod-list-tenant-label" data-tenant-name="{{ endpoint_consumer_tenant }}">{{ endpoint_consumer_tenant }}</span>
+                )
+            </span>
+            {% endif %}
+        </td>
+        <td rowspan="{{ gpu_rows }}"><a href="{{ hosturl }}listpod?tenant={{ pod['tenant'] }}&&namespace={{ pod['namespace'] }}">{{ pod['namespace'] }}</a></td>
+        <td rowspan="{{ gpu_rows }}" class="pod-name-cell"><a href="{{ hosturl }}pod?tenant={{ pod['tenant'] }}&&namespace={{ pod['namespace'] }}&&name={{ pod['name'] }}" title="{{ pod['name'] }}">{{ pod_display_name }}</a></td>
+        <td rowspan="{{ gpu_rows }}" class="pod-state">{{ pod_state_display }}</td>
+        {% if is_inferx_admin %}
+        <td rowspan="{{ gpu_rows }}">{{ pod["object"]["spec"]["allocResources"]["nodename"] }}</td>
+        {% endif %}
+        <td rowspan="{{ gpu_rows }}">{{ pod["object"]["spec"]["reqResources"]["GPU"]["Count"] }}</td>
+        <td rowspan="{{ gpu_rows }}">{{ pod["object"]["spec"]["reqResources"]["GPU"]["vRam"] }}</td>
+        <td rowspan="{{ gpu_rows }}">{{ pod["object"]["spec"]["create_type"] }}</td>
+        {% if is_inferx_admin %}
+        <td rowspan="{{ gpu_rows }}">
+            {{ pod["object"]["spec"]["standby"]["gpu"] }} :
+            {{ pod["object"]["spec"]["snapshotStandbyInfo"]["gpu"] // (1024 * 1024) }}
+        </td>
+        <td rowspan="{{ gpu_rows }}">
+            {{ pod["object"]["spec"]["standby"]["pageable"] }} :
+            {{ pod["object"]["spec"]["snapshotStandbyInfo"]["pageable"] // (1024 * 1024) }}
+        </td>
+        <td rowspan="{{ gpu_rows }}">
+            {{ pod["object"]["spec"]["standby"]["pinned"] }} :
+            {{ pod["object"]["spec"]["snapshotStandbyInfo"]["pinned"] // (1024 * 1024) }}
+        </td>
+        {% endif %}
+        <td rowspan="{{ gpu_rows }}">{{ pod["object"]["spec"]["allocResources"]["GPUs"]["vRam"] }}</td>
+        {% endif %}
+
+        {% if is_inferx_admin %}
+        {% if gpu_map %}
+        {% set gpu_id = (gpu_map|list)[idx] %}
+        <td>{{ gpu_id }}</td>
+        <td>{{ gpu_map[gpu_id].slotCnt }}</td>
+        {% else %}
+        <td colspan="2">N/A</td>
+        {% endif %}
+        {% endif %}
+
+        {% if idx == 0 %}
+        <td rowspan="{{ gpu_rows }}" class="pod-operations">
+            {% set state = pod["object"]["status"]["state"] %}
+            {% if session.get('access_token', '') != '' and state in ["Ready", "Standby"] %}
+            <button class="btn-terminate"
+                    data-tenant="{{ pod['tenant'] }}"
+                    data-namespace="{{ pod['namespace'] }}"
+                    data-funcname="{{ pod['object']['spec']['funcname'] }}"
+                    data-fprevision="{{ pod['object']['spec']['fprevision'] }}"
+                    data-id="{{ pod['object']['spec']['id'] }}"
+                    onclick="terminatePod(this)">
+                Terminate
+            </button>
+            {% endif %}
+        </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+</table>
+</div>
+
+<script>
+window.podListSorter = (() => {
+    const table = document.querySelector('.pod-list-table');
+    if (!(table instanceof HTMLTableElement)) {
+        return null;
+    }
+
+    const headers = Array.from(table.querySelectorAll('th[data-sort-key]'));
+    let activeKey = '';
+    let activeDirection = 'ascending';
+
+    function compareText(left, right) {
+        return left.localeCompare(right, undefined, {
+            numeric: true,
+            sensitivity: 'base',
+        });
+    }
+
+    function compareValues(left, right, type) {
+        if (type === 'number') {
+            return Number(left || 0) - Number(right || 0);
+        }
+
+        return compareText(String(left || ''), String(right || ''));
+    }
+
+    function updateHeaderState(key, direction) {
+        headers.forEach((header) => {
+            const indicator = header.querySelector('.pod-sort-indicator');
+            const isActive = header.dataset.sortKey === key;
+
+            header.setAttribute('aria-sort', isActive ? direction : 'none');
+            if (indicator) {
+                indicator.textContent = isActive ? (direction === 'ascending' ? '▲' : '▼') : '';
+            }
+        });
+    }
+
+    function reorderGroups(getSortEntries) {
+        const groups = Array.from(table.querySelectorAll('tbody.pod-sort-group'));
+        const sortedGroups = groups.map((group, index) => ({
+            group,
+            index,
+            values: getSortEntries(group),
+        }));
+
+        sortedGroups.sort((left, right) => {
+            const minLength = Math.min(left.values.length, right.values.length);
+            for (let idx = 0; idx < minLength; idx += 1) {
+                const leftEntry = left.values[idx];
+                const rightEntry = right.values[idx];
+                const comparison = compareValues(leftEntry.value, rightEntry.value, leftEntry.type);
+                if (comparison !== 0) {
+                    return leftEntry.direction === 'ascending' ? comparison : -comparison;
+                }
+            }
+
+            return left.index - right.index;
+        });
+
+        sortedGroups.forEach(({ group }) => {
+            table.appendChild(group);
+        });
+    }
+
+    function sortBy(key, type, direction) {
+        reorderGroups((group) => [
+            {
+                value: group.getAttribute(`data-sort-${key}`) || '',
+                type,
+                direction,
+            },
+        ]);
+
+        activeKey = key;
+        activeDirection = direction;
+        updateHeaderState(key, direction);
+    }
+
+    function applyDefaultSort() {
+        reorderGroups((group) => [
+            {
+                value: group.getAttribute('data-sort-state-priority') || '2',
+                type: 'number',
+                direction: 'ascending',
+            },
+            {
+                value: group.getAttribute('data-sort-state') || '',
+                type: 'text',
+                direction: 'ascending',
+            },
+            {
+                value: group.getAttribute('data-sort-tenant') || '',
+                type: 'text',
+                direction: 'ascending',
+            },
+            {
+                value: group.getAttribute('data-sort-namespace') || '',
+                type: 'text',
+                direction: 'ascending',
+            },
+            {
+                value: group.getAttribute('data-sort-instance') || '',
+                type: 'text',
+                direction: 'ascending',
+            },
+        ]);
+
+        activeKey = '';
+        activeDirection = 'ascending';
+        updateHeaderState('', 'none');
+    }
+
+    function toggleSort(header) {
+        const key = header.dataset.sortKey || '';
+        const type = header.dataset.sortType || 'text';
+        const direction =
+            activeKey === key && activeDirection === 'ascending'
+                ? 'descending'
+                : 'ascending';
+
+        sortBy(key, type, direction);
+    }
+
+    headers.forEach((header) => {
+        header.addEventListener('click', () => {
+            toggleSort(header);
+        });
+
+        header.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') {
+                return;
+            }
+
+            event.preventDefault();
+            toggleSort(header);
+        });
+    });
+
+    applyDefaultSort();
+
+    return {
+        reapply() {
+            if (!activeKey) {
+                applyDefaultSort();
+                return;
+            }
+
+            const activeHeader = headers.find((header) => header.dataset.sortKey === activeKey);
+            sortBy(activeKey, activeHeader?.dataset.sortType || 'text', activeDirection);
+        },
+    };
+})();
+
+async function terminatePod(btn) {
+    const { tenant, namespace, funcname, fprevision, id } = btn.dataset;
+    if (!confirm(`Terminate instance ${id}?`)) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Terminating...';
+
+    const url = `/proxy/pod/${encodeURIComponent(tenant)}`
+        + `/${encodeURIComponent(namespace)}`
+        + `/${encodeURIComponent(funcname)}`
+        + `/${encodeURIComponent(fprevision)}`
+        + `/${encodeURIComponent(id)}/`;
+
+    try {
+        const resp = await fetch(url, { method: 'DELETE' });
+        if (resp.status === 202) {
+            const row = btn.closest('tr');
+            const stateCell = row ? row.querySelector('.pod-state') : null;
+            const operationsCell = btn.closest('.pod-operations');
+            const podGroup = btn.closest('.pod-sort-group');
+
+            if (stateCell) {
+                stateCell.textContent = 'Terminating';
+            }
+
+            if (operationsCell) {
+                operationsCell.textContent = '';
+            }
+
+            if (podGroup) {
+                podGroup.setAttribute('data-sort-state', 'terminating');
+                podGroup.setAttribute('data-sort-state-priority', '2');
+            }
+
+            if (window.podListSorter) {
+                window.podListSorter.reapply();
+            }
+        } else {
+            const msg = await resp.text();
+            alert(`Failed: ${msg}`);
+            btn.disabled = false;
+            btn.textContent = 'Terminate';
+        }
+    } catch (err) {
+        alert(`Network error: ${err}`);
+        btn.disabled = false;
+        btn.textContent = 'Terminate';
+    }
+}
+
+{% if is_inferx_admin %}
+const podListTenantOwnerNames = {};
+
+function applyPodListTenantLabels() {
+    document.querySelectorAll('.pod-list-tenant-label[data-tenant-name]').forEach((elem) => {
+        const tenantName = String(elem.dataset.tenantName || '').trim();
+        if (tenantName === '') {
+            return;
+        }
+
+        const ownerName = String(podListTenantOwnerNames[tenantName] || '').trim();
+        if (ownerName !== '') {
+            elem.textContent = `${tenantName} (${ownerName})`;
+            elem.title = tenantName;
+            return;
+        }
+
+        if (typeof window.getTenantDisplayName === 'function') {
+            elem.textContent = window.getTenantDisplayName(tenantName);
+            elem.title = tenantName;
+        }
+    });
+}
+
+async function loadPodListTenantOwnerNames() {
+    try {
+        const resp = await fetch('/proxy1/admin/tenants');
+        if (!resp.ok) {
+            return;
+        }
+
+        const rows = await resp.json();
+        if (!Array.isArray(rows)) {
+            return;
+        }
+
+        rows.forEach((row) => {
+            const tenantName = String(row?.tenant_name || '').trim();
+            const ownerName = String(row?.display_name || '').trim();
+            if (tenantName !== '' && ownerName !== '') {
+                podListTenantOwnerNames[tenantName] = ownerName;
+            }
+        });
+
+        applyPodListTenantLabels();
+    } catch (error) {
+        console.warn('Failed to load pod list tenant owner names:', error);
+    }
+}
+
+document.addEventListener('tenant-display-map-updated', applyPodListTenantLabels);
+loadPodListTenantOwnerNames();
+{% endif %}
+</script>
+
+{% endblock %}
