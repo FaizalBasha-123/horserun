@@ -737,7 +737,7 @@ pub fn external_model_entries(
                 "id": ext.slug,
                 "object": "model",
                 "created": created,
-                "owned_by": "inferx",
+                "owned_by": "horserun",
             })
         })
         .collect()
@@ -792,7 +792,7 @@ mod tests {
         assert_eq!(ids, vec!["pub-a", "pub-b"]);
         assert!(entries.iter().all(|e| e["created"].as_i64() == Some(42)));
         assert!(entries.iter().all(|e| e["object"] == "model"));
-        assert!(entries.iter().all(|e| e["owned_by"] == "inferx"));
+        assert!(entries.iter().all(|e| e["owned_by"] == "horserun"));
     }
 
     fn empty_limiters() -> RwLock<BTreeMap<(String, ReplicaId), Arc<ConcurrencyLimiter>>> {
@@ -1274,9 +1274,9 @@ mod tests {
             lower.contains("authorization: bearer sk-provider-secret"),
             "provider bearer must be injected; got: {req}"
         );
-        // proxy_to_external never receives the caller's headers, so the InferX API key
+        // proxy_to_external never receives the caller's headers, so the Horserun API key
         // (ix_...) can never leak to the provider — assert it structurally.
-        assert!(!lower.contains("ix_"), "caller InferX key must never appear");
+        assert!(!lower.contains("ix_"), "caller Horserun key must never appear");
         // Path preserved and body forwarded verbatim.
         assert!(req.starts_with("POST /v1/chat/completions"), "got: {req}");
         assert!(req.contains("\"model\":\"u\""), "body must be forwarded");

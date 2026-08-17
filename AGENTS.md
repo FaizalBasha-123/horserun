@@ -1,5 +1,34 @@
 # horserun — Agent Instructions
 
+## ⚠️ ACTIVE REBRAND: inferx → horserun (READ FIRST)
+
+The platform is being **fully rebranded from `inferx` to `horserun`**. This is an
+ongoing, coordinated multi-layer refactor that is **NOT a find-and-replace**.
+
+- **The single source of truth for the change map is `REBRAND_INFERX_TO_HORSERUN.md`**
+  at the repo root. It contains the target mapping, all 10 cross-layer dependency
+  groups ("if you change X you MUST also change Y"), the exhaustive per-file/line
+  inventory, execution order + verification gates, gotchas, and a status tracker.
+- **MANDATORY:** Before editing, creating, or analyzing ANY file that contains
+  `inferx` (case-insensitive), read `REBRAND_INFERX_TO_HORSERUN.md` first. It is
+  already exhaustive and verified — never re-derive it.
+- **NEVER rename one side of a dependency group alone.** Changing the tenant string,
+  admin username, realm name, DB column, HTTP header, JS global, annotation key, host
+  path, image name, or env var without its coupled counterparts silently breaks auth,
+  tenant isolation, DB queries, or container scheduling.
+- **Resuming in a new session:** read `REBRAND_INFERX_TO_HORSERUN.md`, check **Part F
+  (Status tracker)** to see which phases are complete, start from the first incomplete
+  phase, and run that phase's verification gate before proceeding. Do not re-derive the
+  map — continue where it left off.
+- **Discipline:** never mock or hand-wave. Be exhaustive and honest. If a change is
+  risky or a reference is unresolved (e.g. the missing `horserun_na` nodeagent image),
+  call it out explicitly and record it in Part F.
+
+> Baseline scale: `inferx` ~2072, `InferX` ~205, `INFERX` ~64 occurrences across
+> ~404 files. Full detail in `REBRAND_INFERX_TO_HORSERUN.md`.
+
+---
+
 ## Security — Phase 1: Security steps for future projects
 
 ### 1. During development (the code)

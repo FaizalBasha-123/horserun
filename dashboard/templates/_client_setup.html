@@ -312,7 +312,7 @@
 {% endif %}
     {% if client_setup.integration_kind == 'skill_mcp' %}
     <p style="margin: 0 0 12px 0; color: #475569; font-size: var(--ix-font-size-subtle);">
-        Connect your MCP client to this InferX MCP server, then use the canonical function id below when referencing this skill from skill data or tool calls.
+        Connect your MCP client to this Horserun MCP server, then use the canonical function id below when referencing this skill from skill data or tool calls.
     </p>
     <div style="display: grid; gap: 12px;">
         {{ client_setup_value_field(
@@ -346,8 +346,8 @@
     {% set has_endpoint_modes = shared_api_base_url is defined and shared_api_base_url %}
     {% if has_endpoint_modes %}
     {% set shared_model_name = endpoint_entry.get('slug', '') if endpoint_entry is defined else client_setup.model_name %}
-    {% set shared_api_key_copy_value = client_setup.api_key if client_setup.api_key_copyable else '$INFERX_API_KEY' %}
-    {% set shared_api_key_display = client_setup.api_key_display if client_setup.api_key_copyable else '$INFERX_API_KEY' %}
+    {% set shared_api_key_copy_value = client_setup.api_key if client_setup.api_key_copyable else '$HORSERUN_API_KEY' %}
+    {% set shared_api_key_display = client_setup.api_key_display if client_setup.api_key_copyable else '$HORSERUN_API_KEY' %}
     {% set is_external_endpoint = endpoint_entry is defined and endpoint_entry.get('kind') == 'external' %}
     {# Copy must not reveal that an endpoint is external — that is admin-only. #}
     <p style="margin: 0 0 12px 0; color: #475569; font-size: var(--ix-font-size-subtle);">

@@ -1,22 +1,22 @@
-# docker build -t inferx-ocr .
+# docker build -t horserun-ocr .
 
-# sudo rm /opt/inferx/log/inferx.log -rf; sudo docker run \
+# sudo rm /opt/horserun/log/horserun.log -rf; sudo docker run \
 #     --rm --name swap \
-#     --runtime inferx \
+#     --runtime horserun \
 #      --network host \
-#     -v /opt/inferx/cache:/root/.cache/huggingface \
-#     -v /opt/inferx:/opt/inferx \
+#     -v /opt/horserun/cache:/root/.cache/huggingface \
+#     -v /opt/horserun:/opt/horserun \
 #     -v /dev/shm:/dev/shm \
 #     --shm-size=16g --ipc=host \
 #     --annotation initgpus="0,1" \
 #     --annotation gpus="0,1" \
 #     --annotation vRam_slot_count="55" \
-#     --env "LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/opt/inferx/bin/:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH" \
-#     --env "LD_PRELOAD=/opt/inferx/bin/libcudaproxy.so" \
+#     --env "LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/opt/horserun/bin/:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib/:$LD_LIBRARY_PATH" \
+#     --env "LD_PRELOAD=/opt/horserun/bin/libcudaproxy.so" \
 #     --env "VLLM_ALLREDUCE_USE_SYMM_MEM=1" \
 #     --env "HUGGING_FACE_HUB_TOKEN=${HF_TOKEN}" \
 #     -p 8000:8000 \
-#     inferx-ocr
+#     horserun-ocr
 
 # curl http://localhost:8000/v1/chat/completions   -H "Content-Type: application/json"   -d '{
 #     "messages": [

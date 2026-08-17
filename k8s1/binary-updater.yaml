@@ -1,46 +1,46 @@
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: inferx-binary-updater
+  name: horserun-binary-updater
   labels:
-    app: inferx-binary-updater
+    app: horserun-binary-updater
 spec:
   selector:
     matchLabels:
-      app: inferx-binary-updater
+      app: horserun-binary-updater
   template:
     metadata:
       labels:
-        app: inferx-binary-updater
+        app: horserun-binary-updater
     spec:
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: inferx_nodeType
+                  - key: horserun_nodeType
                     operator: In
-                    values: ["inferx_blob", "inferx_file"]
+                    values: ["horserun_blob", "horserun_file"]
       initContainers:
         - name: binary-injector
-          image: inferx/inferx_bin:${VERSION}
+          image: horserun/horserun_bin:${VERSION}
           imagePullPolicy: IfNotPresent
           command:
             - sh
             - -c
             - |
               set -eu
-              mkdir -p /opt/inferx/bin/${VERSION}
-              cp /binaries/* /opt/inferx/bin/${VERSION}/
-              ln -sfn /opt/inferx/bin/${VERSION} /opt/inferx/bin/current
+              mkdir -p /opt/horserun/bin/${VERSION}
+              cp /binaries/* /opt/horserun/bin/${VERSION}/
+              ln -sfn /opt/horserun/bin/${VERSION} /opt/horserun/bin/current
           volumeMounts:
-            - name: inferx-bin
-              mountPath: /opt/inferx/bin
+            - name: horserun-bin
+              mountPath: /opt/horserun/bin
       containers:
         - name: pause
           image: registry.k8s.io/pause:3.9
       volumes:
-        - name: inferx-bin
+        - name: horserun-bin
           hostPath:
-            path: /opt/inferx/bin
+            path: /opt/horserun/bin
             type: DirectoryOrCreate

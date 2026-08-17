@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -16,9 +16,9 @@ use base64::{engine::general_purpose, Engine as _};
 use clap::{App, AppSettings, Arg, ArgMatches, SubCommand};
 
 use crate::command::GlobalConfig;
-use inferxlib::common::*;
-use inferxlib::data_obj::DataObject;
-use inferxlib::obj_mgr::func_mgr::Function;
+use horserunlib::common::*;
+use horserunlib::data_obj::DataObject;
+use horserunlib::obj_mgr::func_mgr::Function;
 use regex::Regex;
 use serde_json::Value;
 
@@ -43,7 +43,7 @@ impl CreateCmd {
                     .help("file name")
                     .takes_value(true),
             )
-            .about("Create a inferx object");
+            .about("Create a horserun object");
     }
 
     pub async fn Run(&self, gConfig: &GlobalConfig) -> Result<()> {

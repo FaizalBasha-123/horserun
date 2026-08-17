@@ -1,12 +1,12 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: dev1-inferx-net
+  name: dev1-horserun-upcraftsolutions-com
   namespace: default          # change to the namespace your ingress lives in
 spec:
-  secretName: dev1-inferx-net-tls
+  secretName: dev1-horserun-upcraftsolutions-com-tls
   dnsNames:
-    - dev1.inferx.net
+    - dev1.horserun.upcraftsolutions.com
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer

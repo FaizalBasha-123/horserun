@@ -1,6 +1,6 @@
 # MCP Endpoint Documentation
 
-The MCP (Model Context Protocol) endpoint is available at `/mcp` on the InferX gateway.
+The MCP (Model Context Protocol) endpoint is available at `/mcp` on the Horserun gateway.
 
 ## Endpoint Location
 ```

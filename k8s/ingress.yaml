@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: inferx-ingress
+  name: horserun-ingress
   annotations:
     # nginx.ingress.kubernetes.io/use-regex: "true"
     # nginx.ingress.kubernetes.io/rewrite-target: /$1$2
@@ -15,10 +15,10 @@ metadata:
 spec:
   tls:
     - hosts:
-        - dev1.inferx.net
-      secretName: dev1-inferx-net-tls
+        - dev1.horserun.upcraftsolutions.com
+      secretName: dev1-horserun-upcraftsolutions-com-tls
   rules:
-    - host: dev1.inferx.net
+    - host: dev1.horserun.upcraftsolutions.com
       http:
         paths:
           - path: /funccall/
@@ -39,7 +39,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: inferx-dashboard
+                name: horserun-dashboard
                 port:
                   number: 1250
     - http:  # Direct IP access (no TLS)
@@ -62,7 +62,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: inferx-dashboard
+                name: horserun-dashboard
                 port:
                   number: 1250
     # ports:

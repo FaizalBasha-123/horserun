@@ -10,7 +10,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: token-billing-migrate
-          image: inferx/inferx_util:v0.1.0
+          image: horserun/horserun_util:v0.1.0
           command:
             - /bin/sh
             - -c

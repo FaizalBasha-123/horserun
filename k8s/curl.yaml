@@ -15,7 +15,7 @@ metadata:
   name: curl-jason
 spec:
   nodeSelector:
-    inferx_storage: data            
+    horserun_storage: data            
   containers:
     - name: curl
       image: radial/busyboxplus:curl
@@ -24,7 +24,7 @@ spec:
         privileged: true
       # volumeMounts:
       #   - name: host-root
-      #     mountPath: /opt/inferx
+      #     mountPath: /opt/horserun
       #   - mountPath: /opt/cache   
       #     name: model-storage
   volumes:
@@ -33,10 +33,10 @@ spec:
     #     claimName: modelstore
     # - name: model-storage
     #   hostPath:
-    #     path: /opt/inferx/cache
+    #     path: /opt/horserun/cache
     #     type: Directory
     # - name: host-root
     #   hostPath:
-    #     path: /opt/inferx
+    #     path: /opt/horserun
     #     type: Directory
   restartPolicy: Never

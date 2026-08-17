@@ -340,7 +340,7 @@
         {{ catalog_deploy_target.render_catalog_deploy_target('catalog-list-deploy-target', deploy_target) }}
         {% endif %}
         <div class="catalog-banner-detail">
-            {% if is_inferx_admin and unpublished_entry_count %}
+            {% if is_horserun_admin and unpublished_entry_count %}
             There {{ 'is' if unpublished_entry_count == 1 else 'are' }} also {{ unpublished_entry_count }} unpublished admin-only draft{{ '' if unpublished_entry_count == 1 else 's' }}.
             {% endif %}
             {% if is_authenticated %}
@@ -349,8 +349,8 @@
             {% else %}
             Browse published catalog models for agent-native workloads and serverless GPU inference, log in when you want to customize one or deploy it into your own tenant.
             {% endif %}
-            {% if is_inferx_admin %}
-            Unpublished models remain visible only to InferX admins until you publish them.
+            {% if is_horserun_admin %}
+            Unpublished models remain visible only to Horserun admins until you publish them.
             {% endif %}
         </div>
         {% if not is_authenticated %}
@@ -358,7 +358,7 @@
             <a class="ix-btn" href="{{ login_href }}">Log in to deploy</a>
         </div>
         {% endif %}
-        {% if is_inferx_admin %}
+        {% if is_horserun_admin %}
         <div class="catalog-admin-actions">
             <a class="ix-btn" href="{{ url_for('prefix.CatalogAdminNew') }}">+New Catalog Model</a>
         </div>
@@ -424,7 +424,7 @@
                 <col style="width: 22%;">
                 <col style="width: 40%;">
                 <col style="width: 14%;">
-                {% if is_inferx_admin %}
+                {% if is_horserun_admin %}
                 <col style="width: 72px;">
                 {% endif %}
                 <col style="width: 480px;">
@@ -434,7 +434,7 @@
                     <th>Model</th>
                     <th class="catalog-intro-header">Intro</th>
                     <th>Tags</th>
-                    {% if is_inferx_admin %}
+                    {% if is_horserun_admin %}
                     <th class="catalog-version-header">Version</th>
                     {% endif %}
                     <th>Action</th>
@@ -455,7 +455,7 @@
                     <td>
                         <div class="catalog-model-heading">
                             <div class="catalog-model-name">{{ entry.display_name }}</div>
-                            {% if is_inferx_admin %}
+                            {% if is_horserun_admin %}
                             <span class="catalog-visibility-badge {{ 'published' if entry.is_active else 'unpublished' }}">
                                 {{ 'Published' if entry.is_active else 'Unpublished' }}
                             </span>
@@ -475,7 +475,7 @@
                             {% endfor %}
                         </div>
                     </td>
-                    {% if is_inferx_admin %}
+                    {% if is_horserun_admin %}
                     <td class="catalog-version-cell">{{ entry.catalog_version }}</td>
                     {% endif %}
                     <td>
@@ -490,7 +490,7 @@
                             >
                                 Deploy Now
                             </button>
-                            {% if is_inferx_admin %}
+                            {% if is_horserun_admin %}
                             <a class="ix-btn secondary" href="{{ url_for('prefix.CatalogAdminEdit', catalog_id=entry.id) }}">Edit</a>
                             <button
                                 type="button"
@@ -522,7 +522,7 @@
         </table>
         {% else %}
         <div class="catalog-empty">
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             No catalog models are available yet.
             {% else %}
             No published catalog models are available yet.

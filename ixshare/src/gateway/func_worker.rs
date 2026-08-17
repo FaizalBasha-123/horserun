@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -36,13 +36,13 @@ use hyper::Request;
 use hyper::StatusCode;
 use hyper_util::rt::TokioIo;
 
-use inferxlib::data_obj::DeltaEvent;
+use horserunlib::data_obj::DeltaEvent;
 
 use crate::common::*;
 use crate::gateway::metrics::{FunccallLabels, GpuCountLabels, GATEWAY_METRICS};
 use crate::na::LeaseWorkerResp;
 use crate::peer_mgr::IxTcpClient;
-use inferxlib::obj_mgr::func_mgr::HttpEndpoint;
+use horserunlib::obj_mgr::func_mgr::HttpEndpoint;
 
 use super::func_agent_mgr::{
     EndpointLeaseLimiter, FuncAgent, IxTimestamp, WorkerUpdate, GW_OBJREPO,

@@ -2,13 +2,13 @@ use std::collections::BTreeMap;
 
 use crate::common::*;
 use crate::ixmeta::*;
-use inferxlib::selector::Labels;
+use horserunlib::selector::Labels;
 use prost::Message;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 
-use inferxlib::data_obj::DataObject;
+use horserunlib::data_obj::DataObject;
 
 pub trait ToKvVec {
     fn ToVec(&self) -> Vec<Kv>;

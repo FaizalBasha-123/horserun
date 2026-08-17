@@ -24,10 +24,10 @@ spec:
         app: billingdb
     spec:
       nodeSelector:
-        inferx_storage: data
+        horserun_storage: data
       containers:
         - name: postgres
-          image: inferx/inferx_postgres:${VERSION}
+          image: horserun/horserun_postgres:${VERSION}
           imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_USER

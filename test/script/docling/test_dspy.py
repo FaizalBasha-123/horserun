@@ -2,7 +2,7 @@
 import dspy
 import litellm
 
-base_url = "https://model.inferx.net/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1"
+base_url = "https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1"
 api_key = "ix_0929e8b02da13c0437ec37b4a41ba46e936d59c92ae5605a3c3448953d621ba0"
 model_name = "Qwen/Qwen3.6-35B-A3B-FP8"
 

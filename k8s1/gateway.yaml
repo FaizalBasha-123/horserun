@@ -16,10 +16,10 @@ spec:
     spec:
       hostPID: true
       nodeSelector:
-        inferx_storage: data  
+        horserun_storage: data  
       containers:
         - name: gateway
-          image: inferx/inferx_platform:${VERSION}
+          image: horserun/horserun_platform:${VERSION}
           imagePullPolicy: IfNotPresent
           livenessProbe:          # <-- Kubernetes keepalive check
             httpGet:
@@ -37,14 +37,14 @@ spec:
           - name: ENABLE_TRACER
             value: "true"   
           - name: KEYCLOAK_REALM
-            value: "inferx"
+            value: "horserun"
           - name: KEYCLOAK_URL
             value: "http://keycloak:8080/authn"
           - name: RUN_SERVICE
             value: "Gateway"
           - name: ENFORCE_BILLING
             value: "false"
-          - name: INFERX_ADMIN_APIKEY
+          - name: HORSERUN_ADMIN_APIKEY
             value: 87831cdb-d07a-4dc1-9de0-fb232c9bf286
           - name: AUDITDB_ADDR
             value: "postgresql://audit_user:123456@auditdb:5432/auditdb"
@@ -63,29 +63,29 @@ spec:
           - name: ENDPOINTS_DEFAULT_POLICY
             value: >-
               {"max_replica":1,"parallel":50,"queue_len":100,"queue_timeout":30.0,"scaleout_policy":{"WaitQueueRatio":{"wait_ratio":0.1}},"scalein_timeout":1.0}
-          - name: INFERX_TENANT_POLICY
+          - name: HORSERUN_TENANT_POLICY
             value: >-
               {"quota_exempt":true,"allow_mem_standby":true,"max_funccount":1000,"max_replica":8,"max_standby":8,"max_queue_len":1000}
           - name: SKILL_EP_CONSTRAINT
             value: "false"
           volumeMounts:
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-            - mountPath: /opt/inferx/cache
-              name: opt-inferx-cache
-            - mountPath: /opt/inferx/kb
-              name: opt-inferx-kb
-          command: ["./svc", "/opt/inferx/config/node.json"]
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+            - mountPath: /opt/horserun/cache
+              name: opt-horserun-cache
+            - mountPath: /opt/horserun/kb
+              name: opt-horserun-kb
+          command: ["./svc", "/opt/horserun/config/node.json"]
       volumes:
-        - name: opt-inferx-log
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log      
-        - name: opt-inferx-cache
+            path: /opt/horserun/log      
+        - name: opt-horserun-cache
           hostPath:
-            path: /opt/inferx/cache
-        - name: opt-inferx-kb
+            path: /opt/horserun/cache
+        - name: opt-horserun-kb
           hostPath:
-            path: /opt/inferx/kb
+            path: /opt/horserun/kb
 ---
 apiVersion: v1
 kind: Service

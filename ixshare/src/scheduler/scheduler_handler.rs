@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,11 +13,11 @@
 // limitations under the License.
 
 use core::panic;
-use inferxlib::data_obj::ObjRef;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
-use inferxlib::obj_mgr::funcstatus_mgr::FunctionStatus;
-use inferxlib::obj_mgr::pod_mgr::Runtime;
+use horserunlib::data_obj::ObjRef;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
+use horserunlib::obj_mgr::funcstatus_mgr::FunctionStatus;
+use horserunlib::obj_mgr::pod_mgr::Runtime;
 use lru::LruCache;
 use once_cell::sync::Lazy;
 use rand::prelude::SliceRandom;
@@ -34,9 +34,9 @@ use std::time::Instant;
 use std::time::SystemTime;
 
 use chrono::Utc;
-use inferxlib::node::WorkerPodState;
-use inferxlib::obj_mgr::node_mgr::NAState;
-use inferxlib::resource::StandbyType;
+use horserunlib::node::WorkerPodState;
+use horserunlib::obj_mgr::node_mgr::NAState;
+use horserunlib::resource::StandbyType;
 use serde_json::{json, Value};
 use tokio::sync::mpsc;
 use tokio::sync::oneshot::Sender;
@@ -62,22 +62,22 @@ use crate::peer_mgr::PeerMgr;
 use crate::scheduler::scheduler::SetIdleSource;
 use crate::scheduler::scheduler::TimedTask;
 use crate::scheduler::scheduler::SCHEDULER_CONFIG;
-use inferxlib::data_obj::DeltaEvent;
-use inferxlib::data_obj::EventType;
-use inferxlib::obj_mgr::func_mgr::*;
-use inferxlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
-use inferxlib::obj_mgr::funcsnapshot_mgr::FuncSnapshot;
-use inferxlib::obj_mgr::funcsnapshot_mgr::SnapshotState;
-use inferxlib::obj_mgr::pod_mgr::CreatePodType;
-use inferxlib::obj_mgr::pod_mgr::FuncPod;
-use inferxlib::obj_mgr::pod_mgr::PodState;
-use inferxlib::obj_mgr::tenant_mgr::Tenant;
-use inferxlib::resource::NodeResources;
+use horserunlib::data_obj::DeltaEvent;
+use horserunlib::data_obj::EventType;
+use horserunlib::obj_mgr::func_mgr::*;
+use horserunlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
+use horserunlib::obj_mgr::funcsnapshot_mgr::FuncSnapshot;
+use horserunlib::obj_mgr::funcsnapshot_mgr::SnapshotState;
+use horserunlib::obj_mgr::pod_mgr::CreatePodType;
+use horserunlib::obj_mgr::pod_mgr::FuncPod;
+use horserunlib::obj_mgr::pod_mgr::PodState;
+use horserunlib::obj_mgr::tenant_mgr::Tenant;
+use horserunlib::resource::NodeResources;
 
 use crate::na;
 use crate::na::Kv;
-use inferxlib::obj_mgr::node_mgr::Node;
-use inferxlib::resource::Resources;
+use horserunlib::obj_mgr::node_mgr::Node;
+use horserunlib::resource::Resources;
 
 use super::scheduler::BiIndex;
 use super::scheduler::FuncNodePair;
@@ -104,7 +104,7 @@ static GLOBAL_RPC_SEMAPHORE: Lazy<Arc<Semaphore>> = Lazy::new(|| {
     Arc::new(Semaphore::new(16)) // Max 16 concurrent RPCs
 });
 
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 
 /// Billing session for tracking snapshot loading usage
@@ -1802,7 +1802,7 @@ impl SchedulerHandler {
                     &podKey
                 );
 
-                if pod.object.spec.runtime != Runtime::InferX {
+                if pod.object.spec.runtime != Runtime::Horserun {
                     let ipaddr = IpAddress::FromString(&pod.object.spec.host_ip).unwrap();
                     let resp = na::LeaseWorkerResp {
                         error: String::new(),
@@ -4459,7 +4459,7 @@ impl SchedulerHandler {
         let mut policy = self.ResolveReferencedFuncPolicy(tenant, p);
         if Self::IsPlatformSharedFunc(tenant, namespace) {
             SCHEDULER_CONFIG
-                .inferxEndpointFuncDefaultPolicy
+                .horserunEndpointFuncDefaultPolicy
                 .ApplyTo(&mut policy);
         }
 
@@ -6130,8 +6130,8 @@ impl SchedulerHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use inferxlib::obj_mgr::tenant_mgr::SYSTEM_TENANT;
-    use inferxlib::obj_mgr::tenant_mgr::{TenantObject, TenantSpec};
+    use horserunlib::obj_mgr::tenant_mgr::SYSTEM_TENANT;
+    use horserunlib::obj_mgr::tenant_mgr::{TenantObject, TenantSpec};
     use std::collections::BTreeMap;
 
     fn make_tenant(name: &str, max_gpu: u64, quota_exempt: bool) -> Tenant {
@@ -6142,7 +6142,7 @@ mod tests {
             name: name.to_owned(),
             object: TenantObject {
                 spec: TenantSpec {
-                    resourceLimit: inferxlib::obj_mgr::tenant_mgr::ResourceLimit {
+                    resourceLimit: horserunlib::obj_mgr::tenant_mgr::ResourceLimit {
                         maxGpu: max_gpu,
                         ..Default::default()
                     },
@@ -6207,7 +6207,7 @@ mod tests {
     fn tenant_active_gpu_uses_consumer_tenant_for_resuming_pods() {
         let mut handler = SchedulerHandler::default();
         let pod = make_pod(
-            "inferx",
+            "horserun",
             "endpoint",
             "shared",
             1,
@@ -6219,12 +6219,12 @@ mod tests {
         handler.pods.insert(pod.pod.PodKey(), pod);
 
         assert_eq!(handler.TenantActiveGpu("tenant-a"), 2);
-        assert_eq!(handler.TenantActiveGpu("inferx"), 0);
+        assert_eq!(handler.TenantActiveGpu("horserun"), 0);
     }
 
     #[test]
     fn set_idle_clears_consumer_tenant() {
-        let pod = make_pod("inferx", "endpoint", "shared", 1, "p1", 1, PodState::Ready);
+        let pod = make_pod("horserun", "endpoint", "shared", 1, "p1", 1, PodState::Ready);
         *pod.consumer_tenant.lock().unwrap() = Some("tenant-a".to_owned());
 
         pod.SetIdle(SetIdleSource::UpdatePod);

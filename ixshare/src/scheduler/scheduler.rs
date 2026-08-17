@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,9 +25,9 @@ use tokio_stream::wrappers::ReceiverStream;
 use tokio_stream::Stream;
 use tokio_stream::StreamExt;
 
-use inferxlib::node::WorkerPodState;
-use inferxlib::obj_mgr::pod_mgr::FuncPod;
-use inferxlib::obj_mgr::pod_mgr::PodState;
+use horserunlib::node::WorkerPodState;
+use horserunlib::obj_mgr::pod_mgr::FuncPod;
+use horserunlib::obj_mgr::pod_mgr::PodState;
 use std::ops::Deref;
 use tokio::sync::mpsc;
 use tokio::sync::oneshot;
@@ -45,7 +45,7 @@ use crate::scheduler::sched_obj_repo::SchedObjRepo;
 use crate::scheduler::scheduler_http::SchedulerHttpSrv;
 use crate::scheduler::scheduler_register::SchedulerRegister;
 use crate::scheduler::scheduler_svc::SchedulerGrpcSvc;
-use inferxlib::data_obj::DeltaEvent;
+use horserunlib::data_obj::DeltaEvent;
 use serde_json::Value;
 
 use super::scheduler_handler::SchedulerHandler;

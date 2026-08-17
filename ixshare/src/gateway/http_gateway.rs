@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors /
+// Copyright (c) 2025 Horserun Authors /
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicI64;
 use std::sync::Arc;
 
-use inferxlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec};
+use horserunlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec};
 use opentelemetry::global::ObjectSafeSpan;
 use opentelemetry::trace::TraceContextExt;
 use opentelemetry::trace::Tracer;
@@ -42,9 +42,9 @@ use axum::{
 use super::session::SessionStore;
 use chrono::{DateTime, Timelike, Utc};
 use hyper::header::CONTENT_TYPE;
-use inferxlib::obj_mgr::namespace_mgr::Namespace;
-use inferxlib::obj_mgr::pod_mgr::PodState;
-use inferxlib::obj_mgr::tenant_mgr::{Tenant, SYSTEM_NAMESPACE, SYSTEM_TENANT};
+use horserunlib::obj_mgr::namespace_mgr::Namespace;
+use horserunlib::obj_mgr::pod_mgr::PodState;
+use horserunlib::obj_mgr::tenant_mgr::{Tenant, SYSTEM_NAMESPACE, SYSTEM_TENANT};
 use opentelemetry::Context;
 use prometheus_client::encoding::text::encode;
 use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
@@ -79,8 +79,8 @@ use crate::na;
 use crate::node_config::{GatewayConfig, NODE_CONFIG};
 use crate::peer_mgr::IxTcpClient;
 use crate::print::{set_trace_logging, trace_logging_enabled, verbose_category};
-use inferxlib::data_obj::DataObject;
-use inferxlib::obj_mgr::func_mgr::{ApiType, FuncState, Function};
+use horserunlib::data_obj::DataObject;
+use horserunlib::obj_mgr::func_mgr::{ApiType, FuncState, Function};
 
 use super::auth_layer::Grant;
 use super::auth_layer::ObjectType;
@@ -119,10 +119,10 @@ use super::tokenizer::TokenizerRoute;
 pub static GATEWAY_ID: AtomicI64 = AtomicI64::new(-1);
 const FUNCCALL_MAX_BODY_BYTES: usize = 20 * 1024 * 1024;
 const VIRTUAL_ENDPOINTS_NAMESPACE: &str = "endpoints";
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 const SKILLS_NAMESPACE: &str = "skills";
-const SKILLS_ROOT_DIR: &str = "/opt/inferx/skills";
+const SKILLS_ROOT_DIR: &str = "/opt/horserun/skills";
 const SKILL_FILE_NAME: &str = "skill.data";
 
 #[derive(Debug, Deserialize)]
@@ -964,7 +964,7 @@ fn enforce_tenant_quota_for_write(
     gw: &HttpGateway,
     tenant: &str,
 ) -> Option<Response<Body>> {
-    if token.IsInferxAdmin() {
+    if token.IsHorserunAdmin() {
         return None;
     }
 
@@ -994,7 +994,7 @@ fn enforce_tenant_quota_for_request(
     method: &axum::http::Method,
     path: &str,
 ) -> Option<Response<Body>> {
-    if token.IsInferxAdmin() {
+    if token.IsHorserunAdmin() {
         return None;
     }
 
@@ -1058,10 +1058,10 @@ async fn TenantQuotaGuard(
         }
     };
 
-    if token.IsInferxAdmin() {
+    if token.IsHorserunAdmin() {
         ctrace!(
             verbose_category::ROUTING,
-            "TenantQuotaGuard skip: inferx admin tenant {} path {}",
+            "TenantQuotaGuard skip: horserun admin tenant {} path {}",
             tenant,
             req.uri().path()
         );
@@ -1461,7 +1461,7 @@ impl HttpGateway {
 }
 
 async fn root() -> &'static str {
-    "InferX Gateway!"
+    "Horserun Gateway!"
 }
 
 async fn SetTraceLogging(
@@ -2274,7 +2274,7 @@ pub(super) async fn dispatch_func_call(
     let timestamp = IxTimestamp::default();
     let timeout_header = req
         .headers()
-        .get("X-Inferx-Timeout")
+        .get("X-Horserun-Timeout")
         .and_then(|v| v.to_str().ok());
     let timeoutSec = match &timeout_header {
         None => policy.queueTimeout,
@@ -2666,7 +2666,7 @@ async fn ListPublishedSkills(
             .unwrap());
     }
 
-    let result = if token.IsInferxAdmin() {
+    let result = if token.IsHorserunAdmin() {
         gw.sqlSecret.ListAllSkills().await
     } else {
         gw.sqlSecret.ListPublishedSkills().await
@@ -2693,7 +2693,7 @@ async fn ListSkillsByTenant(
             .unwrap());
     }
 
-    let show_all = token.IsTenantAdmin(&owner_tenant) || token.IsInferxAdmin();
+    let show_all = token.IsTenantAdmin(&owner_tenant) || token.IsHorserunAdmin();
     match gw
         .sqlSecret
         .ListSkillsByTenant(&owner_tenant, show_all)
@@ -2720,7 +2720,7 @@ async fn ListSkillsByNamespace(
             .unwrap());
     }
 
-    let show_all = token.IsNamespaceAdmin(&owner_tenant, &namespace) || token.IsInferxAdmin();
+    let show_all = token.IsNamespaceAdmin(&owner_tenant, &namespace) || token.IsHorserunAdmin();
     match gw
         .sqlSecret
         .ListSkillsByNamespace(&owner_tenant, &namespace, show_all)
@@ -2776,7 +2776,7 @@ async fn ListSkillMarketplace(
         Ok(tenant) => tenant,
         Err(e) => return Ok(skill_admin_response(e)),
     };
-    let include_unpublished = params.include_unpublished && token.IsInferxAdmin();
+    let include_unpublished = params.include_unpublished && token.IsHorserunAdmin();
     match gw
         .sqlSecret
         .ListMarketplaceSkills(
@@ -2807,7 +2807,7 @@ async fn CreateSkillSubscription(
         Ok(tenant) => tenant,
         Err(e) => return Ok(skill_admin_response(e)),
     };
-    if !token.IsTenantAdmin(&subscriber_tenant) && !token.IsInferxAdmin() {
+    if !token.IsTenantAdmin(&subscriber_tenant) && !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -2836,7 +2836,7 @@ async fn CreateSkillSubscription(
             req.skillname.trim(),
             &tool_alias,
             &token.username,
-            token.IsInferxAdmin(),
+            token.IsHorserunAdmin(),
         )
         .await
     {
@@ -2962,7 +2962,7 @@ async fn ListAdminSkillTemplates(
     Extension(token): Extension<Arc<AccessToken>>,
     State(gw): State<HttpGateway>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -2981,7 +2981,7 @@ async fn CreateSkillTemplate(
     State(gw): State<HttpGateway>,
     Json(req): Json<SkillTemplateCreateRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -3066,7 +3066,7 @@ async fn DeactivateSkillTemplate(
     State(gw): State<HttpGateway>,
     Path(template_id): Path<i64>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -3084,7 +3084,7 @@ async fn ActivateSkillTemplate(
     State(gw): State<HttpGateway>,
     Path(template_id): Path<i64>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -3103,7 +3103,7 @@ async fn UpdateSkillTemplate(
     Path(template_id): Path<i64>,
     Json(req): Json<SkillTemplateUpdateRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -3213,7 +3213,7 @@ async fn DeleteSkillTemplate(
     State(gw): State<HttpGateway>,
     Path(template_id): Path<i64>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
 
@@ -3341,12 +3341,12 @@ async fn GetSkill(
     };
     if !skill.is_published
         && !token.IsNamespaceAdmin(&owner_tenant, &namespace)
-        && !token.IsInferxAdmin()
+        && !token.IsHorserunAdmin()
     {
         return Ok(skill_admin_response(Error::NoPermission));
     }
     let mut body = serde_json::to_value(&skill).unwrap();
-    if !token.IsNamespaceAdmin(&owner_tenant, &namespace) && !token.IsInferxAdmin() {
+    if !token.IsNamespaceAdmin(&owner_tenant, &namespace) && !token.IsHorserunAdmin() {
         if let Some(obj) = body.as_object_mut() {
             obj.remove("allowed_child_skilleps");
         }
@@ -3387,7 +3387,7 @@ async fn PublishSkill(
     State(gw): State<HttpGateway>,
     Path((owner_tenant, namespace, skillname)): Path<(String, String, String)>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
     match gw
@@ -3408,7 +3408,7 @@ async fn UnpublishSkill(
     State(gw): State<HttpGateway>,
     Path((owner_tenant, namespace, skillname)): Path<(String, String, String)>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(skill_admin_response(Error::NoPermission));
     }
     match gw
@@ -3477,7 +3477,7 @@ async fn SkillCall(
         Err(e) => return Ok(skill_admin_response(e)),
     };
 
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let payer = if skill.gpu_billing_target == "owner" {
             skill.owner_tenant.as_str()
         } else {
@@ -3636,7 +3636,7 @@ async fn SkillCall(
         .unwrap_or_else(CancellationToken::new);
 
     let is_debug_authorized =
-        token.IsNamespaceAdmin(&owner_tenant, &namespace) || token.IsInferxAdmin();
+        token.IsNamespaceAdmin(&owner_tenant, &namespace) || token.IsHorserunAdmin();
 
     let (req_parts, req_body) = req.into_parts();
     let req_headers = req_parts.headers;
@@ -3870,7 +3870,7 @@ async fn GetAdminTenants(
     Extension(token): Extension<Arc<AccessToken>>,
     State(gw): State<HttpGateway>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let body = Body::from("service failure: No permission");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
@@ -4128,7 +4128,7 @@ async fn CreateObj(
             return Ok(resp);
         }
     }
-    if dataobj.objType.as_str() == Tenant::KEY && !token.IsInferxAdmin() {
+    if dataobj.objType.as_str() == Tenant::KEY && !token.IsHorserunAdmin() {
         let body = Body::from("service failure: No permission");
         let resp = Response::builder()
             .status(StatusCode::UNAUTHORIZED)
@@ -4323,7 +4323,7 @@ async fn UnlistFromOpenRouter(
 /// Flat provider catalog. Emits the OpenRouter-required schema for every endpoint
 /// with `or_listed = true`, read from Postgres (not etcd). Admission is by
 /// `inference` scope + resolved caller tenant + provider allowlist, not by
-/// direct RBAC on `inferx/endpoint`. `or_listed` is the source of truth: rows are
+/// direct RBAC on `horserun/endpoint`. `or_listed` is the source of truth: rows are
 /// emitted verbatim and only leave the catalog through the offline/delist
 /// lifecycle — `ListOnOpenRouter` and the save guard keep a listed row valid, so
 /// the read path does not silently drop entries.
@@ -4454,7 +4454,7 @@ fn provider_api_tenant_unknown_adapter_response(caller_tenant: &str) -> Response
 }
 
 /// Shared dispatch core for both token-billed entry points. Pulls `model` from
-/// the JSON body, rewrites to the physical `inferx/endpoint/{model}` func so both
+/// the JSON body, rewrites to the physical `horserun/endpoint/{model}` func so both
 /// sources pool on the same instance, dispatches, and meters the response into a
 /// `TokenUsageEvent`. `caller_tenant` is the billing subject; `source` is
 /// recorded for reporting only.
@@ -4608,17 +4608,17 @@ async fn shared_endpoint_dispatch(
     *newReq.uri_mut() = Uri::try_from(finalPath).unwrap();
     newReq
         .headers_mut()
-        .insert("X-Inferx-Model", HeaderValue::from_str(&modelName).unwrap());
+        .insert("X-Horserun-Model", HeaderValue::from_str(&modelName).unwrap());
     newReq
         .headers_mut()
-        .insert("X-Inferx-Model-Call", HeaderValue::from_static("true"));
+        .insert("X-Horserun-Model-Call", HeaderValue::from_static("true"));
 
     // Ensure the upstream emits a final `usage` object (inject include_usage when
     // streaming without it), remembering whether the caller actually asked for it.
     let (newReq, is_streaming, usage_requested) = inject_usage_options(newReq).await?;
 
     // Both shared-serving wrappers do external admission first, then use a trusted
-    // internal dispatch to the physical `inferx/endpoint` function without
+    // internal dispatch to the physical `horserun/endpoint` function without
     // re-running namespace RBAC on that internal hop.
     let response = funccall_dispatch_route(gw, newReq).await?;
 
@@ -4637,7 +4637,7 @@ async fn shared_endpoint_dispatch(
 
 /// Root OpenRouter inference entrypoint (`/v1/chat/completions`). Attributes to
 /// the tenant the provider key resolves to, meters, and dispatches to the shared
-/// `inferx/endpoint` func. Admission is by `inference` scope + resolved caller
+/// `horserun/endpoint` func. Admission is by `inference` scope + resolved caller
 /// tenant + provider allowlist. The old per-request `or_listed` serving gate is
 /// dropped; `or_listed` still governs only the `/v1/models` catalog.
 async fn OpenRouterChatCompletions(
@@ -4706,7 +4706,7 @@ async fn SharedEndpointCompletions(
 }
 
 /// Direct-API model list (`/endpoints/v1/models`). Enumerates published shared
-/// funcs under `inferx/endpoint` and emits the plain OpenAI models shape (NOT the
+/// funcs under `horserun/endpoint` and emits the plain OpenAI models shape (NOT the
 /// OpenRouter provider schema).
 async fn SharedEndpointModels(
     Extension(token): Extension<Arc<AccessToken>>,
@@ -4747,7 +4747,7 @@ async fn SharedEndpointModels(
                 "id": func.name,
                 "object": "model",
                 "created": created,
-                "owned_by": "inferx",
+                "owned_by": "horserun",
             })
         })
         .collect();
@@ -4870,7 +4870,7 @@ async fn GetObj(
 ) -> SResult<Response, StatusCode> {
     let has_permission = match objType.as_str() {
         // Tenant objects are stored as /object/tenant/system/system/<tenant-name>/.
-        Tenant::KEY => token.IsInferxAdmin() || token.IsTenantAdmin(&name),
+        Tenant::KEY => token.IsHorserunAdmin() || token.IsTenantAdmin(&name),
         // Namespace objects are stored as /object/namespace/<tenant>/system/<namespace-name>/.
         Namespace::KEY => token.IsNamespaceUser(&tenant, &name),
         // Most other objects are scoped by <tenant>/<namespace>.
@@ -5535,9 +5535,9 @@ async fn SetTenantQuotaExceeded(
     Path(tenant): Path<String>,
     Json(req): Json<SetTenantQuotaExceededRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let body =
-            Body::from("Permission denied: Only InferxAdmin can update tenant quota_exceeded");
+            Body::from("Permission denied: Only HorserunAdmin can update tenant quota_exceeded");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(body)
@@ -5665,8 +5665,8 @@ async fn AddBillingRate(
     State(gw): State<HttpGateway>,
     Json(req): Json<AddBillingRateRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
-        let body = Body::from("Permission denied: Only InferxAdmin can add billing rates");
+    if !token.IsHorserunAdmin() {
+        let body = Body::from("Permission denied: Only HorserunAdmin can add billing rates");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(body)
@@ -5806,8 +5806,8 @@ async fn AddTenantCredits(
     Path(tenant): Path<String>,
     Json(req): Json<AddCreditsRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
-        let body = Body::from("Permission denied: Only InferxAdmin can add credits");
+    if !token.IsHorserunAdmin() {
+        let body = Body::from("Permission denied: Only HorserunAdmin can add credits");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(body)
@@ -5998,8 +5998,8 @@ async fn GetBillingRateHistory(
     State(gw): State<HttpGateway>,
     Query(params): Query<BillingRateHistoryQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
-        let body = Body::from("Permission denied: Only InferxAdmin can read billing rate history");
+    if !token.IsHorserunAdmin() {
+        let body = Body::from("Permission denied: Only HorserunAdmin can read billing rate history");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(body)
@@ -6076,17 +6076,17 @@ async fn GetBillingRateHistory(
 }
 
 /// Add a per-token rate (per model_slug, optional tenant override), effective-dated.
-/// InferxAdmin only. Mirrors AddBillingRate but keyed on model_slug.
+/// HorserunAdmin only. Mirrors AddBillingRate but keyed on model_slug.
 async fn AddTokenRate(
     Extension(token): Extension<Arc<AccessToken>>,
     State(gw): State<HttpGateway>,
     Json(req): Json<AddTokenRateRequest>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(Body::from(
-                "Permission denied: Only InferxAdmin can add token rates",
+                "Permission denied: Only HorserunAdmin can add token rates",
             ))
             .unwrap());
     }
@@ -6293,7 +6293,7 @@ async fn GetEndpointCacheHitRateForSlug(
             .unwrap());
     }
 
-    let allowed = if token.IsInferxAdmin() {
+    let allowed = if token.IsHorserunAdmin() {
         true
     } else {
         token_accessible_tenants(&token)
@@ -6360,11 +6360,11 @@ async fn GetTokenRateHistory(
     State(gw): State<HttpGateway>,
     Query(params): Query<TokenRateHistoryQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(Body::from(
-                "Permission denied: Only InferxAdmin can read token rate history",
+                "Permission denied: Only HorserunAdmin can read token rate history",
             ))
             .unwrap());
     }
@@ -6468,9 +6468,9 @@ async fn GetBillingCreditHistory(
     State(gw): State<HttpGateway>,
     Query(params): Query<BillingCreditHistoryQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let body =
-            Body::from("Permission denied: Only InferxAdmin can read billing credit history");
+            Body::from("Permission denied: Only HorserunAdmin can read billing credit history");
         let resp = Response::builder()
             .status(StatusCode::FORBIDDEN)
             .body(body)
@@ -7125,7 +7125,7 @@ async fn GetAdminEndpointUsage(
     State(gw): State<HttpGateway>,
     Query(params): Query<AdminEndpointUsageQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let body = Body::from("Admin access required");
         let resp = Response::builder()
             .status(StatusCode::UNAUTHORIZED)
@@ -7243,7 +7243,7 @@ async fn GetAdminTokenUsage(
     State(gw): State<HttpGateway>,
     Query(params): Query<TokenUsageQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         return Ok(Response::builder()
             .status(StatusCode::UNAUTHORIZED)
             .body(Body::from("Admin access required"))
@@ -7328,7 +7328,7 @@ async fn GetAdminEndpointTenantUsageByPeriod(
     Path((tenant, endpoint_slug)): Path<(String, String)>,
     Query(params): Query<AdminEndpointUsageByPeriodQuery>,
 ) -> SResult<Response, StatusCode> {
-    if !token.IsInferxAdmin() {
+    if !token.IsHorserunAdmin() {
         let body = Body::from("Admin access required");
         let resp = Response::builder()
             .status(StatusCode::UNAUTHORIZED)
@@ -7462,7 +7462,7 @@ async fn GetFuncDetail(
 // endpoints have no func image to derive one from).
 fn external_sample_rest_call(slug: &str) -> String {
     format!(
-        "curl https://<gateway>/endpoints/v1/chat/completions \\\n  -H \"Authorization: Bearer $INFERX_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{{\"model\":\"{}\",\"messages\":[{{\"role\":\"user\",\"content\":\"Hello\"}}]}}'",
+        "curl https://<gateway>/endpoints/v1/chat/completions \\\n  -H \"Authorization: Bearer $HORSERUN_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{{\"model\":\"{}\",\"messages\":[{{\"role\":\"user\",\"content\":\"Hello\"}}]}}'",
         slug
     )
 }

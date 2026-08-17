@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,9 +13,9 @@
 // limitations under the License.
 
 use core::ops::Deref;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicyMgr;
-use inferxlib::obj_mgr::funcstatus_mgr::FunctionStatus;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicyMgr;
+use horserunlib::obj_mgr::funcstatus_mgr::FunctionStatus;
 use std::sync::Arc;
 use tokio::sync::Notify;
 
@@ -25,14 +25,14 @@ use crate::metastore::informer::EventHandler;
 use crate::metastore::informer_factory::InformerFactory;
 use crate::metastore::selection_predicate::ListOption;
 use crate::metastore::store::ThreadSafeStore;
-use inferxlib::data_obj::*;
-use inferxlib::obj_mgr::func_mgr::*;
-use inferxlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
-use inferxlib::obj_mgr::namespace_mgr::*;
-use inferxlib::obj_mgr::node_mgr::Node;
-use inferxlib::obj_mgr::pod_mgr::FuncPod;
-use inferxlib::obj_mgr::pod_mgr::PodMgr;
-use inferxlib::obj_mgr::tenant_mgr::{Tenant, TenantMgr};
+use horserunlib::data_obj::*;
+use horserunlib::obj_mgr::func_mgr::*;
+use horserunlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
+use horserunlib::obj_mgr::namespace_mgr::*;
+use horserunlib::obj_mgr::node_mgr::Node;
+use horserunlib::obj_mgr::pod_mgr::FuncPod;
+use horserunlib::obj_mgr::pod_mgr::PodMgr;
+use horserunlib::obj_mgr::tenant_mgr::{Tenant, TenantMgr};
 
 use super::scheduler::SCHEDULER;
 

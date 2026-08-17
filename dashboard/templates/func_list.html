@@ -158,7 +158,7 @@
         <col>
         <col style="width: 72px;">
         <col style="width: 78px;">
-        {% if is_inferx_admin %}
+        {% if is_horserun_admin %}
         <col style="width: 64px;">
         <col style="width: 82px;">
         <col style="width: 64px;">
@@ -166,7 +166,7 @@
         <col style="width: 62px;">
         {% endif %}
         <col style="width: 74px;">
-        {% if is_inferx_admin %}
+        {% if is_horserun_admin %}
         <col>
         <col style="width: 88px;">
         {% endif %}
@@ -183,20 +183,20 @@
             <th rowspan="2">Type</th>
             <th rowspan="2" style="width: 72px;">GPU Count</th>
             <th rowspan="2" style="width: 78px;">vRam (GB)</th>
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <th rowspan="2" style="width: 64px;">CPU</th>
             <th rowspan="2" style="width: 82px;">Memory (GB)</th>
             <th colspan="3">Standby</th>
             {% endif %}
             <th rowspan="2" style="width: 74px;">State</th>
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <th rowspan="2">Snapshot Nodes</th>
             <th rowspan="2" style="width: 88px; white-space: nowrap;">Revision</th>
             {% endif %}
             <th rowspan="2">Actions</th>
         </tr>
         <tr>
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <th style="width: 64px;">GPU</th>
             <th style="width: 96px; white-space: nowrap;">Pageable</th>
             <th style="width: 62px;">Pinned</th>
@@ -252,7 +252,7 @@
             </td>
             <td>{{ spec["resources"]["GPU"]["Count"] }}</td>
             <td>{{ spec["resources"]["GPU"]["vRam"]/1000 }}</td>
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <td>{{ spec["resources"]["CPU"]/1000 }}</td>
             <td>{{ spec["resources"]["Mem"]/1000 }}</td>
             <td>{{ spec["standby"]["gpu"] }}</td>
@@ -260,7 +260,7 @@
             <td>{{ spec["standby"]["pinned"] }}</td>
             {% endif %}
             <td>{{ func['func']['object']["status"]["state"] }}</td>
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <td>{{ func['snapshotNodes'] }}</td>
             <td>{{ spec["version"] }}</td>
             {% endif %}
@@ -279,7 +279,7 @@
                         Delete
                     </button>
                     {% endif %}
-                    {% if is_inferx_admin %}
+                    {% if is_horserun_admin %}
                     <a class="ix-btn secondary" href="{{ url_for('prefix.CatalogAdminNew', from_func=tenant ~ '/' ~ namespace ~ '/' ~ name) }}">Save2Catalog</a>
                     {% endif %}
                 </span>
@@ -308,7 +308,7 @@
     </div>
     <div class="empty-model-guide">
         Not sure where to start?
-        <a href="https://inferx.net/#/blog/inferx-console-guide" target="_blank" rel="noopener noreferrer">Read the model creation guide</a>.
+        <a href="https://horserun.upcraftsolutions.com/#/blog/horserun-console-guide" target="_blank" rel="noopener noreferrer">Read the model creation guide</a>.
     </div>
     {% elif session.get('access_token', '') == '' %}
     <p>No public models are available right now. Log in or use ixctl with IFERX_APIKEY to create one.</p>
@@ -318,7 +318,7 @@
 </section>
 {% endif %}
 
-{% if has_models and is_inferx_admin %}
+{% if has_models and is_horserun_admin %}
 <h2 style="text-align: center;">Summary</h2>
 
 <table class="ix-table" style="width: 500px; margin: auto; text-align: center;">
@@ -486,7 +486,7 @@
             });
         });
 
-        {% if is_inferx_admin %}
+        {% if is_horserun_admin %}
         const modelListTenantOwnerNames = {};
 
         function applyModelListTenantLabels() {

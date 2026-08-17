@@ -460,7 +460,7 @@
         </table>
     </section>
 
-    {% if is_inferx_admin %}
+    {% if is_horserun_admin %}
     <section class="function-card function-diagnostics">
         <h2>Underlying Model Diagnostics</h2>
         <details>
@@ -859,7 +859,7 @@
             pollFunctionDetail();
         }
 
-        const inferenceController = window.createInferxInferenceController({
+        const inferenceController = window.createHorserunInferenceController({
             tenant: tenant,
             namespace: namespace,
             name: name,
@@ -917,7 +917,7 @@
 {% else %}
 
 <h2>{% if is_function %}Function{% else %}Model{% endif %} {{ name }}</h2>
-{% if is_inferx_admin %}
+{% if is_horserun_admin %}
 <div style="margin: 0 0 12px 0;">
     <a class="ix-btn secondary" href="{{ func_user_href }}">User View</a>
 </div>
@@ -1373,7 +1373,7 @@
 </div>
 {% endif %}
 
-{% if is_inferx_admin %}
+{% if is_horserun_admin %}
 <h2>Model Full Spec</h2>
 <textarea id="full-spec" rows="25" cols="120" readonly>{{ full_funcspec }}</textarea>
 {% endif %}
@@ -1396,7 +1396,7 @@
     const kbFileInput = document.getElementById('kb-file-input');
     const kbUploadBtn = document.getElementById('kb-upload-btn');
     const kbUploadStatus = document.getElementById('kb-upload-status');
-    const inferenceController = window.createInferxInferenceController({
+    const inferenceController = window.createHorserunInferenceController({
         tenant: tenant,
         namespace: namespace,
         name: name,

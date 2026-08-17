@@ -12,8 +12,8 @@ SELECT o.sub, o.tenant_name
  WHERE o.status = 'complete'
 ON CONFLICT (sub) DO NOTHING;
 
--- InferX admin initialization:
--- If the InferX admin user went through onboarding, step 1 above covers them.
+-- Horserun admin initialization:
+-- If the Horserun admin user went through onboarding, step 1 above covers them.
 -- Otherwise, insert their UserProfile manually:
 --   INSERT INTO UserProfile (sub, default_tenant) VALUES ('<admin-sub>', '<home-tenant>')
 --   ON CONFLICT (sub) DO UPDATE SET default_tenant = EXCLUDED.default_tenant, updated_at = NOW();

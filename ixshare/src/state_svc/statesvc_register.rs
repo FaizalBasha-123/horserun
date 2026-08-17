@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ use tokio::sync::Notify;
 use crate::common::*;
 use crate::etcd::etcd_store::EtcdStore;
 use crate::metastore::unique_id::UID;
-use inferxlib::data_obj::DataObject;
+use horserunlib::data_obj::DataObject;
 
 use super::IxAggrStore::IxAggrStore;
 

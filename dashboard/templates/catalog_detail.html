@@ -317,7 +317,7 @@
             <div>
                 <div class="catalog-title-row">
                     <h2 class="catalog-title">{{ catalog_entry.display_name }}</h2>
-                    {% if is_inferx_admin %}
+                    {% if is_horserun_admin %}
                     <span class="catalog-visibility-badge {{ 'published' if catalog_entry.is_active else 'unpublished' }}">
                         {{ 'Published' if catalog_entry.is_active else 'Unpublished' }}
                     </span>
@@ -340,7 +340,7 @@
             <div class="catalog-actions">
                 {% if is_authenticated %}
                 <a class="ix-btn secondary" href="{{ url_for('prefix.FuncCreate') }}?catalog_id={{ catalog_entry.id }}">Customize &amp; Deploy</a>
-                {% if is_inferx_admin %}
+                {% if is_horserun_admin %}
                 <a class="ix-btn secondary" href="{{ url_for('prefix.CatalogAdminEdit', catalog_id=catalog_entry.id) }}">Edit</a>
                 <button
                     id="catalog-detail-visibility"
@@ -371,9 +371,9 @@
         {% endif %}
     </div>
 
-    {% if not catalog_entry.is_active and is_inferx_admin %}
+    {% if not catalog_entry.is_active and is_horserun_admin %}
     <div class="catalog-status-banner unpublished">
-        <strong>Unpublished:</strong> this catalog model is visible only to InferX admins. You can deploy it to verify the template, then publish it for regular users.
+        <strong>Unpublished:</strong> this catalog model is visible only to Horserun admins. You can deploy it to verify the template, then publish it for regular users.
     </div>
     {% endif %}
 
@@ -481,7 +481,7 @@
         </div>
     </div>
 
-    {% if is_inferx_admin %}
+    {% if is_horserun_admin %}
     <div class="catalog-section">
         <h3>Default Func Spec</h3>
         <div class="copyable-area">

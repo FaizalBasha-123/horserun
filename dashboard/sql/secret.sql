@@ -217,7 +217,7 @@ CREATE TABLE Skill (
     earning_type               VARCHAR NOT NULL DEFAULT 'free',
     user_price_microcents      INTEGER,
     gpu_billing_target         VARCHAR NOT NULL DEFAULT 'caller',
-    inferx_revenue_share_pct   NUMERIC(5,2) NOT NULL DEFAULT 0.0,
+    horserun_revenue_share_pct   NUMERIC(5,2) NOT NULL DEFAULT 0.0,
     active_revision_id         BIGINT,
     is_published               BOOLEAN NOT NULL DEFAULT FALSE,
     published_at               TIMESTAMP,

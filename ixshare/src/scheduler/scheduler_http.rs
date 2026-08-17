@@ -29,7 +29,7 @@ pub async fn MetricsHandler() -> impl IntoResponse {
 }
 
 async fn root() -> &'static str {
-    "InferX Scheduler"
+    "Horserun Scheduler"
 }
 
 pub async fn DumpState() -> impl IntoResponse {

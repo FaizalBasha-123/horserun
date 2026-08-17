@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors /
+// Copyright (c) 2025 Horserun Authors /
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -39,13 +39,13 @@ use ixshare::scheduler::scheduler::SchedulerSvc;
 use ixshare::state_svc::state_svc::{StateService, STATESVC_CONFIG};
 
 pub fn LogPanic(info: &str) {
-    // std::fs::write("/opt/inferx/log/panic.log", info).expect("Unable to write file");
+    // std::fs::write("/opt/horserun/log/panic.log", info).expect("Unable to write file");
 
     error!("{}", info);
     let mut file = std::fs::OpenOptions::new()
         .create(true) // create if it doesn’t exist
         .append(true) // append instead of truncate
-        .open("/opt/inferx/log/panic.log")
+        .open("/opt/horserun/log/panic.log")
         .expect("Unable to write file");
 
     file.write_all(info.as_bytes())
@@ -98,7 +98,7 @@ async fn main() -> Result<()> {
     }));
 
     info!(
-        "Start inferx service .... std::env::var(RUN_SERVICE) {:?}",
+        "Start horserun service .... std::env::var(RUN_SERVICE) {:?}",
         std::env::var(RUN_SERVICE)
     );
 

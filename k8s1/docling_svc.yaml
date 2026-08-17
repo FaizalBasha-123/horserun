@@ -15,17 +15,17 @@ spec:
         app: doclingsvc
     spec:
       nodeSelector:
-        inferx_storage: data  
+        horserun_storage: data  
       containers:
         - name: doclingsvc
-          image: inferx/inferx_docling_svc:v0.1.0
+          image: horserun/horserun_docling_svc:v0.1.0
           imagePullPolicy: IfNotPresent
           env:
             - name: API_KEY
               value: "secret123"
           volumeMounts:
-            - name: opt-inferx-kb
-              mountPath: /opt/inferx/kb
+            - name: opt-horserun-kb
+              mountPath: /opt/horserun/kb
           livenessProbe:
             httpGet:
               path: /health
@@ -33,9 +33,9 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 10
       volumes:
-        - name: opt-inferx-kb
+        - name: opt-horserun-kb
           hostPath:
-            path: /opt/inferx/kb
+            path: /opt/horserun/kb
 ---
 apiVersion: v1
 kind: Service

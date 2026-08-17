@@ -1,6 +1,6 @@
 # Keycloak Quick Setup Guide
 
-Step-by-step instructions for configuring a freshly deployed Keycloak instance for InferX.
+Step-by-step instructions for configuring a freshly deployed Keycloak instance for Horserun.
 
 ---
 
@@ -20,25 +20,25 @@ http://localhost:31260/authn/admin
 
 Log in with:
 - **Username**: `admin`
-- **Password**: `inferx!`
+- **Password**: `horserun!`
 
 ---
 
-## Step 1 — Create the `inferx` Realm
+## Step 1 — Create the `horserun` Realm
 
 1. In the top-left dropdown (showing **Keycloak**), click **Create realm**
-2. Set **Realm name** to `inferx`
+2. Set **Realm name** to `horserun`
 3. Make sure **Enabled** is on
 4. Click **Create**
 
 ---
 
-## Step 2 — Create the `inferx_client` Client
+## Step 2 — Create the `horserun_client` Client
 
 1. In the left sidebar, go to **Clients** → **Create client**
 2. **General Settings**:
    - Client type: `OpenID Connect`
-   - Client ID: `inferx_client`
+   - Client ID: `horserun_client`
    - Click **Next**
 3. **Capability config**:
    - Turn on **Client authentication** (makes it confidential)
@@ -74,13 +74,13 @@ Log in with:
 Check the OpenID discovery endpoint is reachable from inside the cluster:
 
 ```bash
-curl http://keycloak:8080/authn/realms/inferx/.well-known/openid-configuration
+curl http://keycloak:8080/authn/realms/horserun/.well-known/openid-configuration
 ```
 
 Or from the host:
 
 ```bash
-curl http://localhost:31260/authn/realms/inferx/.well-known/openid-configuration
+curl http://localhost:31260/authn/realms/horserun/.well-known/openid-configuration
 ```
 
 You should get a JSON response with `authorization_endpoint`, `token_endpoint`, etc.
@@ -89,4 +89,4 @@ You should get a JSON response with `authorization_endpoint`, `token_endpoint`, 
 
 ## Done
 
-The InferX dashboard and gateway are pre-configured to connect to Keycloak automatically. Once the realm and client exist, they will work without further changes.
+The Horserun dashboard and gateway are pre-configured to connect to Keycloak automatically. Once the realm and client exist, they will work without further changes.

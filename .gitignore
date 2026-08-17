@@ -22,3 +22,12 @@ Cargo.lock
 
 # Embedded prime-agent repo (kept out of this repo)
 prime-agent/
+
+# Local secrets/env files (see .env.example)
+.env
+secrets.env
+*.env
+
+# Python bytecode / cache
+__pycache__/
+*.pyc

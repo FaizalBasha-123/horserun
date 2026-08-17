@@ -1,7 +1,7 @@
-"""Revyzor KV Cache Connector - Test Stub for InferX integration.
+"""Revyzor KV Cache Connector - Test Stub for Horserun integration.
 
 Validates that the KVConnectorBase_V1 interface works correctly
-in InferX's container environment. No compression logic -- just
+in Horserun's container environment. No compression logic -- just
 interface verification and logging.
 
 Replace with the production connector for actual compression.
@@ -30,7 +30,7 @@ class RevyzorConnector(KVConnectorBase_V1):
     """Test stub for Revyzor KV cache compression.
 
     Logs KV cache operations without performing compression.
-    Used to verify InferX container integration.
+    Used to verify Horserun container integration.
     """
 
     def __init__(self, vllm_config, role, kv_cache_config=None):

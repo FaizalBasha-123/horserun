@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,16 +20,16 @@ use std::sync::Mutex;
 use crate::common::*;
 use crate::consts::*;
 use crate::gateway::auth_layer::KeycloadConfig;
-use inferxlib::obj_mgr::funcpolicy_mgr::{
+use horserunlib::obj_mgr::funcpolicy_mgr::{
     EndpointGatewayPolicySpec, FuncPolicySchedulerDefaults, DEFAULT_PLATFORM_ENDPOINT_MAX_REPLICA,
 };
-use inferxlib::resource::{GPUSet, ResourceConfig};
+use horserunlib::resource::{GPUSet, ResourceConfig};
 
 use std::collections::BTreeSet;
 use std::num::ParseIntError;
 
-pub const SNAPSHOT_DIR: &str = "/opt/inferx/snapshot";
-pub const KB_DIR: &str = "/opt/inferx/kb";
+pub const SNAPSHOT_DIR: &str = "/opt/horserun/snapshot";
+pub const KB_DIR: &str = "/opt/horserun/kb";
 
 fn default_endpoints_policy() -> EndpointGatewayPolicySpec {
     EndpointGatewayPolicySpec::default()
@@ -51,7 +51,7 @@ fn default_agent_postturn_compaction_ratio() -> u64 {
     80
 }
 
-fn default_inferx_endpoint_func_default_policy() -> FuncPolicySchedulerDefaults {
+fn default_horserun_endpoint_func_default_policy() -> FuncPolicySchedulerDefaults {
     FuncPolicySchedulerDefaults {
         minReplica: Some(0),
         maxReplica: Some(DEFAULT_PLATFORM_ENDPOINT_MAX_REPLICA),
@@ -60,7 +60,7 @@ fn default_inferx_endpoint_func_default_policy() -> FuncPolicySchedulerDefaults 
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
-pub struct InferxTenantPolicy {
+pub struct HorserunTenantPolicy {
     #[serde(default)]
     pub quota_exempt: Option<bool>,
     #[serde(default, rename = "allow_mem_standby")]
@@ -107,38 +107,38 @@ fn resolve_endpoints_default_policy(config: &NodeConfig) -> EndpointGatewayPolic
     }
 }
 
-fn resolve_inferx_endpoint_func_default_policy(config: &NodeConfig) -> FuncPolicySchedulerDefaults {
-    match std::env::var("INFERX_ENDPOINT_FUNC_DEFAULT_POLICY") {
+fn resolve_horserun_endpoint_func_default_policy(config: &NodeConfig) -> FuncPolicySchedulerDefaults {
+    match std::env::var("HORSERUN_ENDPOINT_FUNC_DEFAULT_POLICY") {
         Ok(raw) => {
-            let mut base = serde_json::to_value(&config.inferx_endpoint_func_default_policy)
-                .expect("inferx_endpoint_func_default_policy should serialize");
+            let mut base = serde_json::to_value(&config.horserun_endpoint_func_default_policy)
+                .expect("horserun_endpoint_func_default_policy should serialize");
             let overlay = serde_json::from_str::<serde_json::Value>(&raw).unwrap_or_else(|e| {
                 panic!(
-                    "invalid INFERX_ENDPOINT_FUNC_DEFAULT_POLICY JSON '{}': {:?}",
+                    "invalid HORSERUN_ENDPOINT_FUNC_DEFAULT_POLICY JSON '{}': {:?}",
                     raw, e
                 )
             });
             merge_json_value(&mut base, overlay);
             serde_json::from_value(base).expect(
-                "INFERX_ENDPOINT_FUNC_DEFAULT_POLICY merge produced invalid FuncPolicySchedulerDefaults",
+                "HORSERUN_ENDPOINT_FUNC_DEFAULT_POLICY merge produced invalid FuncPolicySchedulerDefaults",
             )
         }
-        Err(_) => config.inferx_endpoint_func_default_policy.clone(),
+        Err(_) => config.horserun_endpoint_func_default_policy.clone(),
     }
 }
 
-fn resolve_inferx_tenant_policy(config: &NodeConfig) -> InferxTenantPolicy {
-    match std::env::var("INFERX_TENANT_POLICY") {
+fn resolve_horserun_tenant_policy(config: &NodeConfig) -> HorserunTenantPolicy {
+    match std::env::var("HORSERUN_TENANT_POLICY") {
         Ok(raw) => {
-            let mut base = serde_json::to_value(&config.inferx_tenant_policy)
-                .expect("inferx_tenant_policy should serialize");
+            let mut base = serde_json::to_value(&config.horserun_tenant_policy)
+                .expect("horserun_tenant_policy should serialize");
             let overlay = serde_json::from_str::<serde_json::Value>(&raw)
-                .unwrap_or_else(|e| panic!("invalid INFERX_TENANT_POLICY JSON '{}': {:?}", raw, e));
+                .unwrap_or_else(|e| panic!("invalid HORSERUN_TENANT_POLICY JSON '{}': {:?}", raw, e));
             merge_json_value(&mut base, overlay);
             serde_json::from_value(base)
-                .expect("INFERX_TENANT_POLICY merge produced invalid InferxTenantPolicy")
+                .expect("HORSERUN_TENANT_POLICY merge produced invalid HorserunTenantPolicy")
         }
-        Err(_) => config.inferx_tenant_policy.clone(),
+        Err(_) => config.horserun_tenant_policy.clone(),
     }
 }
 
@@ -174,7 +174,7 @@ lazy_static::lazy_static! {
         let args : Vec<String> = std::env::args().collect();
         info!("NODE_CONFIG args is {:?}", &args);
         let configfilePath = if args.len() == 1 {
-            "/opt/inferx/config/node.json"
+            "/opt/horserun/config/node.json"
         } else {
             &args[1]
         };
@@ -307,12 +307,12 @@ pub struct GatewayConfig {
     pub skillEPSystemPromptConstraint: bool,
     pub secretStoreAddr: String,
     pub keycloakconfig: KeycloadConfig,
-    pub inferxAdminApikey: String,
+    pub horserunAdminApikey: String,
     pub onboardInitialCreditCents: i64,
     pub onboardBlockedEmailDomains: BTreeSet<String>,
     pub gatewayPort: u16,
     pub endpointsDefaultPolicy: EndpointGatewayPolicySpec,
-    pub inferxTenantPolicy: InferxTenantPolicy,
+    pub horserunTenantPolicy: HorserunTenantPolicy,
     pub providerApiAllowedTenants: BTreeSet<String>,
     // Upstream liveness deadlines for external-endpoint proxying (seconds). Global
     // defaults; there are no per-endpoint override columns in v1. No total-request
@@ -450,9 +450,9 @@ impl GatewayConfig {
             Err(_) => config.keycloakconfig.realm.clone(),
         };
 
-        let inferxAdminApikey = match std::env::var("INFERX_ADMIN_APIKEY") {
+        let horserunAdminApikey = match std::env::var("HORSERUN_ADMIN_APIKEY") {
             Ok(s) => {
-                info!("get inferxAdminApikey from env INFERX_ADMIN_APIKEY: {}", &s);
+                info!("get horserunAdminApikey from env HORSERUN_ADMIN_APIKEY: {}", &s);
                 s
             }
             Err(_) => String::new(),
@@ -486,7 +486,7 @@ impl GatewayConfig {
         };
 
         let endpointsDefaultPolicy = resolve_endpoints_default_policy(config);
-        let inferxTenantPolicy = resolve_inferx_tenant_policy(config);
+        let horserunTenantPolicy = resolve_horserun_tenant_policy(config);
         let providerApiAllowedTenants = resolve_provider_api_allowed_tenants(config);
         let onboardBlockedEmailDomains = resolve_onboard_blocked_email_domains(config);
 
@@ -515,12 +515,12 @@ impl GatewayConfig {
                 url: keycloakUrl,
                 realm: keycloakRealm,
             },
-            inferxAdminApikey: inferxAdminApikey,
+            horserunAdminApikey: horserunAdminApikey,
             onboardInitialCreditCents: onboardInitialCreditCents,
             onboardBlockedEmailDomains,
             gatewayPort: gatewayPort,
             endpointsDefaultPolicy,
-            inferxTenantPolicy,
+            horserunTenantPolicy,
             providerApiAllowedTenants,
             externalConnectTimeoutSecs,
             externalResponseHeaderTimeoutSecs,
@@ -546,7 +546,7 @@ pub struct SchedulerConfig {
     pub auditdbAddr: String,
     pub billingdbAddr: String,
     pub enableSnapshotBilling: bool,
-    pub inferxEndpointFuncDefaultPolicy: FuncPolicySchedulerDefaults,
+    pub horserunEndpointFuncDefaultPolicy: FuncPolicySchedulerDefaults,
 }
 
 impl SchedulerConfig {
@@ -608,7 +608,7 @@ impl SchedulerConfig {
             Err(_) => config.enableSnapshotBilling,
         };
 
-        let inferxEndpointFuncDefaultPolicy = resolve_inferx_endpoint_func_default_policy(config);
+        let horserunEndpointFuncDefaultPolicy = resolve_horserun_endpoint_func_default_policy(config);
 
         let ret = Self {
             etcdAddrs: etcdAddrs,
@@ -618,7 +618,7 @@ impl SchedulerConfig {
             auditdbAddr: auditdbAddr,
             billingdbAddr: billingdbAddr,
             enableSnapshotBilling: enableSnapshotBilling,
-            inferxEndpointFuncDefaultPolicy: inferxEndpointFuncDefaultPolicy,
+            horserunEndpointFuncDefaultPolicy: horserunEndpointFuncDefaultPolicy,
         };
 
         info!("SchedulerConfig is {:#?}", &ret);
@@ -1167,11 +1167,11 @@ pub struct NodeConfig {
     #[serde(default = "default_endpoints_policy")]
     pub endpoints_default_policy: EndpointGatewayPolicySpec,
 
-    #[serde(default = "default_inferx_endpoint_func_default_policy")]
-    pub inferx_endpoint_func_default_policy: FuncPolicySchedulerDefaults,
+    #[serde(default = "default_horserun_endpoint_func_default_policy")]
+    pub horserun_endpoint_func_default_policy: FuncPolicySchedulerDefaults,
 
     #[serde(default)]
-    pub inferx_tenant_policy: InferxTenantPolicy,
+    pub horserun_tenant_policy: HorserunTenantPolicy,
 
     #[serde(default, rename = "providerApiAllowedTenants")]
     pub providerApiAllowedTenants: Vec<String>,
@@ -1261,8 +1261,8 @@ mod tests {
             secretStoreAddr: String::new(),
             peerLoad: false,
             endpoints_default_policy: default_endpoints_policy(),
-            inferx_endpoint_func_default_policy: default_inferx_endpoint_func_default_policy(),
-            inferx_tenant_policy: InferxTenantPolicy::default(),
+            horserun_endpoint_func_default_policy: default_horserun_endpoint_func_default_policy(),
+            horserun_tenant_policy: HorserunTenantPolicy::default(),
             providerApiAllowedTenants: Vec::new(),
             onboard_blocked_email_domains: Vec::new(),
             agent_postturn_compaction_ratio: default_agent_postturn_compaction_ratio(),
@@ -1313,17 +1313,17 @@ mod tests {
     }
 
     #[test]
-    fn resolve_inferx_tenant_policy_merges_env_json() {
+    fn resolve_horserun_tenant_policy_merges_env_json() {
         std::env::set_var(
-            "INFERX_TENANT_POLICY",
+            "HORSERUN_TENANT_POLICY",
             r#"{"quota_exempt":true,"max_replica":8,"max_gpu":6,"max_queue_len":1000}"#,
         );
         let mut config = test_node_config();
-        config.inferx_tenant_policy.allowMemStandby = Some(false);
-        config.inferx_tenant_policy.maxStandby = Some(2);
+        config.horserun_tenant_policy.allowMemStandby = Some(false);
+        config.horserun_tenant_policy.maxStandby = Some(2);
 
-        let resolved = resolve_inferx_tenant_policy(&config);
-        std::env::remove_var("INFERX_TENANT_POLICY");
+        let resolved = resolve_horserun_tenant_policy(&config);
+        std::env::remove_var("HORSERUN_TENANT_POLICY");
 
         assert_eq!(resolved.quota_exempt, Some(true));
         assert_eq!(resolved.allowMemStandby, Some(false));
@@ -1457,8 +1457,8 @@ mod tests {
     }
 
     #[test]
-    fn default_inferx_endpoint_scheduler_policy_uses_platform_baseline() {
-        let policy = default_inferx_endpoint_func_default_policy();
+    fn default_horserun_endpoint_scheduler_policy_uses_platform_baseline() {
+        let policy = default_horserun_endpoint_func_default_policy();
         assert_eq!(policy.minReplica, Some(0));
         assert_eq!(
             policy.maxReplica,
@@ -1468,15 +1468,15 @@ mod tests {
     }
 
     #[test]
-    fn resolve_inferx_endpoint_scheduler_policy_merges_env_json() {
+    fn resolve_horserun_endpoint_scheduler_policy_merges_env_json() {
         std::env::set_var(
-            "INFERX_ENDPOINT_FUNC_DEFAULT_POLICY",
+            "HORSERUN_ENDPOINT_FUNC_DEFAULT_POLICY",
             r#"{"max_replica":6,"standby_per_node":1}"#,
         );
 
         let config = test_node_config();
-        let resolved = resolve_inferx_endpoint_func_default_policy(&config);
-        std::env::remove_var("INFERX_ENDPOINT_FUNC_DEFAULT_POLICY");
+        let resolved = resolve_horserun_endpoint_func_default_policy(&config);
+        std::env::remove_var("HORSERUN_ENDPOINT_FUNC_DEFAULT_POLICY");
 
         assert_eq!(resolved.minReplica, Some(0));
         assert_eq!(resolved.maxReplica, Some(6));

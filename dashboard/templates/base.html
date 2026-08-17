@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    {% set seo_title = page_title | default('InferX | Serverless GPU Inference Platform') %}
-    {% set seo_description = page_description | default('InferX is a serverless GPU inference platform for agent-native workloads with OpenAI-compatible APIs.') %}
-    {% set seo_keywords = page_keywords | default('InferX, serverless inference, GPU inference, OpenAI-compatible API, agent-native workloads') %}
+    {% set seo_title = page_title | default('Horserun | Serverless GPU Inference Platform') %}
+    {% set seo_description = page_description | default('Horserun is a serverless GPU inference platform for agent-native workloads with OpenAI-compatible APIs.') %}
+    {% set seo_keywords = page_keywords | default('Horserun, serverless inference, GPU inference, OpenAI-compatible API, agent-native workloads') %}
     {% set seo_robots = page_robots | default('noindex, nofollow') %}
     {% set seo_canonical = canonical_url | default(request.base_url if request is defined and request.base_url is defined else '') %}
     {% set seo_og_type = page_og_type | default('website') %}
@@ -21,7 +21,7 @@
     <link rel="canonical" href="{{ seo_canonical }}">
     <meta property="og:url" content="{{ seo_canonical }}">
     {% endif %}
-    <meta property="og:site_name" content="InferX">
+    <meta property="og:site_name" content="Horserun">
     <meta property="og:type" content="{{ seo_og_type }}">
     <meta property="og:title" content="{{ seo_title }}">
     <meta property="og:description" content="{{ seo_description }}">
@@ -648,7 +648,7 @@
     {% set request_path_no_slash = request_path.rstrip('/') %}
     {% set is_public_visitor = (not is_logged_in) and (not is_gateway_aligned_anonymous_active) %}
     {% set show_public_nav = is_logged_in or is_gateway_aligned_anonymous_active or request_path.startswith('/catalog') or '/help' in request_path or '/endpoints' in request_path %}
-    {% set nav_is_inferx_admin = dashboard_is_inferx_admin | default(false) %}
+    {% set nav_is_horserun_admin = dashboard_is_horserun_admin | default(false) %}
     {% set nav_models_active = request_path_no_slash in ('/listfunc', '/func_create', '/func', '/funclog') %}
     {% set nav_skills_active = request_path.startswith('/listskills') or request_path.startswith('/skill_create') or request_path.startswith('/skill') %}
     {% set nav_agent_active = request_path.startswith('/agent') %}
@@ -667,7 +667,7 @@
 
                 <h1>
                     <span class="brand-title-lockup">
-                        <span class="brand-title-name">InferX</span>
+                        <span class="brand-title-name">Horserun</span>
                         <span class="brand-beta-badge">Beta</span>
                     </span>
                     <span class="brand-title-separator">&mdash;</span>
@@ -691,7 +691,7 @@
         {% if not is_public_visitor %}
         <a href="{{ hosturl }}listfunc" class="{% if nav_models_active %}active{% endif %}"> Models </a>
         <a href="{{ hosturl }}listpod" class="{% if nav_pods_active %}active{% endif %}"> Instances </a>
-        {% if nav_is_inferx_admin %}
+        {% if nav_is_horserun_admin %}
         <a href="{{ hosturl }}listsnapshot" class="{% if nav_snapshots_active %}active{% endif %}"> Snapshots </a>
         {% endif %}
         <a href="{{ hosturl }}listnode" id="nav-nodes-link" class="{% if nav_nodes_active %}active{% endif %}"{% if not dashboard_gateway_aligned_anonymous_access %} style="display: none;"{% endif %}> Nodes </a>
@@ -701,7 +701,7 @@
         <a href="{{ hosturl }}billing?tab=Billing" id="billing" class="{% if nav_billing_active %}active{% endif %}"> Billing </a>
         {% endif %}
         <a href="{{ hosturl }}help" class="{% if nav_help_active %}active{% endif %}"> Help </a>
-        <a href="{{ slack_invite_url }}" class="nav-support-link" data-tooltip="Join InferX Slack community for support" aria-label="Get support on Slack" target="_blank" rel="noopener noreferrer">
+        <a href="{{ slack_invite_url }}" class="nav-support-link" data-tooltip="Join Horserun Slack community for support" aria-label="Get support on Slack" target="_blank" rel="noopener noreferrer">
             <svg class="nav-support-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M3 3.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8.2L5 14v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                 <path d="M5.5 6.5h5M5.5 8.5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -728,7 +728,7 @@
         const logoutUrl = '{{ hosturl }}' + "logout";
         const navNodesLink = document.querySelector('#nav-nodes-link');
 
-        function isInferxAdminFromRoles(rolesData) {
+        function isHorserunAdminFromRoles(rolesData) {
             if (!Array.isArray(rolesData)) {
                 return false;
             }
@@ -931,7 +931,7 @@
                 return;
             }
 
-            if (String(username).trim().toLowerCase() === 'inferx_admin') {
+            if (String(username).trim().toLowerCase() === 'horserun_admin') {
                 setNodesNavVisibility(true);
                 return;
             }
@@ -944,7 +944,7 @@
                 }
 
                 const roles = await resp.json();
-                setNodesNavVisibility(isInferxAdminFromRoles(roles));
+                setNodesNavVisibility(isHorserunAdminFromRoles(roles));
             } catch (_e) {
                 setNodesNavVisibility(false);
             }
@@ -958,7 +958,7 @@
         }
 
         function tenantCreditBannerCacheKey(tenantName) {
-            return `inferx:tenant-credit-banner:status:${tenantName}`;
+            return `horserun:tenant-credit-banner:status:${tenantName}`;
         }
 
         function readTenantCreditBannerCache(tenantName) {

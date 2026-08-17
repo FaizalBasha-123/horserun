@@ -157,7 +157,7 @@ CREATE TABLE TokenUsageEvent (
     gateway_request_id VARCHAR(128) PRIMARY KEY,  -- gateway-minted UUID (dedup key)
     client_request_id  VARCHAR(128),              -- caller X-Request-Id, for support only
     caller_tenant      VARCHAR NOT NULL,          -- paying tenant (direct or OpenRouter)
-    model_slug         VARCHAR NOT NULL,          -- inferx/endpoint func name (= request `model`)
+    model_slug         VARCHAR NOT NULL,          -- horserun/endpoint func name (= request `model`)
     source             VARCHAR(16) NOT NULL,      -- 'direct' | 'openrouter'
     prompt_tokens      BIGINT NOT NULL DEFAULT 0,
     completion_tokens  BIGINT NOT NULL DEFAULT 0,

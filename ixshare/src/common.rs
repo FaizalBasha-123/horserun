@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors /
+// Copyright (c) 2025 Horserun Authors /
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
 // limitations under the License.
 
 use etcd_client::Error as EtcdError;
-use inferxlib::common::Error as InferxLibError;
+use horserunlib::common::Error as HorserunLibError;
 use prost::DecodeError;
 use prost::EncodeError;
 use pyo3::exceptions::PyTypeError;
@@ -83,18 +83,18 @@ pub enum Error {
 
 unsafe impl core::marker::Send for Error {}
 
-impl From<InferxLibError> for Error {
-    fn from(item: InferxLibError) -> Self {
+impl From<HorserunLibError> for Error {
+    fn from(item: HorserunLibError) -> Self {
         match item {
-            InferxLibError::CommonError(s) => return Self::CommonError(s),
-            InferxLibError::NotExist(s) => return Self::NotExist(s),
-            InferxLibError::Exist(s) => return Self::Exist(s),
-            InferxLibError::SchedulerNoEnoughResource(s) => {
+            HorserunLibError::CommonError(s) => return Self::CommonError(s),
+            HorserunLibError::NotExist(s) => return Self::NotExist(s),
+            HorserunLibError::Exist(s) => return Self::Exist(s),
+            HorserunLibError::SchedulerNoEnoughResource(s) => {
                 return Self::SchedulerNoEnoughResource(s)
             }
-            InferxLibError::SerdeJsonError(s) => return Self::SerdeJsonError(s),
-            InferxLibError::StdIOErr(s) => return Self::StdIOErr(s),
-            InferxLibError::ReqWestErr(s) => return Self::ReqWestErr(s),
+            HorserunLibError::SerdeJsonError(s) => return Self::SerdeJsonError(s),
+            HorserunLibError::StdIOErr(s) => return Self::StdIOErr(s),
+            HorserunLibError::ReqWestErr(s) => return Self::ReqWestErr(s),
         }
     }
 }

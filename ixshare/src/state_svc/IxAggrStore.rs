@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,9 +22,9 @@ use crate::metastore::informer::{EventHandler, Informer};
 use crate::metastore::selection_predicate::ListOption;
 use crate::metastore::store::ThreadSafeStore;
 use crate::peer_mgr::NA_CONFIG;
-use inferxlib::data_obj::{DeltaEvent, EventType};
-use inferxlib::obj_mgr::node_mgr::Node;
-use inferxlib::obj_mgr::node_mgr::NodeSpec;
+use horserunlib::data_obj::{DeltaEvent, EventType};
+use horserunlib::obj_mgr::node_mgr::Node;
+use horserunlib::obj_mgr::node_mgr::NodeSpec;
 
 use crate::common::*;
 use crate::metastore::aggregate_client::AggregateClient;

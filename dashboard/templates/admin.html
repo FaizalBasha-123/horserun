@@ -812,7 +812,7 @@
     <button class="tablinks" id="billing-admin-tab-btn" onclick="openTab(event, 'BillingAdmin')" style="display: none;">Billing Admin</button>
     <button class="tablinks" id="endpoint-usage-tab-btn" onclick="openTab(event, 'EndpointUsage')">Endpoint Usage</button>
     <button class="tablinks" id="token-usage-tab-btn" onclick="openTab(event, 'TokenUsage')">Token Usage</button>
-    {% if dashboard_is_inferx_admin %}
+    {% if dashboard_is_horserun_admin %}
     <button class="tablinks" onclick="openTab(event, 'SkillTemplates')">Skill Templates</button>
     <button class="tablinks" onclick="window.location.href='{{ url_for('prefix.admin_external_endpoints_page') }}'">External Endpoints</button>
     {% endif %}
@@ -1033,7 +1033,7 @@
 
 <div id="Billing" class="tabcontent">
     <!-- <div class="billing-info-banner" role="note">
-        <strong>Billing Notice:</strong> The amounts shown here are from a dry run for usage tracking only and are not actual charges. InferX access is charged separately at <strong>$10/month/model</strong> while in beta.
+        <strong>Billing Notice:</strong> The amounts shown here are from a dry run for usage tracking only and are not actual charges. Horserun access is charged separately at <strong>$10/month/model</strong> while in beta.
     </div> -->
 
     <!-- Tenant Selector -->
@@ -1653,7 +1653,7 @@
 
 <div id="BillingAdmin" class="tabcontent">
     <div id="billing-admin-no-access" style="display: none; color: #888; padding: 40px; text-align: center; font-size: 16px;">
-        Billing Admin is only available to Inferx administrators.
+        Billing Admin is only available to Horserun administrators.
     </div>
 
     <div id="billing-admin-content" style="display: none;">
@@ -1664,7 +1664,7 @@
                     <div>
                         <h3 style="margin: 0;">Tenant Directory</h3>
                         <p style="margin: 6px 0 0; font-size: 12px; color: #666;">
-                            Platform-wide tenant list for inferx administrators. Use row actions to preselect the Add Credits form safely. Models shows Normal from Catalog / All from Catalog / All Models across the tenant.
+                            Platform-wide tenant list for horserun administrators. Use row actions to preselect the Add Credits form safely. Models shows Normal from Catalog / All from Catalog / All Models across the tenant.
                         </p>
                     </div>
                     <button type="button" onclick="loadBillingAdminTenantProfiles(true)" style="padding: 6px 12px;">Refresh</button>
@@ -1822,7 +1822,7 @@
 
 <div id="EndpointUsage" class="tabcontent">
     <div id="endpoint-usage-no-access" style="display: none; color: #888; padding: 40px; text-align: center; font-size: 16px;">
-        Endpoint Usage is only available to Inferx administrators.
+        Endpoint Usage is only available to Horserun administrators.
     </div>
 
     <div id="endpoint-usage-content" style="display: none;">
@@ -2249,7 +2249,7 @@
     let billingAdminTenantsPopulated = false;
     let billingAdminAccessReady = false;
     let billingAdminAccessPromise = null;
-    let billingAdminIsInferxAdmin = false;
+    let billingAdminIsHorserunAdmin = false;
     let billingAdminTenantProfilesLoaded = false;
     let billingAdminTenantProfilesLoadingPromise = null;
     let billingAdminTenantProfilesRows = [];
@@ -2269,7 +2269,7 @@
     let billingTokenUsageSortColumn = 'period';
     let billingTokenUsageSortDirection = 'desc';
 
-    // InferX admins always see the cached-token columns. For regular tenant users
+    // Horserun admins always see the cached-token columns. For regular tenant users
     // the cached column is hidden when the current view has no cached tokens.
     //
     // Note this keys off the cached-token COUNT, not the cached RATE: the usage API
@@ -2279,20 +2279,20 @@
     // (and with the current API cannot) hide the column for a model whose cached
     // rate is 0 but which still saw cached tokens. Exposing the rate per row would
     // be required to hide purely on "cached rate is 0/null".
-    {% if dashboard_is_inferx_admin %}
-    const DASHBOARD_IS_INFERX_ADMIN = true;
+    {% if dashboard_is_horserun_admin %}
+    const DASHBOARD_IS_HORSERUN_ADMIN = true;
     {% else %}
-    const DASHBOARD_IS_INFERX_ADMIN = false;
+    const DASHBOARD_IS_HORSERUN_ADMIN = false;
     {% endif %}
 
     // Show/hide every `.cached-token-col` cell within the given table container.
     // `rows` are the currently-displayed rows; the column shows when the viewer is
-    // an InferX admin or any row carries cached tokens.
+    // an Horserun admin or any row carries cached tokens.
     function applyCachedTokenColumnVisibility(rootEl, rows) {
         if (!rootEl) return;
         const hasCached = Array.isArray(rows) &&
             rows.some((row) => (row?.cached_tokens || 0) > 0);
-        const show = DASHBOARD_IS_INFERX_ADMIN || hasCached;
+        const show = DASHBOARD_IS_HORSERUN_ADMIN || hasCached;
         rootEl.querySelectorAll('.cached-token-col').forEach((el) => {
             el.style.display = show ? '' : 'none';
         });
@@ -2302,10 +2302,10 @@
     let billingCreditSortDirection = 'desc';
     let analyticsUsageRange = { mode: 'hours', hours: 24 };
     let apikeyRestrictNamespacesByTenant = {};
-    let apikeyCreatorIsInferxAdmin = false;
+    let apikeyCreatorIsHorserunAdmin = false;
 
     async function loadBillingTenantOwnerNames(roles) {
-        if (!IsInferxAdmin(roles)) {
+        if (!IsHorserunAdmin(roles)) {
             return billingTenantOwnerNames;
         }
         if (Object.keys(billingTenantOwnerNames).length > 0) {
@@ -2810,7 +2810,7 @@
     }
 
     async function loadBillingAdminTenantProfiles(force = false) {
-        if (!billingAdminIsInferxAdmin) {
+        if (!billingAdminIsHorserunAdmin) {
             return;
         }
 
@@ -2854,8 +2854,8 @@
         if (!tenant) return;
 
         await initBillingAdminAccess();
-        if (!billingAdminIsInferxAdmin) {
-            showBillingAdminMessage('Permission denied. Only Inferx administrators can add credits.', true);
+        if (!billingAdminIsHorserunAdmin) {
+            showBillingAdminMessage('Permission denied. Only Horserun administrators can add credits.', true);
             return;
         }
 
@@ -2896,9 +2896,9 @@
         if (!tenant) return;
 
         await initBillingAdminAccess();
-        if (!billingAdminIsInferxAdmin) {
+        if (!billingAdminIsHorserunAdmin) {
             if (showError) {
-                showError('Permission denied. Only Inferx administrators can open tenant billing.');
+                showError('Permission denied. Only Horserun administrators can open tenant billing.');
             }
             return;
         }
@@ -2994,23 +2994,23 @@
 
         try {
             const roles = await fetchWithAuth('/generate_roles').then(r => r.json());
-            billingAdminIsInferxAdmin = IsInferxAdmin(roles);
+            billingAdminIsHorserunAdmin = IsHorserunAdmin(roles);
         } catch (error) {
             console.error('Failed to check Billing Admin access:', error);
-            billingAdminIsInferxAdmin = false;
+            billingAdminIsHorserunAdmin = false;
         }
 
         if (tabBtn) {
-            tabBtn.style.display = billingAdminIsInferxAdmin ? '' : 'none';
+            tabBtn.style.display = billingAdminIsHorserunAdmin ? '' : 'none';
         }
         if (content) {
-            content.style.display = billingAdminIsInferxAdmin ? 'block' : 'none';
+            content.style.display = billingAdminIsHorserunAdmin ? 'block' : 'none';
         }
         if (noAccess) {
-            noAccess.style.display = billingAdminIsInferxAdmin ? 'none' : 'block';
+            noAccess.style.display = billingAdminIsHorserunAdmin ? 'none' : 'block';
         }
 
-        if (!billingAdminIsInferxAdmin && localStorage.getItem('currentTab') === 'BillingAdmin') {
+        if (!billingAdminIsHorserunAdmin && localStorage.getItem('currentTab') === 'BillingAdmin') {
             const fallback = document.querySelector(`button[onclick*="'Billing'"]`) ||
                 document.querySelector(`button[onclick*="'Apikeys'"]`);
             if (fallback) {
@@ -3022,7 +3022,7 @@
             }
         }
 
-        if (billingAdminIsInferxAdmin) {
+        if (billingAdminIsHorserunAdmin) {
             await populateBillingAdminTenants();
             await loadBillingAdminTenantProfiles();
             const effectiveFromInput = document.getElementById('billing-rate-effective-from');
@@ -3039,7 +3039,7 @@
         try {
             const resp = await fetchWithAuth('/generate_roles');
             const roles = await resp.json();
-            const isAdmin = is_inferx_admin_user(roles);
+            const isAdmin = is_horserun_admin_user(roles);
             
             const noAccess = document.getElementById('endpoint-usage-no-access');
             const content = document.getElementById('endpoint-usage-content');
@@ -3074,8 +3074,8 @@
         }
     }
 
-    function is_inferx_admin_user(roles) {
-        // Match dashboard/app.py::has_inferx_admin_role().
+    function is_horserun_admin_user(roles) {
+        // Match dashboard/app.py::has_horserun_admin_role().
         if (!Array.isArray(roles)) {
             return document.getElementById('billing-admin-content') !== null;
         }
@@ -4222,8 +4222,8 @@
         }
     }
 
-    // Check if user is InferxAdmin (system tenant admin)
-    function IsInferxAdmin(roles) {
+    // Check if user is HorserunAdmin (system tenant admin)
+    function IsHorserunAdmin(roles) {
         if (!roles || !Array.isArray(roles)) return false;
 
         return roles.some(rb => {
@@ -5411,7 +5411,7 @@
                     loadBillingData();
                 }
             } else if (resp.status === 403) {
-                showBillingAdminMessage('Permission denied. Only Inferx administrators can add credits.', true);
+                showBillingAdminMessage('Permission denied. Only Horserun administrators can add credits.', true);
             } else {
                 const error = await resp.text();
                 showBillingAdminMessage('Failed to add credits: ' + error, true);
@@ -5508,7 +5508,7 @@
                     await loadBillingAdminRateHistory(0);
                 }
             } else if (resp.status === 403) {
-                showBillingAdminMessage('Permission denied. Only Inferx administrators can add rates.', true);
+                showBillingAdminMessage('Permission denied. Only Horserun administrators can add rates.', true);
             } else {
                 const error = await resp.text();
                 showBillingAdminMessage('Failed to add rate: ' + error, true);
@@ -5546,7 +5546,7 @@
             populateBillingTenants();
         } else if (tabName === 'BillingAdmin') {
             initBillingAdminAccess().then(() => {
-                if (billingAdminIsInferxAdmin) {
+                if (billingAdminIsHorserunAdmin) {
                     loadBillingAdminTenantProfiles();
                 }
             }).catch((error) => {
@@ -7587,7 +7587,7 @@
         if (!cardEl || !tenantSelect) return;
 
         const tenantValues = getNonEmptySelectValues(tenantSelect);
-        if (apikeyCreatorIsInferxAdmin) {
+        if (apikeyCreatorIsHorserunAdmin) {
             cardEl.style.display = '';
             tenantSelect.value = 'system';
             setReadonlyFieldMode(
@@ -7633,7 +7633,7 @@
         const namespaceReadonlyValue = document.getElementById('apikey-namespace-readonly-value');
         if (!namespaceSelect) return;
 
-        if (apikeyCreatorIsInferxAdmin) {
+        if (apikeyCreatorIsHorserunAdmin) {
             setReadonlyFieldMode(
                 namespaceSelectField,
                 namespaceReadonlyField,
@@ -7671,8 +7671,8 @@
         const namespaceSelect = document.getElementById('apikey_restrict_namespace');
         if (!accessLevelSelect || !tenantSelect || !namespaceSelect) return;
 
-        apikeyCreatorIsInferxAdmin = IsAdmin(roles, "system", "");
-        if (apikeyCreatorIsInferxAdmin) {
+        apikeyCreatorIsHorserunAdmin = IsAdmin(roles, "system", "");
+        if (apikeyCreatorIsHorserunAdmin) {
             ensureSelectOption(tenantSelect, 'system', 'system');
             tenantSelect.value = 'system';
             accessLevelSelect.value = 'full';
@@ -7681,7 +7681,7 @@
             tenantSelect.disabled = true;
             namespaceSelect.disabled = true;
             if (hintEl) {
-                hintEl.textContent = 'Inferx admin self-created keys are forced to full access level on tenant system.';
+                hintEl.textContent = 'Horserun admin self-created keys are forced to full access level on tenant system.';
             }
             refreshApikeyCreateTenantFieldPresentation();
             refreshApikeyCreateNamespaceFieldPresentation();
@@ -8719,7 +8719,7 @@
         const restrictTenant = document.getElementById('apikey_restrict_tenant').value.trim();
         const restrictNamespace = document.getElementById('apikey_restrict_namespace').value.trim();
         const expiresDays = document.getElementById('apikey_expires_days').value;
-        if (!apikeyCreatorIsInferxAdmin && !restrictTenant) {
+        if (!apikeyCreatorIsHorserunAdmin && !restrictTenant) {
             alert("Please select a tenant for this API key.");
             return;
         }
@@ -8728,7 +8728,7 @@
             "username": "",
             "keyname": keyname
         };
-        if (apikeyCreatorIsInferxAdmin) {
+        if (apikeyCreatorIsHorserunAdmin) {
             payload.access_level = "full";
             payload.restrict_tenant = "system";
         } else {
@@ -8752,7 +8752,7 @@
                 showApikeyModal(result);
                 nameInput.value = '';
                 document.getElementById('apikey_expires_days').value = '';
-                if (apikeyCreatorIsInferxAdmin) {
+                if (apikeyCreatorIsHorserunAdmin) {
                     const namespaceSelect = document.getElementById('apikey_restrict_namespace');
                     document.getElementById('apikey_restrict_tenant').value = 'system';
                     document.getElementById('apikey_access_level').value = 'full';

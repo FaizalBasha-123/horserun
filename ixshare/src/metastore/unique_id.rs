@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ use crate::etcd::etcd_store::EtcdStore;
 
 use crate::common::*;
 
-use inferxlib::data_obj::*;
+use horserunlib::data_obj::*;
 
 pub static UID: OnceCell<UniqueId> = OnceCell::new();
 

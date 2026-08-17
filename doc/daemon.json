@@ -4,8 +4,8 @@
             "args": [],
             "path": "nvidia-container-runtime"
         },
-        "inferx": {
-            "path": "/opt/inferx/bin/inferx"
+        "horserun": {
+            "path": "/opt/horserun/bin/horserun"
         }
     }
 }

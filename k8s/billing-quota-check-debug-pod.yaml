@@ -6,7 +6,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: util
-      image: inferx/inferx_util:v0.1.0
+      image: horserun/horserun_util:v0.1.0
       command: ["bash", "-c", "sleep infinity"]
       env:
         - name: PGHOST

@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ use crate::etcd::etcd_client::EtcdClient;
 use crate::ixmeta::*;
 use crate::metastore::obj::ToObject;
 use crate::metastore::selection_predicate::*;
-use inferxlib::data_obj::*;
+use horserunlib::data_obj::*;
 
 pub struct WatchReader {
     pub resultRecv: TMutex<mpsc::Receiver<WatchEvent>>,

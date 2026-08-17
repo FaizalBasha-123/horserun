@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ use oauth2::{
 };
 
 use command::{Parse, Run};
-use inferxlib::common::*;
+use horserunlib::common::*;
 
 pub struct ClientConfig {
     pub url: String,
@@ -125,13 +125,13 @@ async fn AuthN() -> String {
                 ClientId::new("infer_client".to_string()),
                 Some(ClientSecret::new(cred.secret)),
                 AuthUrl::new(format!(
-                    "{}/realms/inferx/protocol/openid-connect/auth",
+                    "{}/realms/horserun/protocol/openid-connect/auth",
                     &keycloakUrl
                 ))
                 .unwrap(),
                 Some(
                     TokenUrl::new(format!(
-                        "{}/realms/inferx/protocol/openid-connect/token",
+                        "{}/realms/horserun/protocol/openid-connect/token",
                         &keycloakUrl
                     ))
                     .unwrap(),

@@ -1,6 +1,6 @@
 <div id="TokenUsage" class="tabcontent">
     <div id="token-usage-no-access" style="display: none; color: #888; padding: 40px; text-align: center; font-size: 16px;">
-        Token Usage is only available to Inferx administrators.
+        Token Usage is only available to Horserun administrators.
     </div>
 
     <div id="token-usage-content" style="display: none;">
@@ -126,7 +126,7 @@
         try {
             const resp = await fetchWithAuth('/generate_roles');
             const roles = await resp.json();
-            const isAdmin = is_inferx_admin_user(roles);
+            const isAdmin = is_horserun_admin_user(roles);
 
             const noAccess = document.getElementById('token-usage-no-access');
             const content = document.getElementById('token-usage-content');

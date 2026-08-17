@@ -530,7 +530,7 @@ fn skill_endpoint(
 }
 
 fn agent_base_url() -> String {
-    let public_base = std::env::var("INFERX_PUBLIC_API_BASE_URL")
+    let public_base = std::env::var("HORSERUN_PUBLIC_API_BASE_URL")
         .unwrap_or_default()
         .trim()
         .trim_end_matches('/')

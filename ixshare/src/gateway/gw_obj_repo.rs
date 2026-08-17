@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,15 +13,15 @@
 // limitations under the License.
 
 use core::ops::Deref;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicyMgr;
-use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
-use inferxlib::obj_mgr::funcstatus_mgr::FuncStatusMgr;
-use inferxlib::obj_mgr::funcstatus_mgr::FunctionStatus;
-use inferxlib::obj_mgr::funcstatus_mgr::FunctionStatusDef;
-use inferxlib::obj_mgr::pod_mgr::PodState;
-use inferxlib::obj_mgr::tenant_mgr::Tenant;
-use inferxlib::obj_mgr::tenant_mgr::TenantMgr;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicy;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicyMgr;
+use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
+use horserunlib::obj_mgr::funcstatus_mgr::FuncStatusMgr;
+use horserunlib::obj_mgr::funcstatus_mgr::FunctionStatus;
+use horserunlib::obj_mgr::funcstatus_mgr::FunctionStatusDef;
+use horserunlib::obj_mgr::pod_mgr::PodState;
+use horserunlib::obj_mgr::tenant_mgr::Tenant;
+use horserunlib::obj_mgr::tenant_mgr::TenantMgr;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::atomic::AtomicBool;
@@ -36,21 +36,21 @@ use crate::metastore::informer_factory::InformerFactory;
 use crate::metastore::selection_predicate::ListOption;
 use crate::metastore::store::ThreadSafeStore;
 use crate::na;
-use inferxlib::data_obj::*;
-use inferxlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
-use inferxlib::obj_mgr::funcsnapshot_mgr::FuncSnapshot;
-use inferxlib::obj_mgr::funcsnapshot_mgr::FuncSnapshotMgr;
-use inferxlib::obj_mgr::node_mgr::Node;
-use inferxlib::obj_mgr::node_mgr::NodeMgr;
-use inferxlib::obj_mgr::pod_mgr::FuncPod;
+use horserunlib::data_obj::*;
+use horserunlib::obj_mgr::funcsnapshot_mgr::ContainerSnapshot;
+use horserunlib::obj_mgr::funcsnapshot_mgr::FuncSnapshot;
+use horserunlib::obj_mgr::funcsnapshot_mgr::FuncSnapshotMgr;
+use horserunlib::obj_mgr::node_mgr::Node;
+use horserunlib::obj_mgr::node_mgr::NodeMgr;
+use horserunlib::obj_mgr::pod_mgr::FuncPod;
 
 use crate::common::*;
 use crate::etcd::etcd_store::EtcdStore;
 use crate::scheduler::scheduler_register::SchedulerInfo;
 use crate::node_config::KB_DIR;
-use inferxlib::obj_mgr::func_mgr::*;
-use inferxlib::obj_mgr::namespace_mgr::*;
-use inferxlib::obj_mgr::pod_mgr::PodMgr;
+use horserunlib::obj_mgr::func_mgr::*;
+use horserunlib::obj_mgr::namespace_mgr::*;
+use horserunlib::obj_mgr::pod_mgr::PodMgr;
 
 use super::func_agent_mgr::FuncAgentMgr;
 use super::http_gateway::GATEWAY_CONFIG;
@@ -60,7 +60,7 @@ lazy_static::lazy_static! {
 }
 
 const VIRTUAL_ENDPOINTS_NAMESPACE: &str = "endpoints";
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 
 #[derive(Serialize, Deserialize, Debug)]

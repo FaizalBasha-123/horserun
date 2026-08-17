@@ -104,11 +104,11 @@ REMOTE_IMAGE_FETCH_CONNECT_TIMEOUT_SEC = 10.0
 REMOTE_IMAGE_FETCH_READ_TIMEOUT_SEC = 20.0
 REMOTE_IMAGE_FETCH_HEADERS = {
     "Accept": "image/jpeg,image/png,image/webp,image/*;q=0.8,*/*;q=0.1",
-    "User-Agent": "InferX-Dashboard/1.0 remote-image-fetch",
+    "User-Agent": "Horserun-Dashboard/1.0 remote-image-fetch",
 }
 REMOTE_AUDIO_FETCH_HEADERS = {
     "Accept": "audio/wav,audio/x-wav,audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/*;q=0.8,*/*;q=0.1",
-    "User-Agent": "InferX-Dashboard/1.0 remote-audio-fetch",
+    "User-Agent": "Horserun-Dashboard/1.0 remote-audio-fetch",
 }
 
 def format_token_price_dollars(value):
@@ -207,16 +207,16 @@ def inject_dashboard_links():
     except Exception:
         script_root = ""
     hosturl = f"{script_root}/" if script_root != "" else "/"
-    dashboard_is_inferx_admin = False
+    dashboard_is_horserun_admin = False
     try:
-        dashboard_is_inferx_admin = is_inferx_admin_user()
+        dashboard_is_horserun_admin = is_horserun_admin_user()
     except Exception:
-        dashboard_is_inferx_admin = False
+        dashboard_is_horserun_admin = False
 
     return {
         "hosturl": hosturl,
         "slack_invite_url": SLACK_INVITE_URL,
-        "dashboard_is_inferx_admin": dashboard_is_inferx_admin,
+        "dashboard_is_horserun_admin": dashboard_is_horserun_admin,
         "dashboard_gateway_aligned_anonymous_access": DASHBOARD_GATEWAY_ALIGNED_ANONYMOUS_ACCESS,
         "dashboard_gateway_aligned_anonymous_active": (
             DASHBOARD_GATEWAY_ALIGNED_ANONYMOUS_ACCESS
@@ -241,7 +241,7 @@ configure_logging()
 
 
 KEYCLOAK_URL = os.getenv('KEYCLOAK_URL', "http://192.168.0.22:31260/authn")
-KEYCLOAK_REALM_NAME = os.getenv('KEYCLOAK_REALM_NAME', "inferx")
+KEYCLOAK_REALM_NAME = os.getenv('KEYCLOAK_REALM_NAME', "horserun")
 KEYCLOAK_CLIENT_ID = os.getenv('KEYCLOAK_CLIENT_ID', "infer_client")
 KEYCLOAK_CLIENT_SECRET = os.getenv('KEYCLOAK_CLIENT_SECRET', "M2Dse5531tdtyipZdGizLEeoOVgziQRX")
 KEYCLOAK_GOOGLE_IDP_ALIAS = os.getenv('KEYCLOAK_GOOGLE_IDP_ALIAS', "google").strip()
@@ -274,20 +274,20 @@ keycloak = oauth.register(
 
 tls = False
 
-apihostaddr = os.getenv('INFERX_APIGW_ADDR', "http://localhost:4000")
-inferx_admin_apikey = os.getenv('INFERX_ADMIN_APIKEY', '')
+apihostaddr = os.getenv('HORSERUN_APIGW_ADDR', "http://localhost:4000")
+horserun_admin_apikey = os.getenv('HORSERUN_ADMIN_APIKEY', '')
 stripe.api_key = os.getenv('STRIPE_SECRET_KEY', '')
 stripe_webhook_secret = os.getenv('STRIPE_WEBHOOK_SECRET', '')
-PUBLIC_API_BASE_URL = os.getenv('INFERX_PUBLIC_API_BASE_URL', "").strip()
+PUBLIC_API_BASE_URL = os.getenv('HORSERUN_PUBLIC_API_BASE_URL', "").strip()
 ONBOARD_MAX_RETRIES = int(os.getenv('ONBOARD_MAX_RETRIES', '3'))
 ONBOARD_BACKOFF_BASE_SEC = float(os.getenv('ONBOARD_BACKOFF_BASE_SEC', '0.5'))
 ONBOARD_TIMEOUT_SEC = float(os.getenv('ONBOARD_TIMEOUT_SEC', '10'))
-MAX_GPU_VRAM_MB_ENV = "INFERX_MAX_GPU_VRAM_MB"
-MAX_GPU_COUNT_ENV = "INFERX_MAX_GPU_COUNT"
+MAX_GPU_VRAM_MB_ENV = "HORSERUN_MAX_GPU_VRAM_MB"
+MAX_GPU_COUNT_ENV = "HORSERUN_MAX_GPU_COUNT"
 OPEN_CODE_CONFIG_TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "integration" / "opencode.json"
-KNOWLEDGEBASE_DIR = Path("/opt/inferx/kb")
-SKILLS_DIR = Path("/opt/inferx/skills")
-FUNCTION_MAPPINGS_ENV = "INFERX_FUNCTION_MAPPINGS"
+KNOWLEDGEBASE_DIR = Path("/opt/horserun/kb")
+SKILLS_DIR = Path("/opt/horserun/skills")
+FUNCTION_MAPPINGS_ENV = "HORSERUN_FUNCTION_MAPPINGS"
 METADATA_GEN_MODEL = os.getenv("METADATA_GEN_MODEL", "").strip()
 # Default agent model (published-endpoint slug). The dashboard owns the agent's
 # default model now that the gateway has no fallback; used to preselect a model
@@ -346,7 +346,7 @@ DEFAULT_VLLM_IMAGE_WHITELIST = [
     "vllm/vllm-openai:v0.17.1",
     "vllm/vllm-omni:v0.14.0",
 ]
-VLLM_IMAGE_WHITELIST_ENV = "INFERX_VLLM_IMAGE_WHITELIST"
+VLLM_IMAGE_WHITELIST_ENV = "HORSERUN_VLLM_IMAGE_WHITELIST"
 
 
 def load_function_mappings():
@@ -456,7 +456,7 @@ DEFAULT_GPU_RESOURCE_LOOKUP = {
     2: {"CPU": 20000, "Mem": 60000},
     4: {"CPU": 20000, "Mem": 80000},
 }
-GPU_RESOURCE_LOOKUP_ENV = "INFERX_GPU_RESOURCE_LOOKUP_JSON"
+GPU_RESOURCE_LOOKUP_ENV = "HORSERUN_GPU_RESOURCE_LOOKUP_JSON"
 
 
 def load_gpu_resource_lookup():
@@ -533,7 +533,7 @@ CATALOG_RESERVED_ENV_KEYS = {
 }
 CATALOG_PLATFORM_ENV_KEYS = RESERVED_ENV_KEYS | CATALOG_RESERVED_ENV_KEYS
 CATALOG_ALLOWED_STANDBY_TYPES = {"File", "Mem", "Blob"}
-CATALOG_ALLOWED_MOUNT_HOSTPATH_PREFIXES = ("/opt/inferx/",)
+CATALOG_ALLOWED_MOUNT_HOSTPATH_PREFIXES = ("/opt/horserun/",)
 CATALOG_HF_CACHE_MOUNTPATH = "/root/.cache/huggingface"
 CATALOG_EDITABLE_ENTRY_FIELDS = {
     "display_name",
@@ -1185,9 +1185,9 @@ def is_gateway_aligned_anonymous_request():
     return DASHBOARD_GATEWAY_ALIGNED_ANONYMOUS_ACCESS and session.get('access_token', '') == ''
 
 
-def is_inferx_admin_user():
+def is_horserun_admin_user():
     username = str(session.get('username', '') or '').strip().lower()
-    if username in ('inferx_admin', 'inferxadmin'):
+    if username in ('horserun_admin', 'horserunadmin'):
         return True
 
     if session.get('access_token', '') == '':
@@ -1198,7 +1198,7 @@ def is_inferx_admin_user():
     except Exception:
         return False
 
-    return has_inferx_admin_role(roles)
+    return has_horserun_admin_role(roles)
 
 
 def has_any_tenant_or_namespace_admin_role():
@@ -1222,7 +1222,7 @@ def has_any_tenant_or_namespace_admin_role():
     return False
 
 
-def has_inferx_admin_role(roles):
+def has_horserun_admin_role(roles):
     if not isinstance(roles, list):
         return False
 
@@ -1244,13 +1244,13 @@ def is_public_tenant_name(tenant_name: str) -> bool:
 
 
 def can_view_public_tenant(roles=None):
-    if session.get('username', '') == 'inferx_admin':
+    if session.get('username', '') == 'horserun_admin':
         return True
 
     if roles is not None:
-        return has_inferx_admin_role(roles)
+        return has_horserun_admin_role(roles)
 
-    return is_inferx_admin_user()
+    return is_horserun_admin_user()
 
 
 def can_access_public_tenant_in_dashboard(roles=None):
@@ -1339,7 +1339,7 @@ def has_admin_role_for_model(roles, target_tenant: str, target_namespace: str = 
 def require_admin(func):
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        if not is_inferx_admin_user():
+        if not is_horserun_admin_user():
             return Response("No permission", status=403)
         return func(*args, **kwargs)
     return wrapper
@@ -1350,7 +1350,7 @@ def require_admin_unless_gateway_aligned_anonymous_enabled(func):
     def wrapper(*args, **kwargs):
         if DASHBOARD_GATEWAY_ALIGNED_ANONYMOUS_ACCESS:
             return func(*args, **kwargs)
-        if not is_inferx_admin_user():
+        if not is_horserun_admin_user():
             return Response("No permission", status=403)
         return func(*args, **kwargs)
     return wrapper
@@ -2745,7 +2745,7 @@ def normalize_partial_embedded_policy_obj(policy_obj, *, label="`spec.policy.Obj
     if not isinstance(policy_obj, dict):
         raise ValueError(f"{label} must be an object")
 
-    # `nvidia_replica` is a backend-managed field. Only inferx admins may set it
+    # `nvidia_replica` is a backend-managed field. Only horserun admins may set it
     # via the dashboard; for everyone else drop it silently so it is neither
     # rejected as an unknown key nor accepted from user input (stored policies
     # may already carry it).
@@ -4214,7 +4214,7 @@ def fetch_active_catalog_entry_by_slug(slug: str):
 
 
 def require_catalog_entry_visible_to_current_user(entry):
-    if bool((entry or {}).get("is_active")) or is_inferx_admin_user():
+    if bool((entry or {}).get("is_active")) or is_horserun_admin_user():
         return entry
 
     entry_slug = str((entry or {}).get("slug", "")).strip()
@@ -4564,7 +4564,7 @@ def user_can_access_dashboard_resource(roles, tenant_name: str, namespace_name: 
     if normalized_tenant == "":
         return False
 
-    if has_inferx_admin_role(roles):
+    if has_horserun_admin_role(roles):
         return True
 
     for role in roles if isinstance(roles, list) else []:
@@ -4588,7 +4588,7 @@ def user_can_access_dashboard_resource(roles, tenant_name: str, namespace_name: 
 
 
 def get_accessible_tenant_names_from_roles_for_create(roles):
-    if not isinstance(roles, list) or has_inferx_admin_role(roles):
+    if not isinstance(roles, list) or has_horserun_admin_role(roles):
         return []
 
     tenant_names = []
@@ -4607,7 +4607,7 @@ def get_accessible_tenant_names_from_roles_for_create(roles):
 
 def get_explicit_accessible_namespace_names_from_roles_for_create(roles, tenant_name: str):
     normalized_tenant = str(tenant_name or "").strip()
-    if normalized_tenant == "" or not isinstance(roles, list) or has_inferx_admin_role(roles):
+    if normalized_tenant == "" or not isinstance(roles, list) or has_horserun_admin_role(roles):
         return []
 
     namespace_names = []
@@ -4665,7 +4665,7 @@ def build_catalog_deploy_target_unavailable_context(message: str):
     }
 
 
-def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=None):
+def build_catalog_deploy_target_selector_context(*, roles=None, horserun_admin=None):
     if roles is None:
         try:
             roles = listroles()
@@ -4675,10 +4675,10 @@ def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=Non
                 "Deploy Now is temporarily unavailable because tenant access could not be loaded. Use Customize & Deploy instead."
             )
 
-    if inferx_admin is None:
-        inferx_admin = is_inferx_admin_user()
+    if horserun_admin is None:
+        horserun_admin = is_horserun_admin_user()
 
-    include_public = can_access_public_tenant_in_dashboard(roles if not inferx_admin else None)
+    include_public = can_access_public_tenant_in_dashboard(roles if not horserun_admin else None)
     tenant_rows = filter_public_tenant_tenants(
         listtenants(),
         include_public=include_public,
@@ -4688,7 +4688,7 @@ def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=Non
         include_public=include_public,
     )
 
-    is_inferx_admin = bool(inferx_admin)
+    is_horserun_admin = bool(horserun_admin)
     accessible_tenant_names = get_accessible_tenant_names_from_roles_for_create(roles)
     accessible_tenant_name_set = {tenant_name.lower() for tenant_name in accessible_tenant_names}
 
@@ -4699,7 +4699,7 @@ def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=Non
         tenant_key = tenant_name.lower()
         if tenant_name == "" or tenant_key == "system" or tenant_key in tenant_name_set:
             continue
-        if not is_inferx_admin and tenant_key not in accessible_tenant_name_set:
+        if not is_horserun_admin and tenant_key not in accessible_tenant_name_set:
             continue
         tenant_name_set.add(tenant_key)
         tenant_options.append({
@@ -4732,7 +4732,7 @@ def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=Non
         tenant_name = tenant_option["value"]
         namespace_options = list(raw_namespace_options_by_tenant.get(tenant_name, []))
         explicit_namespace_names = get_explicit_accessible_namespace_names_from_roles_for_create(roles, tenant_name)
-        if not is_inferx_admin and explicit_namespace_names:
+        if not is_horserun_admin and explicit_namespace_names:
             explicit_namespace_name_set = {namespace_name.lower() for namespace_name in explicit_namespace_names}
             namespace_options = [
                 namespace_option
@@ -4762,7 +4762,7 @@ def build_catalog_deploy_target_selector_context(*, roles=None, inferx_admin=Non
     if len(namespace_options) == 1:
         selected_namespace = str(namespace_options[0].get("value", "") or "").strip()
 
-    show_tenant_in_summary = is_inferx_admin or len(tenant_options) != 1
+    show_tenant_in_summary = is_horserun_admin or len(tenant_options) != 1
     resolved = selected_tenant != "" and selected_namespace != ""
     return {
         "tenant_options": tenant_options,
@@ -5448,11 +5448,11 @@ def load_skill_dashboard_context(*, skills_view: str = "my_skills"):
     if active_tenant == "":
         raise RuntimeError("No active tenant selected")
 
-    is_inferx_admin = is_inferx_admin_user()
-    can_manage_subscriptions = has_admin_role_for_model(roles, active_tenant) or is_inferx_admin
+    is_horserun_admin = is_horserun_admin_user()
+    can_manage_subscriptions = has_admin_role_for_model(roles, active_tenant) or is_horserun_admin
 
     my_skills = list_tenant_skills(active_tenant)
-    if not (is_inferx_admin or has_admin_role_for_model(roles, active_tenant)):
+    if not (is_horserun_admin or has_admin_role_for_model(roles, active_tenant)):
         seen_keys = {
             (
                 str(row.get("owner_tenant", "") or "").strip().lower(),
@@ -5517,7 +5517,7 @@ def load_skill_dashboard_context(*, skills_view: str = "my_skills"):
         marketplace_page = parse_positive_int_arg("page", 1)
         marketplace_page_size = parse_positive_int_arg("page_size", 24, maximum=200)
         marketplace_keyword = str(request.args.get("keyword", "") or "").strip()
-        marketplace_include_unpublished = is_inferx_admin and str(request.args.get("include_unpublished", "") or "").strip().lower() in ("1", "true", "yes", "on")
+        marketplace_include_unpublished = is_horserun_admin and str(request.args.get("include_unpublished", "") or "").strip().lower() in ("1", "true", "yes", "on")
 
         marketplace_payload = list_marketplace_skills(
             page=marketplace_page,
@@ -5549,7 +5549,7 @@ def load_skill_dashboard_context(*, skills_view: str = "my_skills"):
     return {
         "active_tenant": active_tenant,
         "can_manage_subscriptions": can_manage_subscriptions,
-        "is_inferx_admin": is_inferx_admin,
+        "is_horserun_admin": is_horserun_admin,
         "my_skills": my_skills,
         "marketplace_skills": marketplace_skills,
         "marketplace_page": marketplace_page,
@@ -6222,7 +6222,7 @@ def endpoint_state_from_sources(*, published: bool, metadata_entry, platform_det
 
 
 def accessible_endpoint_tenant_names(roles):
-    if has_inferx_admin_role(roles):
+    if has_horserun_admin_role(roles):
         tenant_names = []
         for tenant_obj in listtenants():
             if not isinstance(tenant_obj, dict):
@@ -6344,7 +6344,7 @@ def load_live_endpoint_detail(
     published = False
     status_obj = None
     try:
-        status_obj = get_gateway_object("funcstatus", "inferx", "endpoint", normalized_slug)
+        status_obj = get_gateway_object("funcstatus", "horserun", "endpoint", normalized_slug)
         published = bool((((status_obj or {}).get("object") or {}).get("published")))
     except LookupError:
         raise
@@ -6360,7 +6360,7 @@ def load_live_endpoint_detail(
     entry["published"] = published
 
     platform_detail = None
-    resp, platform_detail_payload = getfunc_response("inferx", "endpoint", normalized_slug)
+    resp, platform_detail_payload = getfunc_response("horserun", "endpoint", normalized_slug)
     if is_upstream_resource_unavailable(resp, platform_detail_payload):
         raise LookupError(f"endpoint `{normalized_slug}` not found")
     if resp.ok:
@@ -6484,7 +6484,7 @@ def load_tenant_endpoint_detail(slug: str, tenant: str):
 
 def build_endpoint_list_entries(*, include_unpublished: bool, tenant: str = ""):
     metadata_rows = {row["slug"]: row for row in list_endpoint_rows()}
-    status_rows = list_gateway_objects("funcstatus", "inferx", "endpoint")
+    status_rows = list_gateway_objects("funcstatus", "horserun", "endpoint")
     platform_status = {}
     for status in status_rows:
         name = str(status.get("name", "") or "").strip()
@@ -6540,7 +6540,7 @@ def build_endpoint_list_entries(*, include_unpublished: bool, tenant: str = ""):
 
         if platform_detail is None:
             try:
-                platform_detail = getfunc("inferx", "endpoint", slug)
+                platform_detail = getfunc("horserun", "endpoint", slug)
             except Exception:
                 platform_detail = None
 
@@ -6581,8 +6581,8 @@ def build_endpoint_list_entries(*, include_unpublished: bool, tenant: str = ""):
 
 def build_admin_endpoint_list_entries():
     metadata_rows = {row["slug"]: row for row in list_endpoint_rows()}
-    platform_funcs = listfuncs("inferx", "endpoint")
-    status_rows = list_gateway_objects("funcstatus", "inferx", "endpoint")
+    platform_funcs = listfuncs("horserun", "endpoint")
+    status_rows = list_gateway_objects("funcstatus", "horserun", "endpoint")
     platform_status = {}
     for status in status_rows:
         name = str(status.get("name", "") or "").strip()
@@ -6594,7 +6594,7 @@ def build_admin_endpoint_list_entries():
         slug = str(((func_brief or {}).get("func") or {}).get("name") or "").strip()
         if slug == "":
             continue
-        platform_detail = getfunc("inferx", "endpoint", slug)
+        platform_detail = getfunc("horserun", "endpoint", slug)
         metadata_entry = metadata_rows.get(slug)
         published = bool((((platform_status.get(slug) or {}).get("object") or {}).get("published")))
         entry = enrich_endpoint_catalog_fallback(metadata_entry if metadata_entry is not None else {"slug": slug})
@@ -6886,7 +6886,7 @@ def validate_catalog_policy(policy):
         if not isinstance(obj, dict):
             raise ValueError("catalog `default_func_spec.policy.Obj` must be an object")
         normalized_obj = {}
-        # `nvidia_replica` is a backend-managed field that only inferx admins may
+        # `nvidia_replica` is a backend-managed field that only horserun admins may
         # set. Catalogs are admin-authored, so accept and validate it here (as an
         # optional integer >= 0) rather than rejecting it as an unknown key.
         integer_fields = {
@@ -8020,9 +8020,9 @@ def build_opencode_config_payload(*, api_base_url: str, api_key: str, model_name
     payload = {
         "$schema": "https://opencode.ai/config.json",
         "provider": {
-            "inferx": {
+            "horserun": {
                 "npm": "@ai-sdk/openai-compatible",
-                "name": "inferx",
+                "name": "horserun",
                 "options": {
                     "baseURL": normalized_api_base_url,
                     "apiKey": normalized_api_key,
@@ -8045,7 +8045,7 @@ def build_opencode_config_payload(*, api_base_url: str, api_key: str, model_name
         try:
             template_obj = json.loads(
                 template_text
-                .replace('"myprovider"', json.dumps("inferx"))
+                .replace('"myprovider"', json.dumps("horserun"))
                 .replace('"{apiKey}"', json.dumps(normalized_api_key))
                 .replace('"{ModelName}"', json.dumps(normalized_model_name))
                 .replace('"{contextLength}"', json.dumps(normalized_context_length))
@@ -8053,7 +8053,7 @@ def build_opencode_config_payload(*, api_base_url: str, api_key: str, model_name
                 .replace('{contextLength}', json.dumps(normalized_context_length))
                 .replace('{outputLength}', json.dumps(normalized_output_length))
                 .replace(
-                    '"https://model.inferx.net/funccall/{tenant}/{namespace}/{funcname}/v1"',
+                    '"https://model.horserun.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1"',
                     json.dumps(normalized_api_base_url),
                 )
             )
@@ -8353,12 +8353,12 @@ def EndpointList():
     is_authenticated = session.get('access_token', '') != ''
     view = str(request.args.get("view", "") or "").strip().lower()
     roles = listroles() if is_authenticated else []
-    is_inferx_admin = has_inferx_admin_role(roles) if is_authenticated else False
+    is_horserun_admin = has_horserun_admin_role(roles) if is_authenticated else False
 
-    if view == "" and is_inferx_admin:
+    if view == "" and is_horserun_admin:
         view = "admin"
 
-    if view == "admin" and is_inferx_admin:
+    if view == "admin" and is_horserun_admin:
         try:
             entries = build_admin_endpoint_list_entries()
         except Exception as e:
@@ -8421,9 +8421,9 @@ def EndpointList():
         endpoint_admin_href=dashboard_href("prefix.EndpointList", view="admin"),
         endpoint_tenant_href=dashboard_href("prefix.EndpointList", tenant=selected_tenant, view="tenant"),
         login_href=url_for('prefix.login', redirectpath=request.url),
-        page_title="InferX Endpoints | Serverless Inference For OpenCode, Dify, OpenWebUI",
-        page_description="Browse published InferX endpoints for serverless GPU inference, OpenAI-compatible APIs, OpenCode, KiloCode, Dify, OpenWebUI, and agent-native workloads optimized for subsecond cold start integration.",
-        page_keywords="InferX endpoints, OpenCode, KiloCode, Dify, OpenWebUI, serverless inference, subsecond cold start, OpenAI-compatible API, agent-native workloads",
+        page_title="Horserun Endpoints | Serverless Inference For OpenCode, Dify, OpenWebUI",
+        page_description="Browse published Horserun endpoints for serverless GPU inference, OpenAI-compatible APIs, OpenCode, KiloCode, Dify, OpenWebUI, and agent-native workloads optimized for subsecond cold start integration.",
+        page_keywords="Horserun endpoints, OpenCode, KiloCode, Dify, OpenWebUI, serverless inference, subsecond cold start, OpenAI-compatible API, agent-native workloads",
         page_robots="index, follow",
     )
 
@@ -8617,9 +8617,9 @@ def EndpointDetail(slug):
         endpoint_state=endpoint_state,
         endpoint_funcspec=endpoint_funcspec,
         login_href=url_for('prefix.login', redirectpath=request.url),
-        page_title=f"InferX Endpoint | {slug}",
-        page_description=f"Explore the InferX endpoint `{slug}` with OpenAI-compatible integration details for OpenCode, KiloCode, Dify, OpenWebUI, and serverless GPU inference workflows.",
-        page_keywords=f"{slug}, InferX endpoint, OpenCode, KiloCode, Dify, OpenWebUI, serverless inference, OpenAI-compatible API",
+        page_title=f"Horserun Endpoint | {slug}",
+        page_description=f"Explore the Horserun endpoint `{slug}` with OpenAI-compatible integration details for OpenCode, KiloCode, Dify, OpenWebUI, and serverless GPU inference workflows.",
+        page_keywords=f"{slug}, Horserun endpoint, OpenCode, KiloCode, Dify, OpenWebUI, serverless inference, OpenAI-compatible API",
         page_robots="index, follow",
     )
 
@@ -8670,7 +8670,7 @@ def DownloadEndpointOpenCodeConfig(slug):
 
         limits = resolve_opencode_limit_split(spec=entry.get("spec"), entry=entry)
         return build_opencode_download_response(
-            filename_stem=f"inferx-opencode-endpoint-{slug}",
+            filename_stem=f"horserun-opencode-endpoint-{slug}",
             api_base_url=api_base_url,
             api_key=api_key,
             model_name=model_name,
@@ -8699,7 +8699,7 @@ def EndpointAdminDetail(slug):
         return render_resource_unavailable_page(
             resource_kind="Endpoint",
             resource_name=slug,
-            tenant="inferx",
+            tenant="horserun",
             namespace="endpoint",
             message="This platform endpoint is no longer available.",
             suggestion="It may have been removed or renamed.",
@@ -8807,7 +8807,7 @@ def EndpointAdminEdit(slug):
         return render_resource_unavailable_page(
             resource_kind="Endpoint",
             resource_name=slug,
-            tenant="inferx",
+            tenant="horserun",
             namespace="endpoint",
             message="This platform endpoint is no longer available.",
             suggestion="It may have been removed or renamed.",
@@ -8854,7 +8854,7 @@ def EndpointAdminOpenRouterEdit(slug):
         return render_resource_unavailable_page(
             resource_kind="Endpoint",
             resource_name=slug,
-            tenant="inferx",
+            tenant="horserun",
             namespace="endpoint",
             message="This platform endpoint is no longer available.",
             suggestion="It may have been removed or renamed.",
@@ -8950,7 +8950,7 @@ def EndpointAdminPublish(slug):
         # persists the catalog row (func_revision NULL) and flips the endpoint's own
         # published bit; the TokenRate gate still applies (slug-keyed).
         if existing_entry is None and get_external_endpoint(slug) is None:
-            platform_detail = getfunc("inferx", "endpoint", slug)
+            platform_detail = getfunc("horserun", "endpoint", slug)
             catalog_entry = resolve_endpoint_catalog_entry(slug, platform_detail)
             payload = fill_missing_endpoint_metadata_from_source(payload, catalog_entry)
 
@@ -9087,11 +9087,11 @@ def AdminSkillTemplatesJson():
 @require_admin
 def AdminSkillTemplateCreate():
     prefill = {
-        "tenant": "inferx",
+        "tenant": "horserun",
         "namespace": "skills",
         "display_name": "",
         "description": "",
-        "func_tenant": "inferx",
+        "func_tenant": "horserun",
         "func_namespace": "skills",
         "normal_funcname": "",
         "is_active": True,
@@ -9308,7 +9308,7 @@ def ListSkillsMarketplaceLegacy():
 
 @prefix_bp.route("/agent", methods=["GET"])
 @require_login
-def InferXAgent():
+def HorserunAgent():
     roles = listroles()
     active_tenant = resolve_active_tenant_name(roles)
     endpoints = []
@@ -9325,7 +9325,7 @@ def InferXAgent():
         except Exception as e:
             app.logger.error("[agent] failed to list endpoints for tenant=%s: %s", active_tenant, e)
     return render_template(
-        "inferx_agent.html",
+        "horserun_agent.html",
         back_href=url_for("prefix.ListSkills"),
         active_tenant=active_tenant,
         endpoints=endpoints,
@@ -9565,8 +9565,8 @@ def SkillSave():
 @prefix_bp.route("/skill/publish/<owner>/<ns>/<name>", methods=["POST"])
 @require_login
 def SkillPublish(owner, ns, name):
-    if not is_inferx_admin_user():
-        return json_error("Only InferX admins can publish skills", 403)
+    if not is_horserun_admin_user():
+        return json_error("Only Horserun admins can publish skills", 403)
     try:
         post_skill_state_action(owner, ns, name, "publish")
     except Exception as e:
@@ -9577,8 +9577,8 @@ def SkillPublish(owner, ns, name):
 @prefix_bp.route("/skill/unpublish/<owner>/<ns>/<name>", methods=["POST"])
 @require_login
 def SkillUnpublish(owner, ns, name):
-    if not is_inferx_admin_user():
-        return json_error("Only InferX admins can unpublish skills", 403)
+    if not is_horserun_admin_user():
+        return json_error("Only Horserun admins can unpublish skills", 403)
     try:
         post_skill_state_action(owner, ns, name, "unpublish")
     except Exception as e:
@@ -9605,7 +9605,7 @@ def SkillSubscriptionSubscribe():
         return json_error("No active tenant selected", 400)
 
     try:
-        if not has_admin_role_for_model(roles, active_tenant) and not is_inferx_admin_user():
+        if not has_admin_role_for_model(roles, active_tenant) and not is_horserun_admin_user():
             return json_error("No permission", 403)
 
         req = request.get_json(silent=True) or {}
@@ -9635,7 +9635,7 @@ def SkillSubscriptionUnsubscribe():
         return json_error("No active tenant selected", 400)
 
     try:
-        if not has_admin_role_for_model(roles, active_tenant) and not is_inferx_admin_user():
+        if not has_admin_role_for_model(roles, active_tenant) and not is_horserun_admin_user():
             return json_error("No permission", 403)
 
         req = request.get_json(silent=True) or {}
@@ -9662,7 +9662,7 @@ def SkillSubscriptionUpdateAlias():
         return json_error("No active tenant selected", 400)
 
     try:
-        if not has_admin_role_for_model(roles, active_tenant) and not is_inferx_admin_user():
+        if not has_admin_role_for_model(roles, active_tenant) and not is_horserun_admin_user():
             return json_error("No permission", 403)
 
         req = request.get_json(silent=True) or {}
@@ -9934,7 +9934,7 @@ def ConvertPdfMetadata():
         return json_error("uploaded file must be a PDF", 400)
 
     # Convert PDF → markdown via docling
-    kb_toolkit_wiki = "https://github.com/inferx-net/inferx/wiki/InferX-Knowledge-Base-Toolkit-How-to"
+    kb_toolkit_wiki = ""
 
     try:
         docling_resp = requests.post(
@@ -9948,7 +9948,7 @@ def ConvertPdfMetadata():
             jsonify({
                 "error": "docling request timed out after 300 seconds. Convert the document locally using the guide below.",
                 "help_url": kb_toolkit_wiki,
-                "help_label": "InferX Knowledge Base Toolkit guide",
+                "help_label": "Horserun Knowledge Base Toolkit guide",
             }),
             504,
         )
@@ -10049,13 +10049,13 @@ def SkillDetail():
     except Exception as e:
         return json_error(f"failed to load roles: {e}", 502)
 
-    is_inferx_admin = is_inferx_admin_user()
-    can_manage = has_admin_role_for_model(roles, owner, ns) or is_inferx_admin
+    is_horserun_admin = is_horserun_admin_user()
+    can_manage = has_admin_role_for_model(roles, owner, ns) or is_horserun_admin
     if not can_manage and not skill.get("is_published"):
         return Response("No permission", status=403)
 
     active_tenant = resolve_active_tenant_name(roles)
-    can_manage_subscriptions = has_admin_role_for_model(roles, active_tenant) or is_inferx_admin
+    can_manage_subscriptions = has_admin_role_for_model(roles, active_tenant) or is_horserun_admin
     is_subscribed = False
     tool_alias = None
     if active_tenant:
@@ -10143,7 +10143,7 @@ def SkillDetail():
         client_setup=client_setup,
         opencode_download_href=opencode_download_href,
         can_manage=can_manage,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
         can_manage_subscriptions=can_manage_subscriptions,
         is_subscribed=is_subscribed,
         tool_alias=tool_alias,
@@ -10156,8 +10156,8 @@ def SkillDetail():
 def CatalogList():
     is_authenticated = session.get('access_token', '') != ''
     try:
-        is_inferx_admin = is_inferx_admin_user() if is_authenticated else False
-        entries = list_catalog_entries(active_only=not is_inferx_admin)
+        is_horserun_admin = is_horserun_admin_user() if is_authenticated else False
+        entries = list_catalog_entries(active_only=not is_horserun_admin)
         filter_options = collect_catalog_filter_options(entries)
         if is_authenticated:
             deploy_target = build_catalog_deploy_target_selector_context()
@@ -10181,14 +10181,14 @@ def CatalogList():
         tag_options=filter_options["tags"],
         use_case_options=filter_options["use_cases"],
         deploy_target=deploy_target,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
         is_authenticated=is_authenticated,
         login_href=url_for('prefix.login', redirectpath=request.url),
         published_entry_count=published_entry_count,
         unpublished_entry_count=unpublished_entry_count,
-        page_title="InferX Catalog | Serverless Model Catalog For Agent-Native Workloads",
-        page_description="Browse the InferX catalog of deployable serverless models for OpenAI-compatible inference, OpenCode, Dify, OpenWebUI, and agent-native workloads.",
-        page_keywords="InferX catalog, serverless model catalog, deployable AI models, OpenCode, Dify, OpenWebUI, OpenAI-compatible API, agent-native workloads",
+        page_title="Horserun Catalog | Serverless Model Catalog For Agent-Native Workloads",
+        page_description="Browse the Horserun catalog of deployable serverless models for OpenAI-compatible inference, OpenCode, Dify, OpenWebUI, and agent-native workloads.",
+        page_keywords="Horserun catalog, serverless model catalog, deployable AI models, OpenCode, Dify, OpenWebUI, OpenAI-compatible API, agent-native workloads",
         page_robots="index, follow",
     )
 
@@ -10198,7 +10198,7 @@ def CatalogList():
 def CatalogDetail(slug):
     is_authenticated = session.get('access_token', '') != ''
     try:
-        is_inferx_admin = is_inferx_admin_user() if is_authenticated else False
+        is_horserun_admin = is_horserun_admin_user() if is_authenticated else False
         if is_authenticated:
             entry = fetch_catalog_entry_by_slug_for_current_user(slug)
             deploy_target = build_catalog_deploy_target_selector_context()
@@ -10241,7 +10241,7 @@ def CatalogDetail(slug):
             catalog_full_funcspec = json.dumps(entry["default_func_spec"], indent=4)
 
     entry_for_view = clone_json_value(entry) if isinstance(entry, dict) else {}
-    if not is_inferx_admin and isinstance(entry_for_view, dict):
+    if not is_horserun_admin and isinstance(entry_for_view, dict):
         entry_for_view.pop("default_func_spec", None)
 
     return render_template(
@@ -10250,12 +10250,12 @@ def CatalogDetail(slug):
         catalog_funcspec=catalog_funcspec,
         catalog_full_funcspec=catalog_full_funcspec,
         deploy_target=deploy_target,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
         is_authenticated=is_authenticated,
         login_href=url_for('prefix.login', redirectpath=request.url),
-        page_title=f"InferX Catalog | {entry_for_view.get('display_name', slug)}",
-        page_description=f"Explore the InferX catalog model `{entry_for_view.get('display_name', slug)}` for serverless deployment, OpenAI-compatible inference, and agent-native application integration.",
-        page_keywords=f"{entry_for_view.get('display_name', slug)}, InferX catalog, serverless model deployment, OpenAI-compatible inference, OpenCode, Dify, OpenWebUI",
+        page_title=f"Horserun Catalog | {entry_for_view.get('display_name', slug)}",
+        page_description=f"Explore the Horserun catalog model `{entry_for_view.get('display_name', slug)}` for serverless deployment, OpenAI-compatible inference, and agent-native application integration.",
+        page_keywords=f"{entry_for_view.get('display_name', slug)}, Horserun catalog, serverless model deployment, OpenAI-compatible inference, OpenCode, Dify, OpenWebUI",
         page_robots="index, follow",
     )
 
@@ -10273,9 +10273,9 @@ def HelpPage():
         model_create_href=model_create_href,
         models_list_href=dashboard_href("prefix.ListFunc"),
         is_authenticated=is_authenticated,
-        page_title="InferX Help | Endpoints, Catalog, And Serverless Model Deployment",
-        page_description="Learn when to use InferX Endpoints, Catalog, or deploy from scratch for OpenCode, Dify, OpenWebUI, OpenAI-compatible APIs, serverless inference, and agent-native workloads.",
-        page_keywords="InferX help, OpenCode, Dify, OpenWebUI, serverless inference, OpenAI-compatible API, subsecond cold start, endpoints, catalog, model deployment",
+        page_title="Horserun Help | Endpoints, Catalog, And Serverless Model Deployment",
+        page_description="Learn when to use Horserun Endpoints, Catalog, or deploy from scratch for OpenCode, Dify, OpenWebUI, OpenAI-compatible APIs, serverless inference, and agent-native workloads.",
+        page_keywords="Horserun help, OpenCode, Dify, OpenWebUI, serverless inference, OpenAI-compatible API, subsecond cold start, endpoints, catalog, model deployment",
         page_robots="index, follow",
     )
 
@@ -10431,7 +10431,7 @@ def stream_response(response):
         response.close()
 
 
-def parse_inferx_timeout_seconds(raw_value, default_value: float = 60.0, min_value: float = 1.0, max_value: float = 600.0) -> float:
+def parse_horserun_timeout_seconds(raw_value, default_value: float = 60.0, min_value: float = 1.0, max_value: float = 600.0) -> float:
     try:
         value = float(str(raw_value or "").strip())
     except Exception:
@@ -10763,7 +10763,7 @@ def proxy(path):
     request_body = request.get_data()
     # Keep proxy read-timeout slightly above client-declared inference timeout so
     # backend timeout responses are returned directly when possible.
-    requested_timeout_sec = parse_inferx_timeout_seconds(request.headers.get("X-Inferx-Timeout"), default_value=60.0)
+    requested_timeout_sec = parse_horserun_timeout_seconds(request.headers.get("X-Horserun-Timeout"), default_value=60.0)
     proxy_read_timeout_sec = min(requested_timeout_sec + 5.0, 600.0)
     connect_timeout_sec = 10.0
     maybe_log_proxy_gateway_request(
@@ -10891,7 +10891,7 @@ def stripe_create_checkout_session():
                 "price_data": {
                     "currency": "usd",
                     "unit_amount": amount_cents,
-                    "product_data": {"name": "InferX Credits"},
+                    "product_data": {"name": "Horserun Credits"},
                 },
                 "quantity": 1,
             }],
@@ -10911,7 +10911,7 @@ def _call_gateway_add_credits(tenant, amount_cents, note, payment_ref):
         resp = requests.post(
             f"{apihostaddr}/tenant/{tenant}/credits",
             headers={
-                "Authorization": f"Bearer {inferx_admin_apikey}",
+                "Authorization": f"Bearer {horserun_admin_apikey}",
                 "Content-Type": "application/json",
             },
             json={
@@ -11081,7 +11081,7 @@ def admin_endpoint_usage_by_period(tenant, endpoint_slug):
 @prefix_bp.route("/admin/billing/token-rates", methods=["GET", "POST"])
 @require_admin
 def admin_token_rates():
-    """Proxy the per-endpoint token price book (InferxAdmin only)."""
+    """Proxy the per-endpoint token price book (HorserunAdmin only)."""
     try:
         gateway_url = get_gateway_url()
         if request.method == "POST":
@@ -11443,9 +11443,9 @@ def func_save():
     if editor_mode not in ("basic", "advanced"):
         return json_error("`editor_mode` must be \"basic\" or \"advanced\"", 400)
 
-    # Only inferx admins may set the backend-managed `nvidia_replica` policy
+    # Only horserun admins may set the backend-managed `nvidia_replica` policy
     # field; for everyone else it is stripped from submitted specs.
-    allow_nvidia_replica = is_inferx_admin_user()
+    allow_nvidia_replica = is_horserun_admin_user()
 
     tenant = req.get("tenant")
     namespace = req.get("namespace")
@@ -11684,7 +11684,7 @@ def download_skill_prefix(owner, ns, name):
     except Exception as e:
         return json_error(f"failed to load roles: {e}", 502)
 
-    if not has_admin_role_for_model(roles, owner, ns) and not is_inferx_admin_user():
+    if not has_admin_role_for_model(roles, owner, ns) and not is_horserun_admin_user():
         return Response("No permission", status=403)
 
     try:
@@ -11715,7 +11715,7 @@ def DownloadSkillOpenCodeConfig(owner, ns, name):
     except Exception as e:
         return json_error(f"failed to load roles: {e}", 502)
 
-    if not has_admin_role_for_model(roles, owner, ns) and not is_inferx_admin_user():
+    if not has_admin_role_for_model(roles, owner, ns) and not is_horserun_admin_user():
         return Response("No permission", status=403)
 
     try:
@@ -11751,7 +11751,7 @@ def DownloadSkillOpenCodeConfig(owner, ns, name):
         return json_error("OpenCode config is unavailable: missing model name.", 400)
 
     return build_opencode_download_response(
-        filename_stem=f"inferx-opencode-skill-{owner}-{ns}-{name}",
+        filename_stem=f"horserun-opencode-skill-{owner}-{ns}-{name}",
         api_base_url=api_base_url,
         api_key=normalized_apikey,
         model_name=model_name,
@@ -11926,7 +11926,7 @@ def ListFunctions():
     except Exception as e:
         return json_error(f"failed to load roles: {e}", 502)
 
-    is_inferx_admin = can_view_public_tenant(roles)
+    is_horserun_admin = can_view_public_tenant(roles)
     can_manage_functions = user_can_manage_models(roles)
 
     if tenant != "" and not user_can_access_dashboard_resource(roles, tenant, namespace):
@@ -11998,7 +11998,7 @@ def render_function_create_page(*, error_message="", conflict_href="", preset_va
         return Response("No permission", status=403)
 
     try:
-        deploy_target = build_catalog_deploy_target_selector_context(roles=roles, inferx_admin=is_inferx_admin_user())
+        deploy_target = build_catalog_deploy_target_selector_context(roles=roles, horserun_admin=is_horserun_admin_user())
         preset_options = resolve_function_preset_options()
     except RuntimeError as e:
         return json_error(str(e), 502)
@@ -12041,7 +12041,7 @@ def FunctionCreatePost():
     requested_namespace = str(request.form.get("namespace", "") or "").strip()
 
     try:
-        deploy_target = build_catalog_deploy_target_selector_context(roles=roles, inferx_admin=is_inferx_admin_user())
+        deploy_target = build_catalog_deploy_target_selector_context(roles=roles, horserun_admin=is_horserun_admin_user())
         tenant, namespace = resolve_catalog_deploy_target_selection(
             deploy_target,
             requested_tenant=requested_tenant,
@@ -12205,8 +12205,8 @@ def FunctionDetail():
     if not user_can_access_dashboard_resource(roles, tenant, namespace):
         return Response("No permission", status=403)
 
-    is_inferx_admin = can_view_public_tenant(roles)
-    can_manage = has_admin_role_for_model(roles, tenant, namespace) or is_inferx_admin
+    is_horserun_admin = can_view_public_tenant(roles)
+    can_manage = has_admin_role_for_model(roles, tenant, namespace) or is_horserun_admin
 
     try:
         function_row = query_function_row(tenant, namespace, name)
@@ -12313,7 +12313,7 @@ def FunctionDetail():
         apiType=api_type,
         map=map_body,
         isAdmin=True,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
         funcpolicy=funcpolicy,
         path=path,
         initial_model_status=initial_model_status,
@@ -12389,7 +12389,7 @@ def ListFunc():
     if not isinstance(roles, list):
         roles = []
 
-    is_inferx_admin = can_view_public_tenant(roles)
+    is_horserun_admin = can_view_public_tenant(roles)
     funcs = filter_public_tenant_resource_items(
         funcs,
         include_public=can_access_public_tenant_in_dashboard(roles),
@@ -12442,7 +12442,7 @@ def ListFunc():
         funcs=funcs,
         summary=summary,
         can_manage_models=can_manage_models,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
     )
 
 
@@ -12469,7 +12469,7 @@ def ListSnapshot():
     return render_template(
         "snapshot_list.html",
         snapshots=snapshots,
-        is_inferx_admin=True,
+        is_horserun_admin=True,
     )
 
 
@@ -12582,7 +12582,7 @@ def GetFunc():
             onboarding_apikey,
         )
 
-    is_inferx_admin = is_inferx_admin_user()
+    is_horserun_admin = is_horserun_admin_user()
     initial_model_status = infer_model_status(func.get("pods", []), func_health_state, fails)
     func_admin_href = dashboard_href("prefix.GetFunc", tenant=tenant, namespace=namespace, name=name, view="admin")
     func_user_href = dashboard_href("prefix.GetFunc", tenant=tenant, namespace=namespace, name=name)
@@ -12592,7 +12592,7 @@ def GetFunc():
     )
     tenant_models_href = dashboard_href("prefix.ListFunc", tenant=tenant)
     models_list_href = dashboard_href("prefix.ListFunc", tenant=tenant, namespace=namespace)
-    template_name = "func.html" if is_inferx_admin and view == "admin" else "func_user.html"
+    template_name = "func.html" if is_horserun_admin and view == "admin" else "func_user.html"
 
     return render_template(
         template_name,
@@ -12608,7 +12608,7 @@ def GetFunc():
         apiType=apiType,
         map=map,
         isAdmin=isAdmin,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
         funcpolicy=funcpolicy,
         path=sample["path"],
         initial_model_status=initial_model_status,
@@ -12673,7 +12673,7 @@ def DownloadModelOpenCodeConfig(tenant, namespace, name):
 
         limits = resolve_opencode_limit_split(spec=spec)
         return build_opencode_download_response(
-            filename_stem=f"inferx-opencode-model-{tenant}-{namespace}-{name}",
+            filename_stem=f"horserun-opencode-model-{tenant}-{namespace}-{name}",
             api_base_url=api_base_url,
             api_key=api_key,
             model_name=model_name,
@@ -12752,7 +12752,7 @@ def ListPod():
     else:
         pods = listpods(tenant, namespace, "")
 
-    is_inferx_admin = can_view_public_tenant()
+    is_horserun_admin = can_view_public_tenant()
     pods = filter_public_tenant_resource_items(
         pods,
         include_public=can_access_public_tenant_in_dashboard(),
@@ -12761,7 +12761,7 @@ def ListPod():
     return render_template(
         "pod_list.html",
         pods=pods,
-        is_inferx_admin=is_inferx_admin,
+        is_horserun_admin=is_horserun_admin,
     )
 
 
@@ -12771,10 +12771,10 @@ def GetPod():
     tenant = request.args.get("tenant")
     namespace = request.args.get("namespace")
     podname = request.args.get("name")
-    is_inferx_admin = is_inferx_admin_user()
+    is_horserun_admin = is_horserun_admin_user()
     snapshot_secondary_href = ""
     snapshot_secondary_label = ""
-    if is_inferx_admin:
+    if is_horserun_admin:
         snapshot_secondary_href = dashboard_href("prefix.ListSnapshot", tenant=tenant, namespace=namespace)
         snapshot_secondary_label = "View Snapshots"
 
@@ -12905,7 +12905,7 @@ if __name__ == "__main__":
     if tls:
         # http_thread = Thread(target=run_http)
         # http_thread.start()
-        app.run(host="0.0.0.0", port=1290, debug=True, ssl_context=('/etc/letsencrypt/live/inferx.net/fullchain.pem', '/etc/letsencrypt/live/inferx.net/privkey.pem'))
+        app.run(host="0.0.0.0", port=1290, debug=True, ssl_context=('/etc/letsencrypt/live/horserun.upcraftsolutions.com/fullchain.pem', '/etc/letsencrypt/live/horserun.upcraftsolutions.com/privkey.pem'))
         # app.run(host="0.0.0.0", port=1239, ssl_context=('/etc/letsencrypt/live/quarksoft.io/fullchain.pem', '/etc/letsencrypt/live/quarksoft.io/privkey.pem'))
     else:
         app.run(host='0.0.0.0', port=1250, debug=True)

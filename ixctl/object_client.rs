@@ -1,10 +1,10 @@
 use hyper::StatusCode;
-use inferxlib::data_obj::DataObject;
+use horserunlib::data_obj::DataObject;
 use reqwest::header::{HeaderMap, HeaderValue};
 use reqwest::Client;
 use std::time::Duration;
 
-use inferxlib::common::*;
+use horserunlib::common::*;
 use serde_json::Value;
 
 use crate::command::{

@@ -47,7 +47,7 @@ RUN apt-get update && apt-get install -y vim \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/
-COPY inferx/ /opt/inferx/
+COPY horserun/ /opt/horserun/
 
 COPY svc-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/svc-entrypoint.sh

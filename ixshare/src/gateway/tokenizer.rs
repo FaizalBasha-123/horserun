@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors /
+// Copyright (c) 2025 Horserun Authors /
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ use axum::response::Response;
 use axum::Extension;
 use dashmap::DashMap;
 use hyper::header::HeaderValue;
-use inferxlib::obj_mgr::func_mgr::ApiType;
+use horserunlib::obj_mgr::func_mgr::ApiType;
 use minijinja::{context, Environment};
 use serde::de::{self, Deserializer};
 use serde::{Deserialize, Serialize};
@@ -823,10 +823,10 @@ pub async fn ModelsFuncCall(
     *newReq.uri_mut() = Uri::try_from(finalPath).unwrap();
     newReq
         .headers_mut()
-        .insert("X-Inferx-Model", HeaderValue::from_str(&modelName).unwrap());
+        .insert("X-Horserun-Model", HeaderValue::from_str(&modelName).unwrap());
     newReq
         .headers_mut()
-        .insert("X-Inferx-Model-Call", HeaderValue::from_static("true"));
+        .insert("X-Horserun-Model-Call", HeaderValue::from_static("true"));
 
     FuncCall1(&token, &gw, newReq).await
 }

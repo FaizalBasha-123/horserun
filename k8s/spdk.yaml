@@ -14,12 +14,12 @@ spec:
         app: spdk
     spec:
       nodeSelector:
-        inferx_nodeType: inferx_blob   
+        horserun_nodeType: horserun_blob   
       hostNetwork: true
       hostPID: true
       containers:
         - name: spdk
-          image: inferx/spdk-container2:v0.1.0
+          image: horserun/spdk-container2:v0.1.0
           imagePullPolicy: IfNotPresent
           securityContext:
             privileged: true
@@ -32,8 +32,8 @@ spec:
               mountPath: /dev/hugepages
             - name: lib-modules
               mountPath: /lib/modules
-            - name: opt-inferx
-              mountPath: /opt/inferx
+            - name: opt-horserun
+              mountPath: /opt/horserun
             - name: run-udev
               mountPath: /run/udev
       volumes:
@@ -43,9 +43,9 @@ spec:
         - name: lib-modules
           hostPath:
             path: /lib/modules
-        - name: opt-inferx
+        - name: opt-horserun
           hostPath:
-            path: /opt/inferx
+            path: /opt/horserun
         - name: run-udev
           hostPath:
             path: /run/udev

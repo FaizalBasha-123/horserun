@@ -55,13 +55,13 @@ run_curl() {
 for i in {1..50}; do
     echo "Iteration: $i"
 
-    /home/brad/rust/inferx/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-1.5B"
+    /home/brad/rust/horserun/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-1.5B"
     # run_curl "Qwen/Qwen2.5-1.5B"
     # sleep 10
-    /home/brad/rust/inferx/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+    /home/brad/rust/horserun/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-Coder-1.5B-Instruct"
     # run_curl "Qwen/Qwen2.5-Coder-1.5B-Instruct"
     # sleep 10
-    /home/brad/rust/inferx/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-Coder-3B"
+    /home/brad/rust/horserun/test/ixtest/target/debug/ixtest 200 20 "Qwen/Qwen2.5-Coder-3B"
     # # sleep 10
     # run_hey 200 20s "Qwen/Qwen2.5-Coder-7B-Instruct"
     # # sleep 10

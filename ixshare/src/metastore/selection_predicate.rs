@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@ use serde_json::Value;
 
 use crate::common::*;
 
-use inferxlib::{data_obj::*, selector::*};
+use horserunlib::{data_obj::*, selector::*};
 
 #[derive(Debug, Clone)]
 pub struct Continue {

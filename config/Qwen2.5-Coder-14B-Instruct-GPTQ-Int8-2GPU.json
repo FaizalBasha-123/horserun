@@ -41,7 +41,7 @@
             ],
             "mounts": [
                 {
-                    "hostpath": "/opt/inferx/cache",
+                    "hostpath": "/opt/horserun/cache",
                     "mountpath": "/root/.cache/huggingface"
                 }
             ],

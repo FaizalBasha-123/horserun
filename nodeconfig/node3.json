@@ -15,8 +15,8 @@
     "stateSvcAddrs": [
         "http://localhost:1237"
     ],
-    "tsotSocketPath": "/opt/inferx/sockets/tsot-socket",
-    "tsotGwSocketPath": "/opt/inferx/sockets_host/tsot-socket",
+    "tsotSocketPath": "/opt/horserun/sockets/tsot-socket",
+    "tsotGwSocketPath": "/opt/horserun/sockets_host/tsot-socket",
     "runService": true,
     "auditdbAddr": "postgresql://audit_user:123456@localhost:5432/auditdb",
     "resources": {
@@ -27,7 +27,7 @@
         "ContextOverhead": 440,
         "MaxContextPerGPU": 1
     },
-    "snapshotDir": "/opt/inferx/snapshot",
+    "snapshotDir": "/opt/horserun/snapshot",
     "enableBlobStore": true,
     "sharemem": {
         "size": 36,
@@ -35,12 +35,12 @@
     },
     "tlsconfig": {
         "enable": false,
-        "cert": "/etc/letsencrypt/live/inferx.net/fullchain.pem",
-        "key": "/etc/letsencrypt/live/inferx.net/privkey.pem"
+        "cert": "/etc/letsencrypt/live/horserun.upcraftsolutions.com/fullchain.pem",
+        "key": "/etc/letsencrypt/live/horserun.upcraftsolutions.com/privkey.pem"
     },
     "secretStoreAddr": "postgresql://secret:123456@localhost:5431/secretdb",
     "keycloakconfig": {
         "url": "http://localhost:1260/authn",
-        "realm": "inferx"
+        "realm": "horserun"
     }
 }

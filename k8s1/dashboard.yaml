@@ -1,37 +1,37 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inferx-dashboard
+  name: horserun-dashboard
   labels:
-    app: inferx-dashboard
+    app: horserun-dashboard
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: inferx-dashboard
+      app: horserun-dashboard
   template:
     metadata:
       labels:
-        app: inferx-dashboard
+        app: horserun-dashboard
     spec:
       nodeSelector:
-        inferx_storage: data  
+        horserun_storage: data  
       containers:
-        - name: inferx-dashboard
-          image: inferx/inferx_dashboard:${VERSION}
+        - name: horserun-dashboard
+          image: horserun/horserun_dashboard:${VERSION}
           imagePullPolicy: IfNotPresent
           env:
             - name: KEYCLOAK_URL
               value: "http://keycloak:8080/authn"
             - name: KEYCLOAK_REALM_NAME
-              value: "inferx"
+              value: "horserun"
             - name: KEYCLOAK_CLIENT_ID
               value: "infer_client"
             - name: KEYCLOAK_CLIENT_SECRET
               value: "Nv0cPI1cAedpWYeEkZNL8PYqGrzIEOE7"
-            - name: INFERX_APIGW_ADDR
+            - name: HORSERUN_APIGW_ADDR
               value: "http://gateway:4000"
-            - name: INFERX_VLLM_IMAGE_WHITELIST
+            - name: HORSERUN_VLLM_IMAGE_WHITELIST
               value: |
                 vllm/vllm-openai:v0.12.0
                 vllm/vllm-openai:v0.13.0
@@ -40,9 +40,9 @@ spec:
                 vllm/vllm-openai:v0.16.0
                 vllm/vllm-openai:v0.17.1
                 vllm/vllm-omni:v0.14.0
-                inferx/vibevoice:v0.1.0
-                inferx/inferx-ocr:v0.1.0
-            - name: INFERX_FUNCTION_MAPPINGS
+                horserun/vibevoice:v0.1.0
+                horserun/horserun-ocr:v0.1.0
+            - name: HORSERUN_FUNCTION_MAPPINGS
               value: |
                 [
                   { "preset": "260K", "token_length": 30000, "catalog": "qwen--qwen2.5-coder-7b-instruct-gptq-int4" },
@@ -63,7 +63,7 @@ spec:
                 secretKeyRef:
                   name: stripe-secrets
                   key: stripe-webhook-secret
-            - name: INFERX_ADMIN_APIKEY
+            - name: HORSERUN_ADMIN_APIKEY
               valueFrom:
                 secretKeyRef:
                   name: billing-secrets
@@ -71,8 +71,8 @@ spec:
           volumeMounts:
             - name: cert-volume
               mountPath: /etc/letsencrypt/
-            - name: opt-inferx-kb
-              mountPath: /opt/inferx/kb
+            - name: opt-horserun-kb
+              mountPath: /opt/horserun/kb
           livenessProbe:
             httpGet:
               path: /healthz
@@ -83,18 +83,18 @@ spec:
         - name: cert-volume
           hostPath:
             path: /etc/letsencrypt/
-        - name: opt-inferx-kb
+        - name: opt-horserun-kb
           hostPath:
-            path: /opt/inferx/kb
+            path: /opt/horserun/kb
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: inferx-dashboard
+  name: horserun-dashboard
 spec:
   type: NodePort
   selector:
-    app: inferx-dashboard
+    app: horserun-dashboard
   ports:
     - name: http
       port: 1250

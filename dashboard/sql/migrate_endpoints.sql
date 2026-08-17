@@ -51,7 +51,7 @@ ALTER TABLE Endpoints
     DROP COLUMN IF EXISTS or_slug_override;
 
 -- OpenRouter listing lifecycle + audit.
--- or_listed     - InferX-side: is this row emitted into /v1/models at all?
+-- or_listed     - Horserun-side: is this row emitted into /v1/models at all?
 -- or_is_ready   - OpenRouter-side `is_ready`: the graceful take-offline control.
 -- or_deprecation_date - optional planned-sunset signal.
 ALTER TABLE Endpoints

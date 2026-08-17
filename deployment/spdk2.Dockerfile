@@ -1,5 +1,5 @@
 # Use Ubuntu as the base image
-FROM inferx/spdk-container:v0.1.0
+FROM horserun/spdk-container:v0.1.0
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive

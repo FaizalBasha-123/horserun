@@ -17,7 +17,7 @@ spec:
       hostPID: true
       containers:
         - name: statesvc
-          image: inferx/inferx_platform:${VERSION}
+          image: horserun/horserun_platform:${VERSION}
           imagePullPolicy: IfNotPresent
           env:
           - name: POD_IP
@@ -29,13 +29,13 @@ spec:
           - name: STATESVC_PORT
             value: "1237"
           volumeMounts:
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-          command: ["./svc", "/opt/inferx/config/node.json"]
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+          command: ["./svc", "/opt/horserun/config/node.json"]
       volumes:
-        - name: opt-inferx-log
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log      
+            path: /opt/horserun/log      
 ---
 apiVersion: v1
 kind: Service

@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@ lazy_static! {
 /// Global switch for trace-level logging; used by the `trace!` macro.
 pub static TRACE_LOG_ENABLED: AtomicBool = AtomicBool::new(false);
 pub static VERBOSE_LOG_MASK: AtomicU64 = AtomicU64::new(0);
-pub const INFERX_VERBOSE_LOG_ENV: &str = "INFERX_VERBOSE_LOG";
+pub const HORSERUN_VERBOSE_LOG_ENV: &str = "HORSERUN_VERBOSE_LOG";
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub struct VerboseCategory {
@@ -149,14 +149,14 @@ pub fn verbose_category_by_env_name(input: &str) -> Option<VerboseCategory> {
 }
 
 pub fn init_verbose_logging_from_env() -> u64 {
-    let raw = std::env::var(INFERX_VERBOSE_LOG_ENV).unwrap_or_default();
+    let raw = std::env::var(HORSERUN_VERBOSE_LOG_ENV).unwrap_or_default();
     let (mask, unknowns) = parse_verbose_log_mask_with_unknowns(&raw);
     set_verbose_log_mask(mask);
 
     for unknown in unknowns {
         crate::warn!(
             "unknown verbose category in {}: {}",
-            INFERX_VERBOSE_LOG_ENV,
+            HORSERUN_VERBOSE_LOG_ENV,
             unknown
         );
     }
@@ -164,7 +164,7 @@ pub fn init_verbose_logging_from_env() -> u64 {
     let enabled = mask_to_env_names(mask);
     crate::info!(
         "verbose categories initialized from {} raw='{}' categories={:?} mask={}",
-        INFERX_VERBOSE_LOG_ENV,
+        HORSERUN_VERBOSE_LOG_ENV,
         raw,
         enabled,
         mask
@@ -238,9 +238,9 @@ pub fn SetSyncPrint(syncPrint: bool) {
     LOG.SetSyncPrint(syncPrint);
 }
 
-pub const LOG_FILE_DEFAULT: &str = "/opt/inferx/log/onenode.log";
-pub const RAWLOG_FILE_DEFAULT: &str = "/opt/inferx/log/raw.log";
-pub const LOG_FILE_FORMAT: &str = "/opt/inferx/log/{}.log";
+pub const LOG_FILE_DEFAULT: &str = "/opt/horserun/log/onenode.log";
+pub const RAWLOG_FILE_DEFAULT: &str = "/opt/horserun/log/raw.log";
+pub const LOG_FILE_FORMAT: &str = "/opt/horserun/log/{}.log";
 pub const TIME_FORMAT: &str = "%H:%M:%S%.3f";
 
 pub const LOG_ROTATION_RETENTION: Duration = Duration::from_secs(24 * 60 * 60);
@@ -529,7 +529,7 @@ impl Log {
     }
 
     pub fn Reset(&self, name: &str) {
-        let filename = format!("/opt/inferx/log/{}.log", name);
+        let filename = format!("/opt/horserun/log/{}.log", name);
         let file = OpenOptions::new()
             .create(true)
             .append(true)

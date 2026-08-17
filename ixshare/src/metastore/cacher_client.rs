@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ use crate::common::*;
 use crate::etcd::watch::DataObjList;
 use crate::ixmeta::ix_meta_service_client::IxMetaServiceClient;
 use crate::ixmeta::*;
-use inferxlib::data_obj::*;
+use horserunlib::data_obj::*;
 
 #[derive(Debug)]
 pub struct ObjectMeta {

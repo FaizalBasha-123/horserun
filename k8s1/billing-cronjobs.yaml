@@ -25,7 +25,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: quota-check
-              image: inferx/inferx_util:v0.1.0
+              image: horserun/horserun_util:v0.1.0
               command:
                 - /bin/sh
                 - -c
@@ -78,7 +78,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: hourly-aggregate
-              image: inferx/inferx_util:v0.1.0
+              image: horserun/horserun_util:v0.1.0
               command:
                 - /bin/sh
                 - -c

@@ -12,7 +12,7 @@ sudo docker run --rm \
   -v /home/brad/test/output:/output \
   -e "API_KEY=$API_KEY" \
   docling-test \
-    base_url=https://model.inferx.net/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1 \
+    base_url=https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1 \
     api_key=$API_KEY \
     model=Qwen/Qwen3.6-35B-A3B-FP8
 

@@ -99,8 +99,8 @@ pub fn verbose_categories_mask_from_request(
     }
 }
 
-fn require_inferx_admin(token: &AccessToken) -> std::result::Result<(), Response> {
-    if token.IsInferxAdmin() {
+fn require_horserun_admin(token: &AccessToken) -> std::result::Result<(), Response> {
+    if token.IsHorserunAdmin() {
         Ok(())
     } else {
         Err(verbose_categories_error_response(
@@ -125,7 +125,7 @@ fn log_verbose_mask_change(action: &str, old_mask: u64, new_mask: u64) {
 pub async fn GetVerboseCategories(
     Extension(token): Extension<Arc<AccessToken>>,
 ) -> SResult<Response, StatusCode> {
-    if let Err(resp) = require_inferx_admin(&token) {
+    if let Err(resp) = require_horserun_admin(&token) {
         return Ok(resp);
     }
 
@@ -136,7 +136,7 @@ pub async fn PutVerboseCategories(
     Extension(token): Extension<Arc<AccessToken>>,
     Json(request): Json<VerboseCategoriesRequest>,
 ) -> SResult<Response, StatusCode> {
-    if let Err(resp) = require_inferx_admin(&token) {
+    if let Err(resp) = require_horserun_admin(&token) {
         return Ok(resp);
     }
 
@@ -164,7 +164,7 @@ pub async fn EnableVerboseCategory(
     Extension(token): Extension<Arc<AccessToken>>,
     Path(category): Path<String>,
 ) -> SResult<Response, StatusCode> {
-    if let Err(resp) = require_inferx_admin(&token) {
+    if let Err(resp) = require_horserun_admin(&token) {
         return Ok(resp);
     }
 
@@ -194,7 +194,7 @@ pub async fn DisableVerboseCategory(
     Extension(token): Extension<Arc<AccessToken>>,
     Path(category): Path<String>,
 ) -> SResult<Response, StatusCode> {
-    if let Err(resp) = require_inferx_admin(&token) {
+    if let Err(resp) = require_horserun_admin(&token) {
         return Ok(resp);
     }
 

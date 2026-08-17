@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ use super::selection_predicate::*;
 use super::watch::*;
 use crate::common::*;
 use crate::etcd::watch::DataObjList;
-use inferxlib::data_obj::*;
+use horserunlib::data_obj::*;
 
 use async_trait::async_trait;
 

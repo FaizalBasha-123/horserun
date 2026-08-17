@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,9 +15,9 @@
 use std::result::Result as SResult;
 use std::sync::Arc;
 
-use inferxlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, NormalizeFuncPolicyDataObject};
-use inferxlib::obj_mgr::funcstatus_mgr::FunctionStatus;
-use inferxlib::selector::Selector;
+use horserunlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, NormalizeFuncPolicyDataObject};
+use horserunlib::obj_mgr::funcstatus_mgr::FunctionStatus;
+use horserunlib::selector::Selector;
 use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio::sync::Notify;
@@ -42,16 +42,16 @@ use crate::node_config::NODE_CONFIG;
 use crate::pgsql::listener::Listener;
 use crate::scheduler::scheduler_register::SchedulerInfo;
 use crate::state_svc::statesvc_register::StateSvcRegister;
-use inferxlib::data_obj::*;
-use inferxlib::obj_mgr::func_mgr::FuncMgr;
-use inferxlib::obj_mgr::func_mgr::FuncObject;
-use inferxlib::obj_mgr::func_mgr::Function;
-use inferxlib::obj_mgr::namespace_mgr::Namespace;
-use inferxlib::obj_mgr::namespace_mgr::NamespaceMgr;
-use inferxlib::obj_mgr::node_mgr::Node;
-use inferxlib::obj_mgr::tenant_mgr::Tenant;
-use inferxlib::obj_mgr::tenant_mgr::TenantMgr;
-use inferxlib::obj_mgr::tenant_mgr::TenantObject;
+use horserunlib::data_obj::*;
+use horserunlib::obj_mgr::func_mgr::FuncMgr;
+use horserunlib::obj_mgr::func_mgr::FuncObject;
+use horserunlib::obj_mgr::func_mgr::Function;
+use horserunlib::obj_mgr::namespace_mgr::Namespace;
+use horserunlib::obj_mgr::namespace_mgr::NamespaceMgr;
+use horserunlib::obj_mgr::node_mgr::Node;
+use horserunlib::obj_mgr::tenant_mgr::Tenant;
+use horserunlib::obj_mgr::tenant_mgr::TenantMgr;
+use horserunlib::obj_mgr::tenant_mgr::TenantObject;
 
 lazy_static::lazy_static! {
     #[derive(Debug)]

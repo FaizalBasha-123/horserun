@@ -7,7 +7,7 @@ from typing import Iterable, List
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_DIR = REPO_ROOT / "config"
-DEFAULT_HF_CACHE_HOSTPATH = "/opt/inferx/cache"
+DEFAULT_HF_CACHE_HOSTPATH = "/opt/horserun/cache"
 dashboard_app = None
 
 
@@ -91,7 +91,7 @@ def parse_args():
     parser.add_argument(
         "--hf-cache-hostpath",
         default=DEFAULT_HF_CACHE_HOSTPATH,
-        help="Host path to use when adding the standard HuggingFace cache mount. Default: /opt/inferx/cache.",
+        help="Host path to use when adding the standard HuggingFace cache mount. Default: /opt/horserun/cache.",
     )
     parser.add_argument(
         "--skip-hf-offline-normalization",

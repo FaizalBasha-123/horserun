@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
 use clap::{App, AppSettings, ArgMatches, SubCommand};
 
 use crate::command::GlobalConfig;
-use inferxlib::common::*;
+use horserunlib::common::*;
 
 #[derive(Debug)]
 pub struct RolesCmd {}

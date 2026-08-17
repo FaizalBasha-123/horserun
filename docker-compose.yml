@@ -1,57 +1,57 @@
 services:
   secret_db:
-    image: inferx/inferx_postgres:${DBVersion}
+    image: horserun/horserun_postgres:${DBVersion}
     restart: unless-stopped
     container_name: secret_db
     environment:
       - POSTGRES_USER=secret
-      - POSTGRES_PASSWORD=123456
+      - POSTGRES_PASSWORD=${SECRET_DB_PASSWORD:-123456}
       - POSTGRES_DB=secretdb
       - PGDATA=/data/postgres
       - INIT_SQL=secret.sql 
     ports:
       - '5431:5432'
     volumes:
-      # - /opt/inferx/config/secret.sql:/docker-entrypoint-initdb.d/db.sql
-      - /opt/inferx/data/postgres_secret:/data/postgres
+      # - /opt/horserun/config/secret.sql:/docker-entrypoint-initdb.d/db.sql
+      - /opt/horserun/data/postgres_secret:/data/postgres
   db:
-    image: inferx/inferx_postgres:${DBVersion}
+    image: horserun/horserun_postgres:${DBVersion}
     restart: unless-stopped
     container_name: db
     environment:
       - POSTGRES_USER=audit_user
-      - POSTGRES_PASSWORD=123456
+      - POSTGRES_PASSWORD=${AUDIT_DB_PASSWORD:-123456}
       - POSTGRES_DB=auditdb
       - PGDATA=/data/postgres
       - INIT_SQL=audit.sql
     ports:
       - '5432:5432'
     volumes:
-      - /opt/inferx/data/postgres:/data/postgres
+      - /opt/horserun/data/postgres:/data/postgres
   billing_db:
-    image: inferx/inferx_postgres:${DBVersion}
+    image: horserun/horserun_postgres:${DBVersion}
     restart: unless-stopped
     container_name: billing_db
     environment:
       - POSTGRES_USER=billing_user
-      - POSTGRES_PASSWORD=123456
+      - POSTGRES_PASSWORD=${BILLING_DB_PASSWORD:-123456}
       - POSTGRES_DB=billingdb
       - PGDATA=/data/postgres
       - INIT_SQL=billing.sql
     ports:
       - '5433:5432'
     volumes:
-      - /opt/inferx/data/postgres_billing:/data/postgres
+      - /opt/horserun/data/postgres_billing:/data/postgres
   etcd:
     image: quay.io/coreos/etcd:v3.5.13
     restart: unless-stopped
     container_name: etcd
     volumes:
-      - /opt/inferx/data/etcd:/opt/inferx/data/etcd
+      - /opt/horserun/data/etcd:/opt/horserun/data/etcd
     command:
       - etcd
       - --name=etcd-00
-      - --data-dir=/opt/inferx/data/etcd
+      - --data-dir=/opt/horserun/data/etcd
       - --advertise-client-urls=http://etcd-00:2379
       - --listen-client-urls=http://0.0.0.0:2379
       - --initial-advertise-peer-urls=http://etcd-00:2380
@@ -60,22 +60,24 @@ services:
     ports:
       - '2379:2379'
       - '2380:2380'
-  inferx_platform:
-    image: inferx/inferx_platform:${PlatformVersion}
+  horserun_platform:
+    image: horserun/horserun_platform:${PlatformVersion}
     restart: always
-    container_name: inferx_platform
-    cpus: 20
+    container_name: horserun_platform
+    cpus: ${PLATFORM_CPUS:-20}
     network_mode: "host"
     environment:
       - NODE_NAME=${HOSTNAME}
       - POD_IP=${LOCAL_IP}
       - RUN_SERVICE=All
-      - INFERX_ADMIN_APIKEY=87831cdb-d07a-4dc1-9de0-fb232c9bf286
+      - HORSERUN_ADMIN_APIKEY=${HORSERUN_ADMIN_APIKEY:-87831cdb-d07a-4dc1-9de0-fb232c9bf286}
       - ETCD_ADDR=http://localhost:2379
       - STATESVC_ADDR=http://localhost:1237
-      - AUDITDB_ADDR=postgresql://audit_user:123456@localhost:5432/auditdb
-      - BILLINGDB_ADDR=postgresql://billing_user:123456@localhost:5433/billingdb
-      - SECRDB_ADDR=postgresql://secret:123456@localhost:5431/secretdb
+      - AUDITDB_ADDR=postgresql://audit_user:${AUDIT_DB_PASSWORD:-123456}@localhost:5432/auditdb
+      - BILLINGDB_ADDR=postgresql://billing_user:${BILLING_DB_PASSWORD:-123456}@localhost:5433/billingdb
+      - SECRDB_ADDR=postgresql://secret:${SECRET_DB_PASSWORD:-123456}@localhost:5431/secretdb
+      - ENFORCE_BILLING=${ENFORCE_BILLING:-false}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
     pid: "host"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:4000" ]
@@ -94,18 +96,18 @@ services:
       secret_db:
         condition: service_started
     volumes:
-      - /opt/inferx/data:/opt/inferx/data
-      - /opt/inferx/log:/opt/inferx/log
+      - /opt/horserun/data:/opt/horserun/data
+      - /opt/horserun/log:/opt/horserun/log
       - /etc/letsencrypt/:/etc/letsencrypt/
     # command:
-    #   - /opt/inferx/config/node1.json
-  inferx_nodeagent:
-    image: inferx/inferx_na:${NA_VERSION}
+    #   - /opt/horserun/config/node1.json
+  horserun_nodeagent:
+    image: horserun/horserun_na:${NA_VERSION}
     restart: always
-    container_name: inferx_na
+    container_name: horserun_na
     privileged: true
     user: root
-    cpus: 20
+    cpus: ${NA_CPUS:-20}
     network_mode: "host"
     environment:
       - STATESVC_ADDR=http://localhost:1237
@@ -113,8 +115,8 @@ services:
       - POD_IP=${LOCAL_IP}
       - NODE_NAME=${HOSTNAME}
       - ETCD_ADDR=http://localhost:2379
-      - AUDITDB_ADDR=postgresql://audit_user:123456@localhost:5432/auditdb
-      - BILLINGDB_ADDR=postgresql://billing_user:123456@localhost:5433/billingdb
+      - AUDITDB_ADDR=postgresql://audit_user:${AUDIT_DB_PASSWORD:-123456}@localhost:5432/auditdb
+      - BILLINGDB_ADDR=postgresql://billing_user:${BILLING_DB_PASSWORD:-123456}@localhost:5433/billingdb
     pid: "host"
     depends_on:
       db:
@@ -128,17 +130,17 @@ services:
       secret_db:
         condition: service_started
     volumes:
-      # - /opt/inferx/bin:/opt/inferx/bin
-      # - /opt/inferx/config:/opt/inferx/config
-      - /opt/inferx/data:/opt/inferx/data
-      - /opt/inferx/log:/opt/inferx/log
-      - /opt/inferx/cache:/opt/inferx/cache
-      - /opt/inferx/snapshot:/opt/inferx/snapshot
-      - /opt/inferx/docker_log:/opt/inferx/docker_log
-      - /opt/inferx/work:/opt/inferx/work
-      - /opt/inferx/run:/opt/inferx/run
-      # - /opt/inferx/:/opt/inferx/
-      - /opt/inferx/dind:/var/lib/docker
+      # - /opt/horserun/bin:/opt/horserun/bin
+      # - /opt/horserun/config:/opt/horserun/config
+      - /opt/horserun/data:/opt/horserun/data
+      - /opt/horserun/log:/opt/horserun/log
+      - /opt/horserun/cache:/opt/horserun/cache
+      - /opt/horserun/snapshot:/opt/horserun/snapshot
+      - /opt/horserun/docker_log:/opt/horserun/docker_log
+      - /opt/horserun/work:/opt/horserun/work
+      - /opt/horserun/run:/opt/horserun/run
+      # - /opt/horserun/:/opt/horserun/
+      - /opt/horserun/dind:/var/lib/docker
       - /run/udev:/run/udev
       - /dev/hugepages:/dev/hugepages
       - /etc/letsencrypt/:/etc/letsencrypt/
@@ -150,13 +152,13 @@ services:
             - driver: nvidia
               count: all # alternatively, use `count: all` for all GPUs
               capabilities: [ gpu ]
-  inferx_ixproxy:
-    image: inferx/inferx_na:${NA_VERSION}
+  horserun_ixproxy:
+    image: horserun/horserun_na:${NA_VERSION}
     restart: always
-    container_name: inferx_proxy
+    container_name: horserun_proxy
     privileged: true
     user: root
-    cpus: 20
+    cpus: ${PROXY_CPUS:-20}
     network_mode: "host"
     ulimits:
       nofile:
@@ -167,17 +169,17 @@ services:
       - RUN_SERVICE=IxProxy
       - POD_IP=${LOCAL_IP}
       - NODE_NAME=${HOSTNAME}
-      - ALLOC_MEMORY=180Gi
-      - ALLOC_MEMORY_2M=30Gi
-      - CACHE_MEMORY=20Gi
+      - ALLOC_MEMORY=${PROXY_ALLOC_MEMORY:-180Gi}
+      - ALLOC_MEMORY_2M=${PROXY_ALLOC_MEMORY_2M:-30Gi}
+      - CACHE_MEMORY=${PROXY_CACHE_MEMORY:-20Gi}
       - ENABLE_2MB_PAGE=false
       - CONTEXT_OVERHEAD=600
       - CONTEXT_COUNT=1
-      - ALLOC_CPU=24
+      - ALLOC_CPU=${PROXY_ALLOC_CPU:-24}
       - ENALBE_BLOB=false
       - ETCD_ADDR=http://localhost:2379
-      - AUDITDB_ADDR=postgresql://audit_user:123456@localhost:5432/auditdb
-      - BILLINGDB_ADDR=postgresql://billing_user:123456@localhost:5433/billingdb
+      - AUDITDB_ADDR=postgresql://audit_user:${AUDIT_DB_PASSWORD:-123456}@localhost:5432/auditdb
+      - BILLINGDB_ADDR=postgresql://billing_user:${BILLING_DB_PASSWORD:-123456}@localhost:5433/billingdb
     pid: "host"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:1240" ]
@@ -196,16 +198,16 @@ services:
       secret_db:
         condition: service_started
     volumes:
-      # - /opt/inferx/bin:/opt/inferx/bin
-      # - /opt/inferx/config:/opt/inferx/config
-      - /opt/inferx/data:/opt/inferx/data
-      - /opt/inferx/log:/opt/inferx/log
-      - /opt/inferx/cache:/opt/inferx/cache
-      - /opt/inferx/snapshot:/opt/inferx/snapshot
-      - /opt/inferx/work:/opt/inferx/work
-      - /opt/inferx/run:/opt/inferx/run
-      # - /opt/inferx/:/opt/inferx/
-      - /opt/inferx/dind:/var/lib/docker
+      # - /opt/horserun/bin:/opt/horserun/bin
+      # - /opt/horserun/config:/opt/horserun/config
+      - /opt/horserun/data:/opt/horserun/data
+      - /opt/horserun/log:/opt/horserun/log
+      - /opt/horserun/cache:/opt/horserun/cache
+      - /opt/horserun/snapshot:/opt/horserun/snapshot
+      - /opt/horserun/work:/opt/horserun/work
+      - /opt/horserun/run:/opt/horserun/run
+      # - /opt/horserun/:/opt/horserun/
+      - /opt/horserun/dind:/var/lib/docker
       - /run/udev:/run/udev
       - /dev/hugepages:/dev/hugepages
       - /etc/letsencrypt/:/etc/letsencrypt/
@@ -218,15 +220,20 @@ services:
               count: all # alternatively, use `count: all` for all GPUs
               capabilities: [ gpu ]
   dashboard:
-    image: inferx/inferx_dashboard:${DashboardVersion}
+    image: horserun/horserun_dashboard:${DashboardVersion}
     restart: on-failure
-    container_name: inferx_dashboard
+    container_name: horserun_dashboard
     network_mode: "host"
     environment:
       - KEYCLOAK_URL=http://${LOCAL_IP}:1260/authn
-      - KEYCLOAK_REALM_NAME=inferx
+      - KEYCLOAK_REALM_NAME=horserun
       - KEYCLOAK_CLIENT_ID=infer_client
-      - KEYCLOAK_CLIENT_SECRET=M2Dse5531tdtyipZdGizLEeoOVgziQRX
+      - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET:-M2Dse5531tdtyipZdGizLEeoOVgziQRX}
+      - HORSERUN_APIGW_ADDR=${HORSERUN_APIGW_ADDR:-http://localhost:4000}
+      - HORSERUN_ADMIN_APIKEY=${HORSERUN_ADMIN_APIKEY:-87831cdb-d07a-4dc1-9de0-fb232c9bf286}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - SECRDB_ADDR=postgresql://secret:${SECRET_DB_PASSWORD:-123456}@localhost:5431/secretdb
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://127.0.0.1:1250/intro?name=home.md" ]
       interval: 10s
@@ -244,13 +251,13 @@ services:
     container_name: keycloak_db
     environment:
       - POSTGRES_USER=keycloak
-      - POSTGRES_PASSWORD=123456
+      - POSTGRES_PASSWORD=${KEYCLOAK_DB_PASSWORD:-123456}
       - POSTGRES_DB=keycloak
       - PGDATA=/data/postgres
     networks:
       - keycloak-network
     volumes:
-      - /opt/inferx/data/postgres_keycloak:/data/postgres
+      - /opt/horserun/data/postgres_keycloak:/data/postgres
   keycloak:
     image: quay.io/keycloak/keycloak:latest
     restart: on-failure
@@ -262,11 +269,11 @@ services:
       - '1260:8080'
     environment:
       - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:-admin}
       - KC_DB=postgres
       - KC_DB_URL=jdbc:postgresql://keycloak-postgres:5432/keycloak
       - KC_DB_USERNAME=keycloak
-      - KC_DB_PASSWORD=123456
+      - KC_DB_PASSWORD=${KEYCLOAK_DB_PASSWORD:-123456}
       - KC_PROXY=edge
       - KC_HTTP_ENABLED=true
       - KC_HOSTNAME_STRICT_HTTPS=false

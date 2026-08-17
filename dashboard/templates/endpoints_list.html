@@ -196,7 +196,7 @@
                 <h2 style="margin: 0;">{% if is_admin_view %}Endpoints Admin{% else %}Endpoints{% endif %}</h2>
                 <p style="margin: 6px 0 0 0; color: #64748b;">
                     {% if is_admin_view %}
-                    Publish and curate `inferx/endpoint` endpoints.
+                    Publish and curate `horserun/endpoint` endpoints.
                     {% else %}
                     Instantly usable serverless inference endpoints with OpenAI-compatible APIs for OpenCode, KiloCode, Dify, OpenWebUI, and other agent-native workloads. Built for fast integration and subsecond cold start workflows.
                     {% endif %}
@@ -206,7 +206,7 @@
             <div class="endpoint-actions">
                 {% if is_admin_view %}
                 <a class="ix-btn secondary" href="{{ endpoint_tenant_href }}">Tenant View</a>
-                {% elif dashboard_is_inferx_admin %}
+                {% elif dashboard_is_horserun_admin %}
                 <a class="ix-btn secondary" href="{{ endpoint_admin_href }}">Admin View</a>
                 {% endif %}
             </div>
@@ -364,7 +364,7 @@
                 >
                     <td style="text-align: left;">
                         <a class="endpoint-slug-link" href="{{ detail_href }}">{{ slug }}</a>
-                        {% if entry.get('kind') == 'external' and dashboard_is_inferx_admin %}
+                        {% if entry.get('kind') == 'external' and dashboard_is_horserun_admin %}
                         <span class="endpoint-state" style="margin-left:6px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;" title="Proxied to an external OpenAI-compatible provider">External</span>
                         {% endif %}
                     </td>

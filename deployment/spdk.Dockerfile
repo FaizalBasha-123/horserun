@@ -34,4 +34,4 @@ RUN ./configure
 RUN make
 
 # Set up entrypoint to provide SPDK CLI tools
-ENTRYPOINT scripts/gen_nvme.sh --json-with-subsystems > /opt/inferx/config/nvme_bdev_all.json && scripts/setup.sh
+ENTRYPOINT scripts/gen_nvme.sh --json-with-subsystems > /opt/horserun/config/nvme_bdev_all.json && scripts/setup.sh

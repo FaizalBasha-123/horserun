@@ -16,10 +16,10 @@ spec:
     spec:
       hostPID: true
       nodeSelector:
-        inferx_storage: data  
+        horserun_storage: data  
       containers:
         - name: scheduler
-          image: inferx/inferx_platform:${VERSION}
+          image: horserun/horserun_platform:${VERSION}
           imagePullPolicy: IfNotPresent
           env:
           - name: POD_IP
@@ -41,13 +41,13 @@ spec:
           - name: ENABLE_SNAPSHOT_BILLING
             value: "false"
           volumeMounts:
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-          command: ["./svc", "/opt/inferx/config/node.json"]
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+          command: ["./svc", "/opt/horserun/config/node.json"]
       volumes:
-        - name: opt-inferx-log
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log      
+            path: /opt/horserun/log      
 ---
 apiVersion: v1
 kind: Service

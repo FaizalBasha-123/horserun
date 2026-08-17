@@ -27,7 +27,7 @@ use keycloak::KeycloakAdminToken;
 use std::ops::Bound::Included;
 use std::ops::Bound::Unbounded;
 
-use inferxlib::obj_mgr::tenant_mgr::{SYSTEM_NAMESPACE, SYSTEM_TENANT};
+use horserunlib::obj_mgr::tenant_mgr::{SYSTEM_NAMESPACE, SYSTEM_TENANT};
 
 use super::func_agent_mgr::GW_OBJREPO;
 use super::secret::{Apikey, SqlSecret, UserProfile};
@@ -298,7 +298,7 @@ pub struct AccessToken {
 }
 
 impl AccessToken {
-    pub const INERX_ADMIN: &str = "inferx_admin";
+    pub const HORSERUN_ADMIN: &str = "horserun_admin";
     pub const SYSTEM_TENANT: &str = "system";
     pub const TENANT_ADMIN: &str = "/tenant/admin/";
     pub const TENANT_USER: &str = "/tenant/user/";
@@ -329,10 +329,10 @@ impl AccessToken {
         };
     }
 
-    pub fn InferxAdminToken() -> Self {
+    pub fn HorserunAdminToken() -> Self {
         return Self {
             subject: "".to_owned(),
-            username: Self::INERX_ADMIN.to_owned(),
+            username: Self::HORSERUN_ADMIN.to_owned(),
             display_name: None,
             email: "".to_owned(),
             email_verified: false,
@@ -360,23 +360,23 @@ impl AccessToken {
         return Self::ScopeLevel(&self.scope) >= Self::ScopeLevel(required);
     }
 
-    fn HasInferxAdminIdentity(&self) -> bool {
+    fn HasHorserunAdminIdentity(&self) -> bool {
         let prefix = Self::TENANT_ADMIN;
         let systemtenant = Self::SYSTEM_TENANT;
         let isSystemAdmin = self.roles.contains(&format!("{prefix}{systemtenant}"));
-        return &self.username == Self::INERX_ADMIN || isSystemAdmin;
+        return &self.username == Self::HORSERUN_ADMIN || isSystemAdmin;
     }
 
-    fn IsSystemScopedInferxAdminApikey(&self) -> bool {
+    fn IsSystemScopedHorserunAdminApikey(&self) -> bool {
         return self.sourceIsApikey
             && self.CheckScope("full")
             && self.restrictTenant.as_deref() == Some(Self::SYSTEM_TENANT)
             && self.restrictNamespace.is_none()
-            && self.HasInferxAdminIdentity();
+            && self.HasHorserunAdminIdentity();
     }
 
     fn AllowTenant(&self, tenant: &str) -> bool {
-        if self.IsSystemScopedInferxAdminApikey() {
+        if self.IsSystemScopedHorserunAdminApikey() {
             return true;
         }
 
@@ -422,7 +422,7 @@ impl AccessToken {
     }
 
     fn HasTenantUserPermission(&self, tenant: &str) -> bool {
-        if self.IsInferxAdmin() {
+        if self.IsHorserunAdmin() {
             return true;
         }
 
@@ -434,7 +434,7 @@ impl AccessToken {
     }
 
     fn HasNamespaceAdminPermission(&self, tenant: &str, namespace: &str) -> bool {
-        if self.IsInferxAdmin() {
+        if self.IsHorserunAdmin() {
             return true;
         }
 
@@ -442,7 +442,7 @@ impl AccessToken {
     }
 
     fn HasNamespaceUserPermission(&self, tenant: &str, namespace: &str) -> bool {
-        if self.IsInferxAdmin() {
+        if self.IsHorserunAdmin() {
             return true;
         }
 
@@ -458,19 +458,19 @@ impl AccessToken {
             || self.HasNamespaceAdminPermission(tenant, namespace);
     }
 
-    pub fn IsInferxAdmin(&self) -> bool {
+    pub fn IsHorserunAdmin(&self) -> bool {
         if self.sourceIsApikey {
             if !self.CheckScope("full") {
                 return false;
             }
             if (self.restrictTenant.is_some() || self.restrictNamespace.is_some())
-                && !self.IsSystemScopedInferxAdminApikey()
+                && !self.IsSystemScopedHorserunAdminApikey()
             {
                 return false;
             }
         }
 
-        return self.HasInferxAdminIdentity();
+        return self.HasHorserunAdminIdentity();
     }
 
     pub fn UserKey(&self) -> String {
@@ -559,7 +559,7 @@ impl AccessToken {
             return false;
         }
 
-        if self.IsInferxAdmin() {
+        if self.IsHorserunAdmin() {
             return true;
         }
 
@@ -932,9 +932,9 @@ impl TokenCache {
     }
 
     pub async fn GetTokenByApikey(&self, apikey: &str) -> Result<Arc<AccessToken>> {
-        if GATEWAY_CONFIG.inferxAdminApikey.len() > 0 && apikey == &GATEWAY_CONFIG.inferxAdminApikey
+        if GATEWAY_CONFIG.horserunAdminApikey.len() > 0 && apikey == &GATEWAY_CONFIG.horserunAdminApikey
         {
-            return Ok(Arc::new(AccessToken::InferxAdminToken()));
+            return Ok(Arc::new(AccessToken::HorserunAdminToken()));
         }
 
         let cache_key = apikey.to_owned();
@@ -1011,7 +1011,7 @@ impl TokenCache {
         } else if req.username == token.username {
             token.username.clone()
         } else {
-            if !token.IsInferxAdmin() {
+            if !token.IsHorserunAdmin() {
                 return Err(Error::NoPermission);
             }
             req.username.clone()
@@ -1022,12 +1022,12 @@ impl TokenCache {
                 "apikey keyname cannot be empty"
             )));
         }
-        let is_inferx_admin_self = token.IsInferxAdmin() && username == token.username;
-        let (access_level, restrict_tenant, restrict_namespace) = if is_inferx_admin_self {
+        let is_horserun_admin_self = token.IsHorserunAdmin() && username == token.username;
+        let (access_level, restrict_tenant, restrict_namespace) = if is_horserun_admin_self {
             if let Some(req_tenant) = &req.restrict_tenant {
                 if req_tenant.trim() != AccessToken::SYSTEM_TENANT {
                     return Err(Error::CommonError(format!(
-                        "inferx admin self apikey restrict_tenant must be '{}'",
+                        "horserun admin self apikey restrict_tenant must be '{}'",
                         AccessToken::SYSTEM_TENANT
                     )));
                 }
@@ -1035,14 +1035,14 @@ impl TokenCache {
             if let Some(req_namespace) = &req.restrict_namespace {
                 if !req_namespace.trim().is_empty() {
                     return Err(Error::CommonError(format!(
-                        "inferx admin self apikey does not allow restrict_namespace"
+                        "horserun admin self apikey does not allow restrict_namespace"
                     )));
                 }
             }
             if let Some(req_access_level) = &req.access_level {
                 if req_access_level.trim() != "full" {
                     return Err(Error::CommonError(format!(
-                        "inferx admin self apikey access_level must be full"
+                        "horserun admin self apikey access_level must be full"
                     )));
                 }
             }
@@ -1058,7 +1058,7 @@ impl TokenCache {
             let restrict_tenant = Self::NormalizeRequiredTenant(&req.restrict_tenant)?;
             let restrict_namespace = Self::NormalizeOptionalNamespace(&req.restrict_namespace)?;
 
-            if !token.IsInferxAdmin() {
+            if !token.IsHorserunAdmin() {
                 match &restrict_namespace {
                     // Namespace-scoped key: allow either tenant-level permission
                     // or namespace-level permission for that exact namespace.
@@ -1126,7 +1126,7 @@ impl TokenCache {
         } else if req.username == token.username {
             token.username.clone()
         } else {
-            if !token.IsInferxAdmin() {
+            if !token.IsHorserunAdmin() {
                 return Err(Error::NoPermission);
             }
             req.username.clone()

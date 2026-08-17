@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,9 +18,9 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU64, AtomicUsize, Orderin
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use inferxlib::data_obj::ObjRef;
-use inferxlib::obj_mgr::func_mgr::Function;
-use inferxlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec, ScaleOutPolicy};
+use horserunlib::data_obj::ObjRef;
+use horserunlib::obj_mgr::func_mgr::Function;
+use horserunlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec, ScaleOutPolicy};
 use once_cell::sync::OnceCell;
 use serde_json::json;
 use tokio::sync::{mpsc, Notify};
@@ -395,7 +395,7 @@ impl FuncAgentMgr {
                     pod_id
                 );
 
-                let endpoint_consumer_tenant = if worker.physical_tenant == "inferx"
+                let endpoint_consumer_tenant = if worker.physical_tenant == "horserun"
                     && worker.physical_namespace == "endpoint"
                 {
                     Some(worker.tenant.clone())

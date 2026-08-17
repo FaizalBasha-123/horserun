@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
 use clap::{App, AppSettings, Arg};
 use std::{collections::BTreeSet, env};
 
-use inferxlib::common::*;
+use horserunlib::common::*;
 
 use serde::Deserialize;
 use serde::Serialize;
@@ -245,9 +245,9 @@ fn get_args() -> Vec<String> {
 
 pub fn Parse() -> Result<Arguments> {
     let matches = App::new("ixctl")
-        .about("ixctl - inferx client command line tool")
+        .about("ixctl - horserun client command line tool")
         .setting(AppSettings::ColoredHelp)
-        .author("InferX Team")
+        .author("Horserun Team")
         .setting(AppSettings::SubcommandRequired)
         .version(crate_version!())
         .arg(

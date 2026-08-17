@@ -140,7 +140,7 @@ def is_system_ready():
 @app.get("/health")
 @app.get("/v1/health")
 async def health_check():
-    """Custom health check for InferX monitoring."""
+    """Custom health check for Horserun monitoring."""
     if is_system_ready():
         return {"status": "healthy", "vllm_port": VLLM_PORT}
     return JSONResponse(
@@ -161,7 +161,7 @@ async def list_models():
                 "id": OCR_MODEL_ID,
                 "object": "model",
                 "created": 1700000000,
-                "owned_by": "inferx"
+                "owned_by": "horserun"
             }
         ]
     }
@@ -258,7 +258,7 @@ async def chat_proxy(request: Request):
     final_content = "\n\n".join(merged_results)
     
     return {
-        "id": "inferx-merged",
+        "id": "horserun-merged",
         "object": "chat.completion",
         "created": int(time.time()),
         "model": OCR_MODEL_ID,

@@ -24,7 +24,7 @@ use super::http_gateway::{dispatch_func_call, HttpGateway, GATEWAY_CONFIG};
 use super::skill_trace_sse::{SkillTraceEventPayload, SseMessage, SseParser};
 use crate::print::verbose_category;
 
-pub(super) const SKILL_CHAIN_CHILD_HEADER: &str = "X-Inferx-Skill-Chain-Child";
+pub(super) const SKILL_CHAIN_CHILD_HEADER: &str = "X-Horserun-Skill-Chain-Child";
 pub(super) const SKILL_CHAIN_DEPTH_HEADER: &str = "X-Chain-Depth";
 const SKILL_CHAIN_MAX_DEPTH: u32 = 5;
 const SKILL_CHAIN_TOOL_NAME: &str = "call_skillep";
@@ -32,7 +32,7 @@ const SKILL_EP_CONSTRAINT: &str = "IMPORTANT: When using the call_skillep tool, 
 const CLIENT_PROVIDED_TOOLS_ERROR: &str = "skill endpoint does not accept client-provided tools";
 const SKILL_TRACE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(5);
 
-/// Returns true only when `X-Inferx-Skill-Chain-Child` is present with the exact value `"1"`.
+/// Returns true only when `X-Horserun-Skill-Chain-Child` is present with the exact value `"1"`.
 /// Missing, malformed, or any other value is treated as a non-child (root) request.
 pub(super) fn extract_is_child_request(headers: &HeaderMap) -> bool {
     headers
@@ -342,7 +342,7 @@ pub(super) struct SkillInvocationContext {
     pub remain_path: String,
     pub prefix: String,
     pub skills_namespace: String,
-    /// True when `X-Inferx-Skill-Chain-Child: 1` is present (exact match).
+    /// True when `X-Horserun-Skill-Chain-Child: 1` is present (exact match).
     pub is_child_request: bool,
     /// Parsed `X-Chain-Depth` value, only set when `is_child_request` is true.
     pub child_chain_depth: Option<u32>,
@@ -638,7 +638,7 @@ pub(super) fn build_skill_chat_request(
 
 /// Attaches the canonical Option 1 child-call transport headers to a loopback request.
 ///
-/// This is the single canonical place that encodes `X-Inferx-Skill-Chain-Child: 1`
+/// This is the single canonical place that encodes `X-Horserun-Skill-Chain-Child: 1`
 /// and `X-Chain-Depth: <next_depth>`. Keep forwarded caller headers (Authorization,
 /// X-Request-Id, traceparent) as a separate concern via `copy_forwarded_child_headers`.
 pub(super) fn apply_internal_child_headers(
@@ -924,7 +924,7 @@ fn skill_chain_tool_definition(allowed: Option<&HashSet<String>>) -> Value {
                 "type": "function",
                 "function": {
                     "name": SKILL_CHAIN_TOOL_NAME,
-                    "description": "Call another InferX skill endpoint",
+                    "description": "Call another Horserun skill endpoint",
                     "parameters": {
                         "type": "object",
                         "properties": {
@@ -947,7 +947,7 @@ fn skill_chain_tool_definition(allowed: Option<&HashSet<String>>) -> Value {
             "type": "function",
             "function": {
                 "name": SKILL_CHAIN_TOOL_NAME,
-                "description": "Call another InferX skill endpoint",
+                "description": "Call another Horserun skill endpoint",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -3307,9 +3307,9 @@ mod tests {
         allowed_child_skilleps: Option<Arc<HashSet<String>>>,
     ) -> SkillInvocationContext {
         use super::super::func_agent_mgr::{FuncIdentity, FuncRouteTarget};
-        use inferxlib::data_obj::DataObject;
-        use inferxlib::obj_mgr::func_mgr::FuncObject;
-        use inferxlib::obj_mgr::funcpolicy_mgr::{
+        use horserunlib::data_obj::DataObject;
+        use horserunlib::obj_mgr::func_mgr::FuncObject;
+        use horserunlib::obj_mgr::funcpolicy_mgr::{
             FuncPolicySpec, RuntimeConfig, ScaleOutPolicy, WaitQueueRatio,
         };
 

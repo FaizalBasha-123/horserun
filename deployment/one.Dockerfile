@@ -11,8 +11,8 @@ RUN apt-get -y install libaio-dev
 # RUN apt-get -y install libssl3
 RUN apt-get -y install libssl-dev
 
-COPY onenode_logging_config.yaml /opt/inferx/config/onenode_logging_config.yaml
-COPY node.json /opt/inferx/config/node.json
+COPY onenode_logging_config.yaml /opt/horserun/config/onenode_logging_config.yaml
+COPY node.json /opt/horserun/config/node.json
 COPY libnvmedrv.so /usr/lib/libnvmedrv.so
 COPY . .
 CMD ["./onenode"]

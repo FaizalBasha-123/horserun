@@ -301,13 +301,13 @@
                 Namespace: <a href="{{ models_list_href }}">{{ namespace }}</a>
             </p>
         </div>
-        {% if isAdmin or is_inferx_admin %}
+        {% if isAdmin or is_horserun_admin %}
         <div class="model-user-actions">
             {% if isAdmin %}
             <a class="ix-btn secondary" href="{{ func_edit_href }}">Edit</a>
             <button class="ix-btn danger" id="delete-model-btn" type="button">Delete</button>
             {% endif %}
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             <a class="ix-btn secondary" href="{{ func_admin_href }}">Admin View</a>
             {% endif %}
         </div>
@@ -563,7 +563,7 @@
             <summary><strong>Model Spec</strong></summary>
             <pre class="model-spec-block">{{ funcspec }}</pre>
         </details>
-        {% if is_inferx_admin %}
+        {% if is_horserun_admin %}
         <details style="margin-top: 12px;">
             <summary><strong>Model Full Spec</strong></summary>
             <pre class="model-spec-block">{{ full_funcspec }}</pre>
@@ -1063,7 +1063,7 @@
         pollModelDetail();
     }
 
-    const inferenceController = window.createInferxInferenceController({
+    const inferenceController = window.createHorserunInferenceController({
         tenant: tenant,
         namespace: namespace,
         name: name,

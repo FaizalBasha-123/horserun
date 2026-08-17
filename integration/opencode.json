@@ -3,9 +3,9 @@
   "provider": {
     "myprovider": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "inferx",
+      "name": "horserun",
       "options": {
-        "baseURL": "https://model.inferx.net/funccall/{tenant}/{namespace}/{funcname}/v1",
+        "baseURL": "https://model.horserun.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1",
         "apiKey": "{apiKey}"
       },
       "models": {

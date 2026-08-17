@@ -16,7 +16,7 @@ sudo k3s agent --docker \
   --server https://192.168.0.22:6443 \
   --token K106218814e0f9ea4c0b067750e725aee4a2921804a6867b625abb51b5c11149e9a::server:5401cee22c6fd5315c24574784b8d8a1 \
   --with-node-id \
-  --node-name inferx-agent1 \
+  --node-name horserun-agent1 \
   --debug
 
 

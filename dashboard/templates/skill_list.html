@@ -444,7 +444,7 @@
             <button id="skills-guide-toggle" class="ix-btn secondary" type="button" aria-expanded="false" aria-controls="skills-guide-body">Show</button>
         </div>
         <div id="skills-guide-body" hidden>
-            <p>To use skills in agents such as OpenCode or OpenClaw, first subscribe the skills you want exposed to tenant <strong>{{ active_tenant }}</strong>, then configure your agent with the InferX MCP server URL and API key.</p>
+            <p>To use skills in agents such as OpenCode or OpenClaw, first subscribe the skills you want exposed to tenant <strong>{{ active_tenant }}</strong>, then configure your agent with the Horserun MCP server URL and API key.</p>
             <ol class="skills-guide-steps">
                 <li>Subscribe a skill from the `Public` tab or your own skills.</li>
                 <li>Configure your MCP client or agent with the MCP server URL below.</li>
@@ -501,7 +501,7 @@
                 <p class="skills-subtitle">Skills you own under tenant <strong>{{ active_tenant }}</strong>.</p>
             </div>
             <div style="display:flex;gap:8px;">
-                <a class="ix-btn secondary" href="{{ url_for('prefix.InferXAgent') }}">InferX Agent</a>
+                <a class="ix-btn secondary" href="{{ url_for('prefix.HorserunAgent') }}">Horserun Agent</a>
                 <a class="ix-btn" href="{{ url_for('prefix.SkillCreate') }}">Create Skill</a>
             </div>
         </div>
@@ -565,7 +565,7 @@
                             </button>
                             {% endif %}
                             {% endif %}
-                            {% if is_inferx_admin %}
+                            {% if is_horserun_admin %}
                             {% if skill.get('is_published') %}
                             <form method="post" action="{{ url_for('prefix.SkillUnpublish', owner=skill.get('owner_tenant'), ns=skill.get('owner_namespace'), name=skill.get('skillname')) }}">
                                 <button class="ix-btn secondary" type="submit">Unpublish</button>
@@ -646,7 +646,7 @@
             <div>
                 <h2>Public</h2>
                 <p class="skills-subtitle">
-                    {% if is_inferx_admin and marketplace_include_unpublished %}
+                    {% if is_horserun_admin and marketplace_include_unpublished %}
                     Published and unpublished functions from all tenants. Subscribe to expose selected functions to your tenant.
                     {% else %}
                     Published functions from all tenants. Subscribe to expose selected external functions to your tenant.
@@ -667,7 +667,7 @@
                 </label>
                 <input type="hidden" name="page" value="1">
                 <input type="hidden" name="page_size" value="{{ marketplace_page_size or 24 }}">
-                {% if is_inferx_admin %}
+                {% if is_horserun_admin %}
                 <label class="skills-marketplace-toggle">
                     <input type="checkbox" name="include_unpublished" value="1" {% if marketplace_include_unpublished %}checked{% endif %}>
                     Show unpublished
@@ -675,16 +675,16 @@
                 {% endif %}
                 <button class="ix-btn" type="submit">Apply</button>
                 {% if marketplace_keyword %}
-                <a class="ix-btn secondary" href="{% if is_inferx_admin and marketplace_include_unpublished %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24, include_unpublished=1) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24) }}{% endif %}">Clear</a>
+                <a class="ix-btn secondary" href="{% if is_horserun_admin and marketplace_include_unpublished %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24, include_unpublished=1) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=1, page_size=marketplace_page_size or 24) }}{% endif %}">Clear</a>
                 {% endif %}
             </form>
             <div class="skills-marketplace-pager">
                 <span>Page {{ marketplace_page or 1 }}</span>
                 {% if (marketplace_page or 1) > 1 %}
-                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% endif %}">Previous</a>
+                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_horserun_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) - 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_horserun_admin and marketplace_include_unpublished else None) }}{% endif %}">Previous</a>
                 {% endif %}
                 {% if marketplace_has_next %}
-                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_inferx_admin and marketplace_include_unpublished else None) }}{% endif %}">Next</a>
+                <a class="ix-btn secondary" href="{% if marketplace_keyword %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, keyword=marketplace_keyword, include_unpublished=1 if is_horserun_admin and marketplace_include_unpublished else None) }}{% else %}{{ url_for('prefix.SkillMarketplace', page=(marketplace_page or 1) + 1, page_size=marketplace_page_size or 24, include_unpublished=1 if is_horserun_admin and marketplace_include_unpublished else None) }}{% endif %}">Next</a>
                 {% endif %}
             </div>
         </div>
@@ -762,7 +762,7 @@
             </tbody>
         </table>
         {% else %}
-        <div class="skills-empty">{% if is_inferx_admin and marketplace_include_unpublished %}No skills are currently available.{% else %}No published skills are currently available.{% endif %}</div>
+        <div class="skills-empty">{% if is_horserun_admin and marketplace_include_unpublished %}No skills are currently available.{% else %}No published skills are currently available.{% endif %}</div>
         {% endif %}
     </section>
     {% endif %}

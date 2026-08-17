@@ -10,7 +10,7 @@
         <h2 style="margin: 0;">OpenRouter Listing</h2>
         <p style="margin: 6px 0 0 0; color: #64748b;">
             Publish this endpoint into the flat <code>/v1/models</code> provider catalog.
-            Separate from the InferX publish controls &mdash; the <strong>List</strong>
+            Separate from the Horserun publish controls &mdash; the <strong>List</strong>
             button validates every required field server-side before going live.
         </p>
     </div>
@@ -41,8 +41,8 @@
 
     <p class="endpoint-hint" style="margin-top: 12px; color: #64748b;">
         OpenRouter serving is gated on <strong>List</strong> (<code>or_listed</code>),
-        decoupled from InferX publish &mdash; a deployed endpoint can be listed and
-        served to OpenRouter without being published to InferX tenants.
+        decoupled from Horserun publish &mdash; a deployed endpoint can be listed and
+        served to OpenRouter without being published to Horserun tenants.
     </p>
 
     <div id="or-editor-message" class="endpoint-message" style="margin-top: 12px;"></div>
@@ -52,7 +52,7 @@
             <label for="or_name">Display Name</label>
             <div>
                 <input id="or_name" type="text" value="{{ orp.get('or_name', '') }}" placeholder="Anthropic: Claude Sonnet 4">
-                <div class="endpoint-hint"><strong>Required</strong> (OpenRouter <code>name</code>). Blank &rarr; defaults to <code>"{{ endpoint_slug }} (InferX)"</code>. Example: <code>Anthropic: Claude Sonnet 4</code>.</div>
+                <div class="endpoint-hint"><strong>Required</strong> (OpenRouter <code>name</code>). Blank &rarr; defaults to <code>"{{ endpoint_slug }} (Horserun)"</code>. Example: <code>Anthropic: Claude Sonnet 4</code>.</div>
             </div>
 
             <label for="hugging_face_id">Hugging Face ID</label>

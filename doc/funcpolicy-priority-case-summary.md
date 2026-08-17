@@ -30,13 +30,13 @@ Scheduler-side fields typically affected:
 - `standbyPerNode`
 - `maxReplica`
 
-## Case 2: Direct request to `/inferx/endpoint/...`
+## Case 2: Direct request to `/horserun/endpoint/...`
 
 This is the direct platform function path. It is treated as a normal function path, not as the tenant virtual endpoint path.
 
 So gateway-side request settings come from the normal function policy resolution:
 
-1. Same-name standalone `funcpolicy` at `{inferx, "endpoint", slug}`
+1. Same-name standalone `funcpolicy` at `{horserun, "endpoint", slug}`
 2. Function `spec.policy.Obj`
 3. Function `spec.policy.Link`
 4. `FuncPolicySpec::default()`
@@ -52,12 +52,12 @@ Gateway-side fields affected:
 
 Important note:
 
-- direct `/inferx/endpoint/...` requests do not use tenant endpoint same-name policy at `{tenant, "endpoints", slug}`
-- direct `/inferx/endpoint/...` requests do not use `GATEWAY_CONFIG.endpointsDefaultPolicy`
+- direct `/horserun/endpoint/...` requests do not use tenant endpoint same-name policy at `{tenant, "endpoints", slug}`
+- direct `/horserun/endpoint/...` requests do not use `GATEWAY_CONFIG.endpointsDefaultPolicy`
 
 ## Case 3: Tenant virtual endpoint request
 
-This means the tenant endpoint path backed by the platform function under `inferx/endpoint/<slug>`.
+This means the tenant endpoint path backed by the platform function under `horserun/endpoint/<slug>`.
 
 For endpoint requests, same-name tenant endpoint `funcpolicy` remains highest priority:
 
@@ -83,7 +83,7 @@ For these fields:
 Intended precedence is:
 
 1. Same-name tenant endpoint `funcpolicy`
-2. Backing function policy under `inferx/endpoint`
+2. Backing function policy under `horserun/endpoint`
 3. `GATEWAY_CONFIG.endpointsDefaultPolicy`
 
 Important note:
@@ -93,7 +93,7 @@ Important note:
 
 ## Note On Current Defaults
 
-Case 2 direct `/inferx/endpoint/...` requests and Case 3 tenant virtual endpoint requests both currently end up with `max_replica = 1` when nothing overrides them, but that equivalence is only because:
+Case 2 direct `/horserun/endpoint/...` requests and Case 3 tenant virtual endpoint requests both currently end up with `max_replica = 1` when nothing overrides them, but that equivalence is only because:
 
 - Case 2 falls through to `FuncPolicySpec::default()`
 - Case 3 falls through to `GATEWAY_CONFIG.endpointsDefaultPolicy`

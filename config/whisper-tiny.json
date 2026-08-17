@@ -5,7 +5,7 @@
     "name": "whisper-tiny",
     "object": {
         "spec": {
-            "image": "inferx/vllm-openai-sound:gemma4",
+            "image": "horserun/vllm-openai-sound:gemma4",
             "commands": [
                 "openai/whisper-tiny"
             ],
@@ -30,7 +30,7 @@
             ],
             "mounts": [
                 {
-                    "hostpath": "/opt/inferx/cache",
+                    "hostpath": "/opt/horserun/cache",
                     "mountpath": "/root/.cache/huggingface"
                 }
             ],

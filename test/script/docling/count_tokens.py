@@ -3,7 +3,7 @@
 Count tokens in one or more markdown files using Qwen3.6-35B-A3B-FP8 tokenizer.
 
 Uses the Qwen tokenizer from HuggingFace, which is the same tokenizer used by
-the Qwen3.6-35B-A3B-FP8 model served via inferx.
+the Qwen3.6-35B-A3B-FP8 model served via horserun.
 
 Usage:
     python count_tokens.py file1.md [file2.md ...]

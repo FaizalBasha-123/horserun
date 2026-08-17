@@ -45,7 +45,7 @@ pub async fn InitTracer() {
         .unwrap();
 
     let resource = Resource::builder()
-        .with_attribute(KeyValue::new("service.name", "inferx-gateway"))
+        .with_attribute(KeyValue::new("service.name", "horserun-gateway"))
         .build();
 
     if enableTracer {

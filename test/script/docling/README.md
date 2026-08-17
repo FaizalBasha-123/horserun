@@ -58,7 +58,7 @@ sudo docker run --rm \
   -v /home/brad/test/output:/output \
    -e "API_KEY=YOUR_API_KEY_HERE" \
    docling-test \
-   base_url=https://model.inferx.net/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
+   base_url=https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
    api_key=YOUR_API_KEY_HERE \
    model=Qwen/Qwen3-Coder-Next-FP8
 ```
@@ -72,7 +72,7 @@ sudo docker run --rm \
    -e "API_KEY=YOUR_API_KEY_HERE" \
    -e "USE_DSPY=true" \
    docling-test \
-   base_url=https://model.inferx.net/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
+   base_url=https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
    api_key=YOUR_API_KEY_HERE \
    model=Qwen/Qwen3-Coder-Next-FP8
 ```
@@ -123,7 +123,7 @@ You are analyzing technical documents. Follow these rules:
 
 ### Arguments (passed to container)
 
-- `base_url` - LLM endpoint URL (default: inferx endpoint)
+- `base_url` - LLM endpoint URL (default: horserun endpoint)
 - `api_key` - API key for authentication
 - `model` - Model name without provider prefix (default: `Qwen/Qwen3-Coder-Next-FP8`)
 
@@ -159,7 +159,7 @@ All files in `/input` and subdirectories are processed recursively.
 
 ## Token Counter (count_tokens.py)
 
-Count tokens in one or more markdown files using the Qwen3.6-35B-A3B-FP8 tokenizer (same as the inferx LLM).
+Count tokens in one or more markdown files using the Qwen3.6-35B-A3B-FP8 tokenizer (same as the horserun LLM).
 
 ### Usage
 

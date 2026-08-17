@@ -186,7 +186,7 @@ curl -X POST http://localhost:31501/funccall/tn-pvgiouccgp/default/Phi-4-mini-in
 
 curl -X POST  http://localhost:31501/funccall/public/Qwen/whisper-tiny/v1/audio/transcriptions \
     -H "Content-Type: multipart/form-data" \
-    -F "file=@/home/qq/code/inferx/config/clone_test.wav" \
+    -F "file=@/home/qq/code/horserun/config/clone_test.wav" \
     -F "response_format=json" \
     -F "language=en"
 
@@ -194,7 +194,7 @@ curl -X POST  http://localhost:31501/funccall/public/Qwen/whisper-tiny/v1/audio/
 curl http://localhost:31501/funccall/public/Qwen/whisper-tiny/v1/models
 
 
-curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/m2/rerank \
+curl -X POST http://localhost:31501/funccall/public/Qwen/horserun-buddle1/m2/rerank \
   -H "Content-Type: application/json" \
   -d '{
     "model": "Qwen/Qwen3-Reranker-0.6B",
@@ -206,7 +206,7 @@ curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/m2/reran
     "top_n": 2
   }'
 
-curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/m3/rerank \
+curl -X POST http://localhost:31501/funccall/public/Qwen/horserun-buddle1/m3/rerank \
   -H "Content-Type: application/json" \
   -d '{
     "model": "Qwen/Qwen3-Reranker-0.6B",
@@ -218,30 +218,30 @@ curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/m3/reran
     "top_n": 2
   }'
 
-curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/m1/v1/completions \
+curl -X POST http://localhost:31501/funccall/public/Qwen/horserun-buddle1/m1/v1/completions \
   -H 'Content-Type: application/json' \
   -d '{"max_tokens": "10", "model": "Qwen/Qwen2.5-1.5B", "stream": "true", "temperature": "0", "prompt": "Can you provide ways to eat combinations of bananas and dragonfruits?"}'
 
-curl -X POST http://localhost:31501/funccall/public/Qwen/inferx-buddle1/v1/completions \
+curl -X POST http://localhost:31501/funccall/public/Qwen/horserun-buddle1/v1/completions \
   -H 'Content-Type: application/json' \
   -d '{"max_tokens": "10", "model": "Qwen/Qwen2.5-1.5B", "stream": "true", "temperature": "0", "prompt": "Can you provide ways to eat combinations of bananas and dragonfruits?"}'
 
 
-curl http://localhost:31501/funccall/public/Qwen/inferx-buddle1/v1/models
+curl http://localhost:31501/funccall/public/Qwen/horserun-buddle1/v1/models
 
 
 
 
 
 
-curl -X POST  https://model.inferx.net/funccall/public/Trial/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/inferx/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
+curl -X POST  https://model.horserun.upcraftsolutions.com/funccall/public/Trial/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
 
 
-curl -X POST  https://dev1.inferx.net/funccall/public/Qwen/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/inferx/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
+curl -X POST  https://dev1.horserun.upcraftsolutions.com/funccall/public/Qwen/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
 
 
 curl -X POST \
-  http://localhost:31501/skills/tn-18efd5fgs1/default/inferxinto2/v1/chat/completions \
+  http://localhost:31501/skills/tn-18efd5fgs1/default/horseruninto2/v1/chat/completions \
   -H 'Authorization: Bearer <INFERENCE_API_KEY>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -254,7 +254,7 @@ curl -X POST \
         "content": [
           {
             "type": "text",
-            "text": "how fast is inferx code start?"
+            "text": "how fast is horserun code start?"
           }
         ]
       }
@@ -263,7 +263,7 @@ curl -X POST \
   }'
 
 curl -X POST \
-  https://dev1.inferx.net/skills/tn-18efd5fgs1/default/inferxinto2/v1/chat/completions \
+  https://dev1.horserun.upcraftsolutions.com/skills/tn-18efd5fgs1/default/horseruninto2/v1/chat/completions \
   -H 'Authorization: Bearer ix_98f386bcefadef17c650989e7c8827d77a63e04e5f05488dacb21b652c7649c9' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -276,7 +276,7 @@ curl -X POST \
         "content": [
           {
             "type": "text",
-            "text": "how fast is inferx code start?"
+            "text": "how fast is horserun code start?"
           }
         ]
       }
@@ -284,19 +284,19 @@ curl -X POST \
     "stream": false
   }'
 
-curl -X POST https://model.inferx.net/funccall/tn-sn09uc1q1b/default/chandra/v1/chat/completions \
+curl -X POST https://model.horserun.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <INFERENCE_API_KEY(Find or create one on Admin|Apikeys page)>' \
   -d '{"max_tokens": 4096, "messages": [{"content": [{"image_url": {"url": "<data-url>"}, "type": "image_url"}, {"text": "OCR this image to HTML, arranged as layout blocks.", "type": "text"}], "role": "user"}], "model": "datalab-to/chandra-ocr-2", "stream": true, "temperature": 0}'
 
 
-curl -X GET https://model.inferx.net/funccall/tn-sn09uc1q1b/default/chandra/v1/models \
+curl -X GET https://model.horserun.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/models \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer ix_19c61ebe5ba42d7051d5cd9d0ea1ca5f37fa96f6a1b007d2ab2cbee1b60bec0e'
 
 
 
-curl -X GET https://model.inferx.net/funccall/tn-4y507qk0vc/default/chandra-ocr-2/v1/models \
+curl -X GET https://model.horserun.upcraftsolutions.com/funccall/tn-4y507qk0vc/default/chandra-ocr-2/v1/models \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer ix_19c61ebe5ba42d7051d5cd9d0ea1ca5f37fa96f6a1b007d2ab2cbee1b60bec0e'
 
@@ -318,7 +318,7 @@ curl -i \
         "type": "function",
         "function": {
           "name": "call_skillep",
-          "description": "Call another InferX skill endpoint",
+          "description": "Call another Horserun skill endpoint",
           "parameters": {
             "type": "object",
             "properties": {

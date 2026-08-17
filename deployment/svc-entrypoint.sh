@@ -6,7 +6,7 @@ if [ "${ENABLE_COREDUMP}" = "true" ]; then
   # allow unlimited core file size
   ulimit -c unlimited
   # set core dump file location & naming
-  echo "/opt/inferx/log/core.na.%e.%p" > /proc/sys/kernel/core_pattern
+  echo "/opt/horserun/log/core.na.%e.%p" > /proc/sys/kernel/core_pattern
 else
   echo "Disable coredump"
   # disallow core dumps

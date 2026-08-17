@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,11 +14,11 @@
 
 use clap::{App, AppSettings, Arg, ArgMatches, SubCommand};
 
-use inferxlib::{common::*, data_obj::DataObject};
+use horserunlib::{common::*, data_obj::DataObject};
 use serde_json::Value;
 
 use crate::{command::GlobalConfig, create::LoadAttachFiles};
-use inferxlib::obj_mgr::func_mgr::Function;
+use horserunlib::obj_mgr::func_mgr::Function;
 
 #[derive(Debug)]
 pub struct UpdateCmd {

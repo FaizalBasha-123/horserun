@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ use std::result::Result as SResult;
 use std::sync::Arc;
 use std::sync::RwLock;
 
-use inferxlib::selector::Selector;
+use horserunlib::selector::Selector;
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
@@ -29,7 +29,7 @@ use crate::metastore::cache_store::CacheStore;
 use crate::metastore::cache_store::ChannelRev;
 use crate::metastore::obj::ToObject;
 use crate::metastore::selection_predicate::*;
-use inferxlib::data_obj::*;
+use horserunlib::data_obj::*;
 
 #[derive(Debug, Default, Clone)]
 pub struct SvcDir(Arc<RwLock<SvcDirInner>>);

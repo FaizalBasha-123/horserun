@@ -8,7 +8,7 @@ edition = "2021"
 [dependencies]
 rmcp = { version = "1.7.0", features = ["transport-streamable-http-server"] }
 anyhow = "1.0"
-inferxlib = { path = "../inferxlib" }
+horserunlib = { path = "../horserunlib" }
 
 tonic = { version = "0.8" }
 #tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }

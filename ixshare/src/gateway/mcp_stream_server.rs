@@ -399,7 +399,7 @@ impl ServerHandler for McpStreamServer {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_protocol_version(ProtocolVersion::V_2025_03_26)
             .with_server_info(Implementation::new("mcp-stream-server", "1.0.0"))
-            .with_instructions("InferX MCP server exposing tenant skills and subscriptions")
+            .with_instructions("Horserun MCP server exposing tenant skills and subscriptions")
     }
 
     async fn call_tool(

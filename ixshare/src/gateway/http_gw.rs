@@ -4,7 +4,7 @@ use std::{
     sync::Arc,
 };
 
-use inferxlib::{
+use horserunlib::{
     data_obj::DataObject,
     obj_mgr::{
         func_mgr::{FuncStatus, Function},
@@ -44,7 +44,7 @@ const ONBOARD_APIKEY_PREFIX: &str = "quickstart-inference";
 const ONBOARD_INITIAL_CREDIT_NOTE: &str = "Initial onboarding credit";
 const ONBOARD_INITIAL_CREDIT_ADDED_BY: &str = "system-onboard";
 const ONBOARD_INITIAL_CREDIT_PAYMENT_REF_PREFIX: &str = "onboard-initial-credit";
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 const KB_FILE_NAME: &str = "kb.data";
 
@@ -79,7 +79,7 @@ fn kb_version_file_path(tenant: &str, namespace: &str, name: &str, version: i64)
 }
 
 impl HttpGateway {
-    fn HasInferxTenantPolicyOverrides(policy: &crate::node_config::InferxTenantPolicy) -> bool {
+    fn HasHorserunTenantPolicyOverrides(policy: &crate::node_config::HorserunTenantPolicy) -> bool {
         policy.quota_exempt.is_some()
             || policy.allowMemStandby.is_some()
             || policy.maxFuncCnt.is_some()
@@ -89,9 +89,9 @@ impl HttpGateway {
             || policy.maxQueueLen.is_some()
     }
 
-    fn ApplyInferxTenantPolicy(
+    fn ApplyHorserunTenantPolicy(
         tenant_obj: &mut Tenant,
-        policy: &crate::node_config::InferxTenantPolicy,
+        policy: &crate::node_config::HorserunTenantPolicy,
     ) -> bool {
         let mut changed = false;
 
@@ -731,7 +731,7 @@ impl HttpGateway {
             Ok(_o) => (),
         };
 
-        if !token.IsInferxAdmin() && !token.IsTenantAdmin(tenantname) {
+        if !token.IsHorserunAdmin() && !token.IsTenantAdmin(tenantname) {
             return Err(Error::NoPermission);
         }
 
@@ -794,7 +794,7 @@ impl HttpGateway {
             Ok(_o) => (),
         };
 
-        if !token.IsInferxAdmin() && !token.IsTenantAdmin(tenant) {
+        if !token.IsHorserunAdmin() && !token.IsTenantAdmin(tenant) {
             return Err(Error::NoPermission);
         }
 
@@ -856,7 +856,7 @@ impl HttpGateway {
             Ok(_o) => (),
         };
 
-        if !token.IsInferxAdmin()
+        if !token.IsHorserunAdmin()
             && !token.IsTenantAdmin(tenant)
             && !token.IsNamespaceAdmin(tenant, namespace)
         {
@@ -921,7 +921,7 @@ impl HttpGateway {
             Ok(_o) => (),
         };
 
-        if !token.IsInferxAdmin()
+        if !token.IsHorserunAdmin()
             && !token.IsTenantAdmin(tenant)
             && !token.IsNamespaceAdmin(tenant, namespace)
         {
@@ -974,7 +974,7 @@ impl HttpGateway {
         role: &str,
         tenant: &str,
     ) -> Result<Vec<String>> {
-        if !token.IsInferxAdmin() && !token.IsTenantAdmin(tenant) {
+        if !token.IsHorserunAdmin() && !token.IsTenantAdmin(tenant) {
             return Err(Error::NoPermission);
         }
 
@@ -999,7 +999,7 @@ impl HttpGateway {
         tenant: &str,
         namespace: &str,
     ) -> Result<Vec<String>> {
-        if !token.IsInferxAdmin()
+        if !token.IsHorserunAdmin()
             && !token.IsTenantAdmin(tenant)
             && !token.IsNamespaceAdmin(tenant, namespace)
         {
@@ -1298,13 +1298,13 @@ impl HttpGateway {
             Err(Error::NewKeyExistsErr(_)) | Err(Error::Exist(_)) => {}
             Err(e) => return Err(e),
         }
-        self.ReconcileInferxTenantPolicy().await?;
+        self.ReconcileHorserunTenantPolicy().await?;
         return Ok(());
     }
 
-    async fn ReconcileInferxTenantPolicy(&self) -> Result<()> {
-        let policy = &GATEWAY_CONFIG.inferxTenantPolicy;
-        if !Self::HasInferxTenantPolicyOverrides(policy) {
+    async fn ReconcileHorserunTenantPolicy(&self) -> Result<()> {
+        let policy = &GATEWAY_CONFIG.horserunTenantPolicy;
+        if !Self::HasHorserunTenantPolicyOverrides(policy) {
             return Ok(());
         }
 
@@ -1325,7 +1325,7 @@ impl HttpGateway {
                 }
             };
             let mut tenant_obj = Tenant::FromDataObject(tenant_obj)?;
-            let changed = Self::ApplyInferxTenantPolicy(&mut tenant_obj, policy);
+            let changed = Self::ApplyHorserunTenantPolicy(&mut tenant_obj, policy);
 
             if !changed {
                 return Ok(());
@@ -1461,7 +1461,7 @@ impl HttpGateway {
         token: &Arc<AccessToken>,
         obj: DataObject<Value>,
     ) -> Result<i64> {
-        if !token.IsInferxAdmin() {
+        if !token.IsHorserunAdmin() {
             return Err(Error::NoPermission);
         }
 
@@ -1475,7 +1475,7 @@ impl HttpGateway {
             )));
         }
 
-        if !token.IsInferxAdmin() {
+        if !token.IsHorserunAdmin() {
             return Err(Error::NoPermission);
         }
 
@@ -1525,7 +1525,7 @@ impl HttpGateway {
             )));
         }
 
-        if !token.IsInferxAdmin() {
+        if !token.IsHorserunAdmin() {
             return Err(Error::NoPermission);
         }
 
@@ -1639,7 +1639,7 @@ impl HttpGateway {
         dataobj = func.DataObject();
 
         let kb_paths =
-            if func.object.spec.SampleCallType() == inferxlib::obj_mgr::func_mgr::ApiType::KnowledgeBase
+            if func.object.spec.SampleCallType() == horserunlib::obj_mgr::func_mgr::ApiType::KnowledgeBase
             {
                 Some(Self::prepare_kb_stage_promotion(
                     &tenant, &namespace, &func.name, id,
@@ -1696,14 +1696,14 @@ impl HttpGateway {
             .ok_or_else(|| {
                 Error::NotExist(format!("function {}/{}/{} does not exist", tenant, namespace, name))
             })?
-            .To::<inferxlib::obj_mgr::func_mgr::FuncObject>()?;
+            .To::<horserunlib::obj_mgr::func_mgr::FuncObject>()?;
         let old_version = existing.object.spec.version;
         let id = self.client.Uid().await?;
         func.object.spec.version = id;
         func.object.status = FuncStatus::default();
         dataobj = func.DataObject();
         let kb_promotion =
-            if func.object.spec.SampleCallType() == inferxlib::obj_mgr::func_mgr::ApiType::KnowledgeBase
+            if func.object.spec.SampleCallType() == horserunlib::obj_mgr::func_mgr::ApiType::KnowledgeBase
             {
                 let stage_file = kb_stage_file_path(&tenant, &namespace, &name);
                 if stage_file.exists() {
@@ -1969,7 +1969,7 @@ impl HttpGateway {
     }
 
     pub fn UserTenants(&self, token: &Arc<AccessToken>) -> Vec<String> {
-        if token.IsInferxAdmin() {
+        if token.IsHorserunAdmin() {
             let mut tenants = Vec::new();
             for ns in self.objRepo.tenantMgr.GetObjects("", "").unwrap() {
                 tenants.push(ns.Name());
@@ -1982,7 +1982,7 @@ impl HttpGateway {
     }
 
     pub fn AdminTenants(&self, token: &Arc<AccessToken>) -> Vec<String> {
-        if token.IsInferxAdmin() {
+        if token.IsHorserunAdmin() {
             let mut tenants = Vec::new();
             for ns in self.objRepo.tenantMgr.GetObjects("", "").unwrap() {
                 tenants.push(ns.Name());
@@ -1995,7 +1995,7 @@ impl HttpGateway {
     }
 
     pub fn AdminNamespaces(&self, token: &Arc<AccessToken>) -> Vec<(String, String)> {
-        if token.IsInferxAdmin() {
+        if token.IsHorserunAdmin() {
             let mut namespaces = Vec::new();
             for ns in self.objRepo.namespaceMgr.GetObjects("", "").unwrap() {
                 namespaces.push((ns.Tenant(), ns.Name()))
@@ -2030,7 +2030,7 @@ impl HttpGateway {
     }
 
     pub fn UserNamespaces(&self, token: &Arc<AccessToken>) -> Vec<(String, String)> {
-        if token.IsInferxAdmin() {
+        if token.IsHorserunAdmin() {
             let mut namespaces = Vec::new();
             for ns in self.objRepo.namespaceMgr.GetObjects("", "").unwrap() {
                 namespaces.push((ns.Tenant(), ns.Name()))
@@ -2375,7 +2375,7 @@ impl HttpGateway {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use inferxlib::obj_mgr::tenant_mgr::{TenantObject, TenantSpec};
+    use horserunlib::obj_mgr::tenant_mgr::{TenantObject, TenantSpec};
 
     fn make_tenant(name: &str) -> Tenant {
         Tenant {
@@ -2392,24 +2392,24 @@ mod tests {
     }
 
     #[test]
-    fn inferx_tenant_policy_overrides_detects_max_gpu_only() {
-        let policy = crate::node_config::InferxTenantPolicy {
+    fn horserun_tenant_policy_overrides_detects_max_gpu_only() {
+        let policy = crate::node_config::HorserunTenantPolicy {
             maxGpu: Some(4),
             ..Default::default()
         };
 
-        assert!(HttpGateway::HasInferxTenantPolicyOverrides(&policy));
+        assert!(HttpGateway::HasHorserunTenantPolicyOverrides(&policy));
     }
 
     #[test]
-    fn apply_inferx_tenant_policy_updates_max_gpu() {
-        let mut tenant = make_tenant("inferx");
-        let policy = crate::node_config::InferxTenantPolicy {
+    fn apply_horserun_tenant_policy_updates_max_gpu() {
+        let mut tenant = make_tenant("horserun");
+        let policy = crate::node_config::HorserunTenantPolicy {
             maxGpu: Some(5),
             ..Default::default()
         };
 
-        let changed = HttpGateway::ApplyInferxTenantPolicy(&mut tenant, &policy);
+        let changed = HttpGateway::ApplyHorserunTenantPolicy(&mut tenant, &policy);
 
         assert!(changed);
         assert_eq!(tenant.object.spec.resourceLimit.maxGpu, 5);
@@ -2677,7 +2677,7 @@ fn base_provider_model_entry(row: &ListedEndpoint) -> serde_json::Map<String, Va
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())
         .map(|s| s.to_string())
-        .unwrap_or_else(|| format!("{} (InferX)", row.slug));
+        .unwrap_or_else(|| format!("{} (Horserun)", row.slug));
 
     let created = row
         .last_published_at
@@ -2751,7 +2751,7 @@ fn base_provider_model_entry(row: &ListedEndpoint) -> serde_json::Map<String, Va
 /// `id` = slug (the callback identity); `openrouter.slug` attaches to the canonical
 /// page (always present for a listed row under the attach-or-fail model); `created` =
 /// `last_published_at` if published, else `or_listed_at` (listing time), as a Unix
-/// epoch; `name` falls back to `"<slug> (InferX)"`. Optional fields are only emitted
+/// epoch; `name` falls back to `"<slug> (Horserun)"`. Optional fields are only emitted
 /// when set.
 pub fn BuildOpenRouterModelEntry(row: &ListedEndpoint) -> Value {
     let mut obj = base_provider_model_entry(row);
@@ -2871,7 +2871,7 @@ fn ValidateSlugInCatalog(
 fn push_free_page_warning(slug: &str, warnings: &mut Vec<String>) {
     if slug.ends_with(":free") {
         warnings.push(format!(
-            "openrouter_slug `{}` is a :free page; InferX is a billed provider, so this is unusual — confirm it is intended",
+            "openrouter_slug `{}` is a :free page; Horserun is a billed provider, so this is unusual — confirm it is intended",
             slug
         ));
     }
@@ -2970,7 +2970,7 @@ mod openrouter_tests {
     fn complete_row() -> ListedEndpoint {
         ListedEndpoint {
             slug: "qwq-32b".into(),
-            or_name: Some("Qwen QwQ 32B (InferX)".into()),
+            or_name: Some("Qwen QwQ 32B (Horserun)".into()),
             hugging_face_id: Some("Qwen/QwQ-32B".into()),
             quantization: Some("bf16".into()),
             input_modalities: Some(vec!["text".into()]),
@@ -3102,7 +3102,7 @@ mod openrouter_tests {
 
     fn complete_meta() -> EndpointOpenRouterMetadata {
         EndpointOpenRouterMetadata {
-            or_name: Some("Qwen QwQ 32B (InferX)".into()),
+            or_name: Some("Qwen QwQ 32B (Horserun)".into()),
             hugging_face_id: Some("Qwen/QwQ-32B".into()),
             quantization: Some("bf16".into()),
             input_modalities: Some(vec!["text".into()]),
@@ -3148,7 +3148,7 @@ mod openrouter_tests {
         let mut existing = complete_row();
         existing.or_listed = true;
         let mut meta = complete_meta();
-        meta.or_name = Some("Renamed (InferX)".into());
+        meta.or_name = Some("Renamed (Horserun)".into());
         let prospective = MergeListingMetadata(&existing, &meta);
         assert!(ValidateOpenRouterListing(&prospective).is_ok());
     }
@@ -3314,7 +3314,7 @@ mod openrouter_tests {
         let mut row = complete_row();
         row.or_name = None;
         let entry = BuildOpenRouterModelEntry(&row);
-        assert_eq!(entry["name"], serde_json::json!("qwq-32b (InferX)"));
+        assert_eq!(entry["name"], serde_json::json!("qwq-32b (Horserun)"));
         // A listed row always carries openrouter.slug under the attach-or-fail model.
         assert_eq!(entry["openrouter"]["slug"], serde_json::json!("qwen/qwq-32b"));
     }

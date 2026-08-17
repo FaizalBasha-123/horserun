@@ -1332,7 +1332,7 @@
                     }, null, 2));
                 }
 
-                requestHeaders['X-Inferx-Timeout'] = computeRequestTimeoutSeconds(
+                requestHeaders['X-Horserun-Timeout'] = computeRequestTimeoutSeconds(
                     isTranscription ? 'transcriptions' : context.apiType,
                     timeoutPayloadBytes
                 );
@@ -1452,7 +1452,7 @@
                 let requestHeaders = {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
-                    'X-Inferx-Timeout': '60',
+                    'X-Horserun-Timeout': '60',
                 };
                 const requestMap = resolveRequestMap(overrides);
                 let requestBody = JSON.stringify({
@@ -1533,7 +1533,7 @@
                 const t0 = performance.now();
 
                 let requestUrl = new URL(context.text2audioPath, window.location.origin).toString();
-                let requestHeaders = { 'Content-Type': 'application/json', 'X-Inferx-Timeout': '60', 'X-Accel-Buffering': 'no' };
+                let requestHeaders = { 'Content-Type': 'application/json', 'X-Horserun-Timeout': '60', 'X-Accel-Buffering': 'no' };
                 const requestMap = resolveRequestMap(overrides);
                 let requestBody = JSON.stringify({
                     prompt: prompt,
@@ -1749,5 +1749,5 @@
         };
     }
 
-    window.createInferxInferenceController = createInferenceController;
+    window.createHorserunInferenceController = createInferenceController;
 }());

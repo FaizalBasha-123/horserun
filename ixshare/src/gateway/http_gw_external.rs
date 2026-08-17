@@ -19,7 +19,7 @@ use crate::gateway::external_endpoint::is_valid_slug;
 use crate::gateway::http_gateway::HttpGateway;
 use crate::gateway::secret::ExternalEndpoint;
 
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 
 #[derive(Deserialize)]
@@ -84,7 +84,7 @@ impl From<&ExternalEndpoint> for ExternalEndpointView {
 
 /// `http` is permitted so an external endpoint can target an in-cluster provider
 /// (`http://svc:8000/v1`), where there is no public network hop to protect. Setting a
-/// base_url is InferX-admin-only, so a plaintext scheme is a deliberate operator choice
+/// base_url is Horserun-admin-only, so a plaintext scheme is a deliberate operator choice
 /// — note that on a public `http` URL the provider API key is sent in the clear.
 /// The parse itself is kept: `proxy_to_external` concatenates `base_url` with the
 /// sub-path, so an unparseable value would only surface as a broken upstream request.

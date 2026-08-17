@@ -237,7 +237,7 @@
             {% elif endpoint_state.code in ('ready', 'unpublished') %}
             <a class="ix-btn" href="{{ url_for('prefix.EndpointAdminEdit', slug=endpoint_entry.get('slug', '')) }}?mode=publish">Publish</a>
             {% endif %}
-            {% elif dashboard_is_inferx_admin %}
+            {% elif dashboard_is_horserun_admin %}
             <a class="ix-btn secondary" href="{{ endpoint_admin_href }}">Admin View</a>
             {% endif %}
         </div>
@@ -469,14 +469,14 @@
         </div>
         <p class="status-note" style="margin: 12px 0 0 0;">
             OpenRouter serving is gated on <strong>List</strong> (<code>or_listed</code>), decoupled from
-            InferX publish. Use <strong>Manage listing</strong> to edit fields and List / Delist / Take offline.
+            Horserun publish. Use <strong>Manage listing</strong> to edit fields and List / Delist / Take offline.
         </p>
     </section>
 
     {% if endpoint_entry.get('kind') == 'external' %}
     {# Admin-only: regular users must not learn an endpoint is external. The kind branch
        itself still applies to everyone — external endpoints have no Platform Function. #}
-    {% if dashboard_is_inferx_admin %}
+    {% if dashboard_is_horserun_admin %}
     <section class="model-user-section">
         <h3>External Provider</h3>
         <div class="endpoint-meta-grid">
@@ -529,7 +529,7 @@
     const endpointInteractiveMap = {{ interactive_map | tojson }};
     const endpointInteractivePath = {{ interactive_path | tojson }};
     const endpointSlug = {{ endpoint_entry.get('slug', '') | tojson }};
-    const endpointTenant = {{ ('inferx' if is_admin_view else selected_tenant) | tojson }};
+    const endpointTenant = {{ ('horserun' if is_admin_view else selected_tenant) | tojson }};
     const endpointNamespace = {{ ('endpoint' if is_admin_view else 'endpoints') | tojson }};
     const proxyBasePath = {{ (hosturl ~ 'proxy') | tojson }};
     const sharedEndpointProxyBase = {{ (hosturl ~ 'proxy/endpoints/v1') | tojson }};
@@ -539,7 +539,7 @@
     const remoteImageFetchPath = {{ (hosturl ~ 'image2text/fetch-remote') | tojson }};
     const remoteAudioFetchPath = {{ (hosturl ~ 'audio/fetch-remote') | tojson }};
 
-    const endpointController = window.createInferxInferenceController({
+    const endpointController = window.createHorserunInferenceController({
         tenant: endpointTenant,
         namespace: endpointNamespace,
         name: endpointSlug,

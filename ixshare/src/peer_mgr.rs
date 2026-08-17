@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -184,7 +184,7 @@ impl IxTcpClient {
             // let stream = match socket.connect(socketv4Addr.into()).await {
             Err(e) => {
                 // error!(
-                //     "InferxTcpClient::Connect fail hostip {:?} hostport {} {:?}",
+                //     "HorserunTcpClient::Connect fail hostip {:?} hostport {} {:?}",
                 //     IpAddress(self.hostIp).AsBytes(),
                 //     self.hostPort,
                 //     &e

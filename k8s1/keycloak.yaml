@@ -13,7 +13,7 @@ spec:
         app: keycloak
     spec:
       nodeSelector:
-        inferx_storage: data
+        horserun_storage: data
       containers:
         - name: keycloak
           image: keycloak/keycloak:26.5
@@ -23,7 +23,7 @@ spec:
             - name: KEYCLOAK_ADMIN
               value: admin
             - name: KEYCLOAK_ADMIN_PASSWORD
-              value: inferx!
+              value: horserun!
             - name: KC_DB
               value: postgres
             - name: KC_DB_URL

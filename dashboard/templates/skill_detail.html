@@ -540,7 +540,7 @@
             {% endif %}
             {% endif %}
             {% if can_manage %}
-            {% if is_inferx_admin %}
+            {% if is_horserun_admin %}
             {% if skill.get('is_published') %}
             <form method="post" action="{{ url_for('prefix.SkillUnpublish', owner=owner, ns=ns, name=name) }}" style="display:inline;">
                 <button class="ix-btn secondary" type="submit">Unpublish</button>

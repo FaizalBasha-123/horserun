@@ -14,10 +14,10 @@ spec:
         app: ixproxy
     spec:
       nodeSelector:
-        inferx_nodeType: inferx_file   
+        horserun_nodeType: horserun_file   
       containers:
         - name: ixproxy
-          image: inferx/inferx_na:${VERSION}
+          image: horserun/horserun_na:${VERSION}
           imagePullPolicy: IfNotPresent
           livenessProbe:          # <-- Kubernetes keepalive check
             httpGet:
@@ -92,28 +92,28 @@ spec:
               name: dev-hugepages
             - name: shm
               mountPath: /dev/shm
-            # - mountPath: /opt/inferx/
-            #   name: opt-inferx
-            # - mountPath: /opt/inferx/config
-            #   name: opt-inferx-config
-            # - mountPath: /opt/inferx/bin
-            #   name: opt-inferx-bin
-            - mountPath: /opt/inferx/work
-              name: opt-inferx-work
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-            - mountPath: /opt/inferx/data
-              name: opt-inferx-data
-            - mountPath: /opt/inferx/cache
-              name: opt-inferx-cache
-            - mountPath: /opt/inferx/snapshot
-              name: opt-inferx-snapshot
+            # - mountPath: /opt/horserun/
+            #   name: opt-horserun
+            # - mountPath: /opt/horserun/config
+            #   name: opt-horserun-config
+            # - mountPath: /opt/horserun/bin
+            #   name: opt-horserun-bin
+            - mountPath: /opt/horserun/work
+              name: opt-horserun-work
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+            - mountPath: /opt/horserun/data
+              name: opt-horserun-data
+            - mountPath: /opt/horserun/cache
+              name: opt-horserun-cache
+            - mountPath: /opt/horserun/snapshot
+              name: opt-horserun-snapshot
             - mountPath: /var/run/docker/runtime-runc/moby/
               name: docker-runtime
             - name: dind
               mountPath: /var/lib/docker
-            - name: opt-inferx-run
-              mountPath: /opt/inferx/run
+            - name: opt-horserun-run
+              mountPath: /opt/horserun/run
       volumes:
         - name: run-udev
           hostPath:
@@ -121,39 +121,39 @@ spec:
         - name: dev-hugepages
           hostPath:
             path: /dev/hugepages
-        - name: opt-inferx
+        - name: opt-horserun
           hostPath:
-            path: /opt/inferx/
-        - name: opt-inferx-log
+            path: /opt/horserun/
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log
-        - name: opt-inferx-config
+            path: /opt/horserun/log
+        - name: opt-horserun-config
           hostPath:
-            path: /opt/inferx/config
-        - name: opt-inferx-work
+            path: /opt/horserun/config
+        - name: opt-horserun-work
           hostPath:
-            path: /opt/inferx/work
-        # - name: opt-inferx-bin
+            path: /opt/horserun/work
+        # - name: opt-horserun-bin
         #   hostPath:
-        #     path: /opt/inferx/bin
-        - name: opt-inferx-cache
+        #     path: /opt/horserun/bin
+        - name: opt-horserun-cache
           hostPath:
-            path: /opt/inferx/cache
-        - name: opt-inferx-data
+            path: /opt/horserun/cache
+        - name: opt-horserun-data
           hostPath:
-            path: /opt/inferx/data
-        - name: opt-inferx-snapshot
+            path: /opt/horserun/data
+        - name: opt-horserun-snapshot
           hostPath:
-            path: /opt/inferx/snapshot
+            path: /opt/horserun/snapshot
         - name: docker-runtime
           hostPath:
             path: /var/run/docker/runtime-runc/moby/
         - name: dind
           hostPath:
-            path: /opt/inferx/dind
-        - name: opt-inferx-run
+            path: /opt/horserun/dind
+        - name: opt-horserun-run
           hostPath:
-            path: /opt/inferx/run
+            path: /opt/horserun/run
         - name: shm
           emptyDir:
             medium: Memory

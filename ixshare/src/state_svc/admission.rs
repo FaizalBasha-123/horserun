@@ -1,4 +1,4 @@
-// Copyright (c) 2025 InferX Authors
+// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,21 +12,21 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use inferxlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec};
-use inferxlib::obj_mgr::funcstatus_mgr::{FunctionStatus, FunctionStatusDef};
-use inferxlib::resource::StandbyType;
+use horserunlib::obj_mgr::funcpolicy_mgr::{FuncPolicy, FuncPolicySpec};
+use horserunlib::obj_mgr::funcstatus_mgr::{FunctionStatus, FunctionStatusDef};
+use horserunlib::resource::StandbyType;
 use serde_json::Value;
 
 use super::state_svc::*;
 use crate::common::*;
 use crate::metastore::cache_store::BackendStore;
-use inferxlib::data_obj::{DataObject, ObjRef};
-use inferxlib::obj_mgr::func_mgr::{FuncState, Function};
-use inferxlib::obj_mgr::namespace_mgr::Namespace;
-use inferxlib::obj_mgr::tenant_mgr::{Tenant, SYSTEM_NAMESPACE, SYSTEM_TENANT};
+use horserunlib::data_obj::{DataObject, ObjRef};
+use horserunlib::obj_mgr::func_mgr::{FuncState, Function};
+use horserunlib::obj_mgr::namespace_mgr::Namespace;
+use horserunlib::obj_mgr::tenant_mgr::{Tenant, SYSTEM_NAMESPACE, SYSTEM_TENANT};
 
 const VIRTUAL_ENDPOINTS_NAMESPACE: &str = "endpoints";
-const PLATFORM_TENANT: &str = "inferx";
+const PLATFORM_TENANT: &str = "horserun";
 const PLATFORM_SHARED_NAMESPACE: &str = "endpoint";
 
 impl StateSvc {
@@ -308,7 +308,7 @@ impl StateSvc {
     }
 
     fn ValidateTenantFuncPolicyLimit(
-        limit: &inferxlib::obj_mgr::tenant_mgr::ResourceLimit,
+        limit: &horserunlib::obj_mgr::tenant_mgr::ResourceLimit,
         p: &FuncPolicySpec,
     ) -> Result<()> {
         if p.minReplica > limit.minReplicaCap {
@@ -499,18 +499,18 @@ impl StateSvc {
 #[cfg(test)]
 mod tests {
     use super::StateSvc;
-    use inferxlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
-    use inferxlib::obj_mgr::tenant_mgr::ResourceLimit;
+    use horserunlib::obj_mgr::funcpolicy_mgr::FuncPolicySpec;
+    use horserunlib::obj_mgr::tenant_mgr::ResourceLimit;
 
     #[test]
     fn default_function_published_for_platform_shared_is_false() {
-        assert!(StateSvc::IsPlatformSharedFunc("inferx", "endpoint"));
+        assert!(StateSvc::IsPlatformSharedFunc("horserun", "endpoint"));
     }
 
     #[test]
     fn default_function_published_for_other_namespaces_is_true() {
         assert!(!StateSvc::IsPlatformSharedFunc("tenant-a", "endpoint"));
-        assert!(!StateSvc::IsPlatformSharedFunc("inferx", "models"));
+        assert!(!StateSvc::IsPlatformSharedFunc("horserun", "models"));
     }
 
     #[test]

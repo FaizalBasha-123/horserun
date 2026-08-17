@@ -14,10 +14,10 @@ spec:
         app: nodeagent
     spec:
       nodeSelector:
-        inferx_nodeType: inferx_blob      
+        horserun_nodeType: horserun_blob      
       containers:
         - name: nodeagent
-          image: inferx/inferx_na:${VERSION}
+          image: horserun/horserun_na:${VERSION}
           imagePullPolicy: IfNotPresent
           securityContext:
             privileged: true
@@ -82,34 +82,34 @@ spec:
               name: dev-hugepages
             - name: dshm
               mountPath: /dev/shm
-            # - mountPath: /opt/inferx/
-            #   name: opt-inferx
-            - mountPath: /opt/inferx/config
-              name: opt-inferx-config
-            - mountPath: /opt/inferx/bin
-              name: opt-inferx-bin
-            - mountPath: /opt/inferx/work
-              name: opt-inferx-work
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-            - mountPath: /opt/inferx/docker_log
-              name: opt-inferx-container-log
-            - mountPath: /opt/inferx/data
-              name: opt-inferx-data
-            - mountPath: /opt/inferx/cache
-              name: opt-inferx-cache
-            - mountPath: /opt/inferx/snapshot
-              name: opt-inferx-snapshot
-            - mountPath: /opt/inferx/kb
-              name: inferx-kb
+            # - mountPath: /opt/horserun/
+            #   name: opt-horserun
+            - mountPath: /opt/horserun/config
+              name: opt-horserun-config
+            - mountPath: /opt/horserun/bin
+              name: opt-horserun-bin
+            - mountPath: /opt/horserun/work
+              name: opt-horserun-work
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+            - mountPath: /opt/horserun/docker_log
+              name: opt-horserun-container-log
+            - mountPath: /opt/horserun/data
+              name: opt-horserun-data
+            - mountPath: /opt/horserun/cache
+              name: opt-horserun-cache
+            - mountPath: /opt/horserun/snapshot
+              name: opt-horserun-snapshot
+            - mountPath: /opt/horserun/kb
+              name: horserun-kb
             - mountPath: /var/run/docker/runtime-runc/moby/
               name: docker-runtime
             # - mountPath: /home/brad/mnt
             #   name: docker-mnt
             - name: dind
               mountPath: /var/lib/docker
-            - name: opt-inferx-run
-              mountPath: /opt/inferx/run
+            - name: opt-horserun-run
+              mountPath: /opt/horserun/run
       volumes:
         - name: run-udev
           hostPath:
@@ -124,45 +124,45 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 16Gi
-        - name: opt-inferx
+        - name: opt-horserun
           hostPath:
-            path: /opt/inferx/
-        - name: opt-inferx-log
+            path: /opt/horserun/
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log
-        - name: opt-inferx-container-log
+            path: /opt/horserun/log
+        - name: opt-horserun-container-log
           hostPath:
-            path: /opt/inferx/docker_log
-        - name: opt-inferx-config
+            path: /opt/horserun/docker_log
+        - name: opt-horserun-config
           hostPath:
-            path: /opt/inferx/config
-        - name: opt-inferx-work
+            path: /opt/horserun/config
+        - name: opt-horserun-work
           hostPath:
-            path: /opt/inferx/work
-        - name: opt-inferx-bin
+            path: /opt/horserun/work
+        - name: opt-horserun-bin
           hostPath:
-            path: /opt/inferx/bin
-        - name: opt-inferx-cache
+            path: /opt/horserun/bin
+        - name: opt-horserun-cache
           hostPath:
-            path: /opt/inferx/cache
-        - name: opt-inferx-data
+            path: /opt/horserun/cache
+        - name: opt-horserun-data
           hostPath:
-            path: /opt/inferx/data
-        - name: opt-inferx-snapshot
+            path: /opt/horserun/data
+        - name: opt-horserun-snapshot
           hostPath:
-            path: /opt/inferx/snapshot
-        - name: inferx-kb
+            path: /opt/horserun/snapshot
+        - name: horserun-kb
           persistentVolumeClaim:
-            claimName: inferx-kb-pvc
+            claimName: horserun-kb-pvc
         - name: docker-runtime
           hostPath:
             path: /var/run/docker/runtime-runc/moby/
         - name: dind
           hostPath:
-            path: /opt/inferx/dind
-        - name: opt-inferx-run
+            path: /opt/horserun/dind
+        - name: opt-horserun-run
           hostPath:
-            path: /opt/inferx/run
+            path: /opt/horserun/run
       restartPolicy: Always
 ---
 apiVersion: apps/v1
@@ -181,7 +181,7 @@ spec:
         app: nodeagent
     spec:
       nodeSelector:
-        inferx_nodeType: inferx_file
+        horserun_nodeType: horserun_file
       # initContainers:
       #   - name: wait-for-dependencies
       #     image: busybox
@@ -195,7 +195,7 @@ spec:
       #       ]
       containers:
         - name: nodeagent
-          image: inferx/inferx_na:${VERSION}
+          image: horserun/horserun_na:${VERSION}
           imagePullPolicy: IfNotPresent
           securityContext:
             privileged: true
@@ -252,32 +252,32 @@ spec:
               name: dev-hugepages
             - name: shm
               mountPath: /dev/shm
-            # - mountPath: /opt/inferx/
-            #   name: opt-inferx
-            # - mountPath: /opt/inferx/config
-            #   name: opt-inferx-config
-            - mountPath: /opt/inferx/bin
-              name: opt-inferx-bin
-            - mountPath: /opt/inferx/work
-              name: opt-inferx-work
-            - mountPath: /opt/inferx/log
-              name: opt-inferx-log
-            - mountPath: /opt/inferx/data
-              name: opt-inferx-data
-            - mountPath: /opt/inferx/cache
-              name: opt-inferx-cache
-            - mountPath: /opt/inferx/snapshot
-              name: opt-inferx-snapshot
-            - mountPath: /opt/inferx/kb
-              name: inferx-kb
+            # - mountPath: /opt/horserun/
+            #   name: opt-horserun
+            # - mountPath: /opt/horserun/config
+            #   name: opt-horserun-config
+            - mountPath: /opt/horserun/bin
+              name: opt-horserun-bin
+            - mountPath: /opt/horserun/work
+              name: opt-horserun-work
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+            - mountPath: /opt/horserun/data
+              name: opt-horserun-data
+            - mountPath: /opt/horserun/cache
+              name: opt-horserun-cache
+            - mountPath: /opt/horserun/snapshot
+              name: opt-horserun-snapshot
+            - mountPath: /opt/horserun/kb
+              name: horserun-kb
             - mountPath: /var/run/docker/runtime-runc/moby/
               name: docker-runtime
             - mountPath: /home/brad/mnt
               name: docker-mnt
             - name: dind
               mountPath: /var/lib/docker
-            - name: opt-inferx-run
-              mountPath: /opt/inferx/run
+            - name: opt-horserun-run
+              mountPath: /opt/horserun/run
       volumes:
         - name: run-udev
           hostPath:
@@ -288,33 +288,33 @@ spec:
         - name: shm
           hostPath:
             path: /dev/shm
-        - name: opt-inferx
+        - name: opt-horserun
           hostPath:
-            path: /opt/inferx/
-        - name: opt-inferx-log
+            path: /opt/horserun/
+        - name: opt-horserun-log
           hostPath:
-            path: /opt/inferx/log
-        - name: opt-inferx-config
+            path: /opt/horserun/log
+        - name: opt-horserun-config
           hostPath:
-            path: /opt/inferx/config
-        - name: opt-inferx-work
+            path: /opt/horserun/config
+        - name: opt-horserun-work
           hostPath:
-            path: /opt/inferx/work
-        - name: opt-inferx-bin
+            path: /opt/horserun/work
+        - name: opt-horserun-bin
           hostPath:
-            path: /opt/inferx/bin
-        - name: opt-inferx-cache
+            path: /opt/horserun/bin
+        - name: opt-horserun-cache
           hostPath:
-            path: /opt/inferx/cache
-        - name: opt-inferx-data
+            path: /opt/horserun/cache
+        - name: opt-horserun-data
           hostPath:
-            path: /opt/inferx/data
-        - name: opt-inferx-snapshot
+            path: /opt/horserun/data
+        - name: opt-horserun-snapshot
           hostPath:
-            path: /opt/inferx/snapshot
-        - name: inferx-kb
+            path: /opt/horserun/snapshot
+        - name: horserun-kb
           persistentVolumeClaim:
-            claimName: inferx-kb-pvc
+            claimName: horserun-kb-pvc
         - name: docker-runtime
           hostPath:
             path: /var/run/docker/runtime-runc/moby/
@@ -323,8 +323,8 @@ spec:
             path: /home/brad/mnt
         - name: dind
           hostPath:
-            path: /opt/inferx/dind
-        - name: opt-inferx-run
+            path: /opt/horserun/dind
+        - name: opt-horserun-run
           hostPath:
-            path: /opt/inferx/run
+            path: /opt/horserun/run
       restartPolicy: Always
