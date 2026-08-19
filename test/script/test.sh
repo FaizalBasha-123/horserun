@@ -234,10 +234,10 @@ curl http://localhost:31501/funccall/public/Qwen/horserun-buddle1/v1/models
 
 
 
-curl -X POST  https://model.horserun.upcraftsolutions.com/funccall/public/Trial/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
+curl -X POST  https://horserunmodels.upcraftsolutions.com/funccall/public/Trial/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
 
 
-curl -X POST  https://dev1.horserun.upcraftsolutions.com/funccall/public/Qwen/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
+curl -X POST  https://horserunapp.upcraftsolutions.com/funccall/public/Qwen/whisper-tiny/v1/audio/transcriptions     -H "Content-Type: multipart/form-data"     -F "file=@/home/qq/code/horserun/config/clone_test.wav"     -F "response_format=json"     -F "language=en" | jq .
 
 
 curl -X POST \
@@ -263,7 +263,7 @@ curl -X POST \
   }'
 
 curl -X POST \
-  https://dev1.horserun.upcraftsolutions.com/skills/tn-18efd5fgs1/default/horseruninto2/v1/chat/completions \
+  https://horserunapp.upcraftsolutions.com/skills/tn-18efd5fgs1/default/horseruninto2/v1/chat/completions \
   -H 'Authorization: Bearer ix_98f386bcefadef17c650989e7c8827d77a63e04e5f05488dacb21b652c7649c9' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -284,19 +284,19 @@ curl -X POST \
     "stream": false
   }'
 
-curl -X POST https://model.horserun.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/chat/completions \
+curl -X POST https://horserunmodels.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <INFERENCE_API_KEY(Find or create one on Admin|Apikeys page)>' \
   -d '{"max_tokens": 4096, "messages": [{"content": [{"image_url": {"url": "<data-url>"}, "type": "image_url"}, {"text": "OCR this image to HTML, arranged as layout blocks.", "type": "text"}], "role": "user"}], "model": "datalab-to/chandra-ocr-2", "stream": true, "temperature": 0}'
 
 
-curl -X GET https://model.horserun.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/models \
+curl -X GET https://horserunmodels.upcraftsolutions.com/funccall/tn-sn09uc1q1b/default/chandra/v1/models \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer ix_19c61ebe5ba42d7051d5cd9d0ea1ca5f37fa96f6a1b007d2ab2cbee1b60bec0e'
 
 
 
-curl -X GET https://model.horserun.upcraftsolutions.com/funccall/tn-4y507qk0vc/default/chandra-ocr-2/v1/models \
+curl -X GET https://horserunmodels.upcraftsolutions.com/funccall/tn-4y507qk0vc/default/chandra-ocr-2/v1/models \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer ix_19c61ebe5ba42d7051d5cd9d0ea1ca5f37fa96f6a1b007d2ab2cbee1b60bec0e'
 

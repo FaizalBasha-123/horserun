@@ -1,0 +1,16 @@
+[package]
+name = "pod_shim"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone package (not a member of the root horserun workspace): it is built
+# and baked into function base images independently of the nodeagent binary.
+[workspace]
+
+[[bin]]
+name = "pod_shim"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2.94"
+nix = "0.23.1"

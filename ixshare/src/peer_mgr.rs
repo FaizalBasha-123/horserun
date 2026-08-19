@@ -1,4 +1,3 @@
-// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -265,6 +264,12 @@ pub enum TsotErrCode {
     Reject = 1,
 }
 
+// NOTE: This struct is serialized as raw bytes between the gateway and the
+// nodeagent, which are compiled as separate crates/binaries. It must carry an
+// explicit #[repr(C)] so the memory layout is stable across independent
+// compilations; Rust's default struct layout is not guaranteed portable across
+// crates. Both sides (ixshare and nodeagent) compile against this same definition.
+#[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct TsotConnReq {
     pub podNamespace: [u8; 64],
@@ -291,6 +296,7 @@ impl TsotConnReq {
     }
 }
 
+#[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct TsotConnResp {
     pub errcode: u32,

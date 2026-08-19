@@ -12,7 +12,7 @@ def convert():
     api_key = request.headers.get('Authorization', '').replace('Bearer ', '')
     
     # Set environment variables
-    os.environ['DOCLING_API_URL'] = 'https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1'
+    os.environ['DOCLING_API_URL'] = 'https://horserunmodels.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3.6-35B-A3B-FP8/v1'
     os.environ['DOCLING_API_KEY'] = api_key
     os.environ['DOCLING_API_MODEL'] = 'Qwen/Qwen3.6-35B-A3B-FP8'
     

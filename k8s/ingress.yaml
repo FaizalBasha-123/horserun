@@ -15,10 +15,10 @@ metadata:
 spec:
   tls:
     - hosts:
-        - dev1.horserun.upcraftsolutions.com
-      secretName: dev1-horserun-upcraftsolutions-com-tls
+        - horserunapp.upcraftsolutions.com
+      secretName: horserunapp-upcraftsolutions-com-tls
   rules:
-    - host: dev1.horserun.upcraftsolutions.com
+    - host: horserunapp.upcraftsolutions.com
       http:
         paths:
           - path: /funccall/

@@ -21,8 +21,10 @@ ongoing, coordinated multi-layer refactor that is **NOT a find-and-replace**.
   phase, and run that phase's verification gate before proceeding. Do not re-derive the
   map — continue where it left off.
 - **Discipline:** never mock or hand-wave. Be exhaustive and honest. If a change is
-  risky or a reference is unresolved (e.g. the missing `horserun_na` nodeagent image),
-  call it out explicitly and record it in Part F.
+  risky or a reference is unresolved, call it out explicitly and record it in Part F.
+  (Note: the `horserun_na` nodeagent image is now buildable from source — see
+  `Makefile nodeagent/nadeploy` and `deployment/na.Dockerfile`; only its
+  `cuda-checkpoint`/CRIU steps still require hardware verification.)
 
 > Baseline scale: `inferx` ~2072, `InferX` ~205, `INFERX` ~64 occurrences across
 > ~404 files. Full detail in `REBRAND_INFERX_TO_HORSERUN.md`.

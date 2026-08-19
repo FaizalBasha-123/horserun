@@ -1,4 +1,3 @@
-// Copyright (c) 2025 Horserun Authors /  
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -34,6 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     BuildProto("./proto/tsot.proto")?;
     BuildProto("./proto/na.proto")?;
     BuildProto("./proto/ixmeta.proto")?;
+    BuildProto("./proto/tsot_cni.proto")?;
 
     return Ok(());
 }

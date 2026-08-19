@@ -32,7 +32,7 @@ spec:
             - name: HORSERUN_APIGW_ADDR
               value: "http://gateway:4000"
             - name: HORSERUN_PUBLIC_API_BASE_URL
-              value: "https://dev1.horserun.upcraftsolutions.com"
+              value: "https://horserunapp.upcraftsolutions.com"
             - name: HORSERUN_GPU_RESOURCE_LOOKUP_JSON
               value: '{"1":{"CPU":10000,"Mem":30000},"2":{"CPU":20000,"Mem":60000},"4":{"CPU":20000,"Mem":80000},"8":{"CPU":32000,"Mem":120000}}'
             - name: HORSERUN_VLLM_IMAGE_WHITELIST

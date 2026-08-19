@@ -5,7 +5,7 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "horserun",
       "options": {
-        "baseURL": "https://model.horserun.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1",
+        "baseURL": "https://horserunmodels.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1",
         "apiKey": "{apiKey}"
       },
       "models": {

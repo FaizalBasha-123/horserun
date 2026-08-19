@@ -8053,7 +8053,7 @@ def build_opencode_config_payload(*, api_base_url: str, api_key: str, model_name
                 .replace('{contextLength}', json.dumps(normalized_context_length))
                 .replace('{outputLength}', json.dumps(normalized_output_length))
                 .replace(
-                    '"https://model.horserun.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1"',
+                    '"https://horserunmodels.upcraftsolutions.com/funccall/{tenant}/{namespace}/{funcname}/v1"',
                     json.dumps(normalized_api_base_url),
                 )
             )

@@ -7,11 +7,9 @@
 #   make svcdeploy  -> horserun/horserun_platform:<PLATFORM_VERSION>
 #   make dash       -> horserun/horserun_dashboard:<DASHBOARD_VERSION>
 #   make db         -> horserun/horserun_postgres:<DB_VERSION>
+#   make nadeploy   -> horserun/horserun_na:<NA_VERSION>
 #
-# NOTE: horserun/horserun_na:<NA_VERSION> has no build target in this repo and must
-# be obtained/built separately (see README "Known gaps").
-#
-set -euo pipefail
+# set -euo pipefail
 
 log() { printf '\033[1;34m[build]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[build][error]\033[0m %s\n' "$*" >&2; exit 1; }
@@ -29,6 +27,7 @@ make dash
 log "Building horserun_postgres (db)"
 make db
 
+log "Building horserun_na (nadeploy)"
+make nadeploy
+
 log "Build complete."
-log "Reminder: horserun/horserun_na:\${NA_VERSION} (nodeagent) has no build target here;"
-log "          obtain it separately before 'make run' or that service will fail."

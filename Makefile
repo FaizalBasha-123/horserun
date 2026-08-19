@@ -34,6 +34,54 @@ svcdeploy: svc
 # 	sudo docker image prune -f
 	# sudo docker push horserun/horserun_platform:$(PLATFORM_VERSION)
 
+nodeagent: $(shell find nodeagent -type f)
+	cargo +stable build --bin nodeagent
+	-sudo mkdir -p /opt/horserun/data
+	-sudo cp -f nodeconfig/node*.json /opt/horserun/config/
+
+# Compile/verification gate for the nodeagent crate (Fix 3 of the remediation
+# plan). This MUST pass before `horserun/horserun_na` is tagged/pushed. Clippy
+# is scoped to the nodeagent crate only: full-workspace `-D warnings` still
+# fails on ~346 PRE-EXISTING lints in the legacy `horserunlib`/`ixshare/build.rs`
+# crates (see REBRAND_INFERX_TO_HORSERUN.md Part F) that are unrelated to this
+# remediation plan; nodeagent itself is clippy-clean.
+nodeagent-check: nodeagent
+	cargo +stable build --workspace
+	cargo +stable test -p nodeagent
+	cargo +stable test --manifest-path nodeagent/dataplane/pod_shim/Cargo.toml
+	cargo +stable clippy -p nodeagent --no-deps -- -D warnings
+
+# Builds the pod_shim data-plane binary (standalone crate) used inside function
+# containers; also staged into the nodeagent image build context.
+podshim:
+	cargo +stable build --manifest-path nodeagent/dataplane/pod_shim/Cargo.toml --release
+
+nadeploy: nodeagent podshim
+	- mkdir -p ./target/na
+	-rm ./target/na/* -rf
+	cp ./target/debug/nodeagent ./target/na/nodeagent
+	cp ./nodeagent/dataplane/pod_shim/target/release/pod_shim ./target/na/pod_shim
+	cp ./deployment/na.Dockerfile ./target/na/Dockerfile
+	sudo docker build --network=host -t horserun/horserun_na:$(NA_VERSION) ./target/na
+# 	sudo docker image prune -f
+	# sudo docker push horserun/horserun_na:$(NA_VERSION)
+
+pushna: nadeploy
+	# sudo docker login -u horserun
+	sudo docker push horserun/horserun_na:$(NA_VERSION)
+
+# Builds the combined-mode `svc` binary as `./onenode` so one.Dockerfile /
+# llava.Dockerfile's CMD ["./onenode"] resolves to the existing combined-mode
+# service binary.
+onenode:
+	cargo +stable build --bin svc
+	- mkdir -p ./target/one
+	-rm ./target/one/* -rf
+	cp ./target/debug/svc ./target/one/onenode
+	cp onenode_logging_config.yaml ./target/one/
+	cp nodeconfig/node.json ./target/one/
+	sudo docker build --network=host -t horserun/horserun_one:$(PLATFORM_VERSION) ./target/one
+
 hf:
 	- mkdir -p ./target/hf
 	cp -f ./deployment/hf.Dockerfile ./target/hf/Dockerfile

@@ -222,7 +222,7 @@ def use_info():
     print("Usage: docling-pdf2md base_url=... api_key=... model=...", file=sys.stderr)
     print("", file=sys.stderr)
     print("Required config arguments:", file=sys.stderr)
-    print("  base_url   - LLM endpoint URL (e.g., https://model.horserun.upcraftsolutions.com/.../v1)", file=sys.stderr)
+    print("  base_url   - LLM endpoint URL (e.g., https://horserunmodels.upcraftsolutions.com/.../v1)", file=sys.stderr)
     print("  api_key    - API key for authentication", file=sys.stderr)
     print("  model      - Model name without provider (e.g., Qwen3-Coder-Next-FP8)", file=sys.stderr)
     print("", file=sys.stderr)
@@ -242,7 +242,7 @@ def main():
 
     config = parse_args()
 
-    base_url = config.get("base_url", "https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1")
+    base_url = config.get("base_url", "https://horserunmodels.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1")
     api_key_arg = config.get("api_key")
     api_key = get_api_key() if api_key_arg is None or api_key_arg == "" else api_key_arg
     model = config.get("model", "Qwen/Qwen3-Coder-Next-FP8")

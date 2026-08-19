@@ -1,3 +1,7 @@
+[workspace]
+members = ["nodeagent"]
+resolver = "2"
+
 [package]
 name = "qservice"
 version = "0.1.0"

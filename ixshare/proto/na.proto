@@ -1,4 +1,3 @@
-// Copyright (c) 2025 Horserun Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -63,6 +62,16 @@ message BlobReadFileReq {
   int64  len = 7;
 }
 
+// Reinterpreted for the Tier-A fd-based implementation (see nodeagent
+// blob_fd_broker.rs / blob_svc.rs): these fields do NOT carry literal RDMA/SPDK
+// shared-memory addresses.
+//   - rkey       : a correlation token (uuid v4) for this request. The consumer
+//                  connects to `svc_addr` (below), sends it back, and receives
+//                  the block file descriptors (memfds) via SCM_RIGHTS.
+//   - svc_addr   : the nodeagent blob fd broker Unix-domain socket path.
+//   - buf_addr   : unused (0). A raw virtual address is meaningless cross-process;
+//                  the consumer mmaps the received fd to get its own valid address.
+//   - block_size : the block granularity used for the block leases.
 message BlobReadFileResp {
   bytes rkey = 1;
   bytes svc_addr = 2;
@@ -71,6 +80,9 @@ message BlobReadFileResp {
   string error = 5;
 }
 
+// `block_addr` is unused (0): the consumer derives each block's address from its
+// own mmap of the handed-off memfd (via the broker). `block_idx` correlates with
+// the fd order and metadata returned by the broker handshake.
 message BlobBlockLease {
   uint64 block_idx = 2;
   uint64 block_addr = 3;

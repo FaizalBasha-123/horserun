@@ -90,9 +90,11 @@ run `bootstrap-host.sh` and `deploy.sh` on the instance afterwards.
 
 ## Known gaps
 
-1. `horserun/horserun_na:${NA_VERSION}` (nodeagent) has **no build target** in this
-   repo. It must be obtained or built separately, or `make run` will fail to
-   start that service.
+1. `horserun/horserun_na:${NA_VERSION}` (nodeagent) is now built from source via
+   `make nadeploy` (`deployment/na.Dockerfile`). Two sub-items remain for GPU
+   checkpoint/restore on a real host: the `cuda-checkpoint` download step in the
+   Dockerfile is a commented placeholder until its exact release URL is verified,
+   and Ubuntu 20.04's apt `criu` may be too old and need building from source.
 2. Stripe billing is metering-only by default (`ENFORCE_BILLING=false`) until
    real keys are set in `secrets.env`.
 3. No CI/registry push flow — images are built directly on the target host

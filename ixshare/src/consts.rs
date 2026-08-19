@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Horserun Authors / 2014 The Kubernetes Authors
+// Copyright (c) 2025 Inferx Authors / 2014 The Kubernetes Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -55,4 +55,9 @@ pub const DEFAULT_IXPROXY_HTTP_PORT: u16 = 1240;
 
 pub static TSOT_SOCKET_PATH: &'static str = "/opt/horserun/sockets/tsot-socket";
 pub static TSOT_GW_SOCKET_PATH: &'static str = "/opt/horserun/sockets_host/tsot-socket";
+// Unix-domain socket for the nodeagent BlobService fd broker. Consumers of a
+// BlobReadFileResp connect here with the rkey (a correlation token) to receive
+// the block memfds via SCM_RIGHTS; this is how BlobService hands a live kernel
+// object (the block buffer) to a genuinely separate process (see blob_fd_broker).
+pub const BLOB_FD_BROKER_SOCKET_PATH: &str = "/opt/horserun/sockets/blob-fd-broker";
 pub const AUDITDB_ADDR: &str = "postgresql://audit_user:123456@localhost/auditdb";

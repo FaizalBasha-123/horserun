@@ -51,6 +51,16 @@ pub struct BlobReadFileReq {
     #[prost(int64, tag = "7")]
     pub len: i64,
 }
+/// Reinterpreted for the Tier-A fd-based implementation (see nodeagent
+/// blob_fd_broker.rs / blob_svc.rs): these fields do NOT carry literal RDMA/SPDK
+/// shared-memory addresses.
+///    - rkey       : a correlation token (uuid v4) for this request. The consumer
+///                   connects to `svc_addr` (below), sends it back, and receives
+///                   the block file descriptors (memfds) via SCM_RIGHTS.
+///    - svc_addr   : the nodeagent blob fd broker Unix-domain socket path.
+///    - buf_addr   : unused (0). A raw virtual address is meaningless cross-process;
+///                   the consumer mmaps the received fd to get its own valid address.
+///    - block_size : the block granularity used for the block leases.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -66,6 +76,9 @@ pub struct BlobReadFileResp {
     #[prost(string, tag = "5")]
     pub error: ::prost::alloc::string::String,
 }
+/// `block_addr` is unused (0): the consumer derives each block's address from its
+/// own mmap of the handed-off memfd (via the broker). `block_idx` correlates with
+/// the fd order and metadata returned by the broker handshake.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]

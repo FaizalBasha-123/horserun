@@ -497,9 +497,13 @@ terraform names, all [B] text. Domain `inferx.net`/`*.inferx.io` → `horserun.u
 4. **`inferx` Docker runtime** in `doc/daemon.json:7-8` points at `/opt/inferx/bin/inferx` binary.
    Renaming the runtime name means the daemon must be re-registered; only meaningful when the
    binary is actually built under the new name.
-5. **Missing `horserun_na` image** — `inferx/inferx_na:${NA_VERSION}` (nodeagent) has NO build
-   target in this repo (Makefile builds only platform/dashboard/postgres/ctl/spdk). Renaming to
-   `horserun_na` does NOT solve this. Must be obtained/built separately (see deployment/aws README).
+5. **`horserun_na` image — RESOLVED** — The nodeagent previously had NO build target in this repo
+   (Makefile built only platform/dashboard/postgres/ctl/spdk). This is now closed: `deployment/na.Dockerfile`
+   + `Makefile nodeagent/nadeploy/podshim/onenode` targets build `horserun/horserun_na:${NA_VERSION}`
+   from the `nodeagent/` crate source. NOTE: the `cuda-checkpoint` binary download step in
+   `na.Dockerfile` is a placeholder (commented) until its exact release URL is verified on a real
+   GPU host, and Ubuntu 20.04's apt `criu` may be too old for GPU checkpointing (may need building
+   from source).
 6. **Cert paths `inferx.net`** (`/etc/letsencrypt/live/inferx.net/...`) are only exercised under real
    HTTPS. Rename to `horserun.upcraftsolutions.com` but real certs must be provisioned. Keep as
    placeholders if the domain is not yet live.
@@ -591,8 +595,9 @@ re-flag it.
   + values `inferx_blob`/`inferx_file`→`horserun_*`. Volume names `opt-inferx-*`→`opt-horserun-*`.
 - `script/inferx_clean.sh`→`script/horserun_clean.sh` (+ binary/process refs). Renamed config bundle
   files `inferx-bundle1.json`/`inferx-RAG-bundle-*.json`→`horserun-*` (+ internal `name` field).
-- **Missing image (unresolved, gotcha 5):** `horserun/horserun_na` (nodeagent) has NO build target in
-  this repo — same gap as before, now under the new name. Must be obtained/built separately.
+- **Nodeagent image (was gotcha 5, now RESOLVED 2026-08-19):** `horserun/horserun_na` previously had no
+  build target. Now built from source via `deployment/na.Dockerfile` + `Makefile nodeagent/nadeploy`
+  (see the Phase 1-8 nodeagent implementation notes below).
 - **Domain certs [D]:** `dev1.inferx.net`, `dev1-inferx-net`, `dev1-inferx-net-tls`
   (tls-dev1-cert.yaml, ingress.yaml, dashboard-nb.yaml) and `brad.sun@inferx.net` (tls-dev1-classissuer.yaml)
   were coupled to the domain change — renamed to `horserun.upcraftsolutions.com` in Phase 5.
@@ -614,6 +619,198 @@ This gap is fully closed — deployable.
 **Definition of done (final):** `grep -ri "inferx" .` returns only intentional leftovers (documented
 above) + generated/binary artifacts. All 10 dependency groups fully renamed in lockstep. All phases
 verification gates green.
+
+---
+
+### Phase 0–3 review findings (2026-08-19) — record for later validation
+
+- **Finding #1 (writeback) — resolved:** `nodeagent/src/pod_reporter.rs` + `grpc/node_agent_svc.rs`
+  now persist each pod (ipAddr + `PodState::Ready`) to etcd after `DockerRuntime::CreatePod`, and write
+  `PodState::Terminated` on terminate. Rollback (stop/remove container, release IP, drop pod map entry)
+  on a failed ready-write.
+- **Finding #2 (restart reconciliation) — resolved (minimal):** on startup, `ReconcileRunningPods`
+  lists running `funcpod_*` containers (via `funcid`/`podip` labels set at create) and re-populates the
+  in-memory `id -> ip` map + re-marks those IPs allocated in `cidr_alloc`, so terminate/IP-release still
+  work and no IP is double-allocated after a nodeagent restart. Routability is preserved by the persisted
+  etcd pod objects. Full re-verify/re-report of container health is deferred.
+- **Finding #3 (cleanup) — resolved:** removed unused `log4rs` from `nodeagent/Cargo.toml`
+  (`simple-logging` is the active logger). `ensure_log_dir()` kept; note its local non-root limitation.
+- **Finding #4 (⚠️ pending validation on real hardware):** the nodeagent GPU/memory unit + slot-model
+  accounting must be validated against the scheduler's `Sub`/`Add`:
+  - `GPUResourceMap` slot model (`slotCnt=1`, `slotSize=VRAM` per GPU) — verify the scheduler's
+    resource `Sub`/`Add` on `gpuMemSlots` matches what `build_gpu_resource_map` (nodeagent
+    `runtime/gpu_inventory.rs`) emits.
+  - Memory accounting via `allocMemory` (`Resources::memory` in MiB, multiplied by `1024*1024` in
+    `docker.rs` for container `memory`) — verify the node's `NodeResources::allocMemory` and the
+    scheduler's available-memory arithmetic agree on the same units.
+  - **No code change in this round**; flagged for validation against real GPUs/hosts in the deployment
+    environment.
+- **Runtime writeback gate (etcd):** not runnable in the dev sandbox (no etcd/docker). The create→
+  ready→terminate round-trip requires the deployment environment; deferred and documented.
+
+---
+
+### Nodeagent implementation progress (Phases 1-8, 2026-08-19)
+
+The `horserun_na` nodeagent is now implemented in `nodeagent/` (workspace member, binary `nodeagent`).
+All 8 phases of the implementation plan are code-complete; build + unit tests green in the dev sandbox.
+Deployment-hardware verification is still required where noted.
+
+- **Phase 1 (workspace+binary):** root `Cargo.toml` has `[workspace] members = ["nodeagent"]`; empty
+  binary + `RUN_SERVICE` branching (`NodeAgent|IxProxy|NodeAgentAll`) in `nodeagent/src/main.rs`. Reuses
+  `ixshare::na`/`ixshare::tsot` generated types (no duplicated codegen).
+- **Phase 2 (registration):** `nodeagent/src/registration.rs` — etcd `DataObject<NodeSpec>` lease
+  registration (nodeEpoch persistence, gpu inventory, blobStoreEnable, NAState::NodeProxyAvailable),
+  modeled on `statesvc_register`.
+- **Phase 3 (docker control plane):** `runtime/docker.rs` (bollard 0.17 create/start/stop/remove/log +
+  TSOT socket bind-mount + device_requests), `runtime/cidr_alloc.rs`, `grpc/node_agent_svc.rs`
+  (create_func_pod Normal path with terminate_pods ordering + etcd ready/terminated writeback +
+  startup reconciliation). Also `pod_reporter.rs`.
+- **Phase 4 (IxProxy + TSOT data plane):** `dataplane/pod_table.rs`, `tsot_pod_socket.rs`,
+  `tsot_muxer.rs` (raw-TCP TsotConnReq handshake + SCM_RIGHTS fd hand-off via tokio-seqpacket 0.7.1),
+  `grpc/ixproxy_svc.rs`, and standalone `nodeagent/dataplane/pod_shim/` binary. **Critical fix:** added
+  `#[repr(C)]` to `ixshare::peer_mgr::{TsotConnReq,TsotConnResp}` (separate-crate layout stability).
+  Integration tests `dataplane/tests.rs` verify fd hand-off + unknown-pod rejection.
+- **Phase 5 (CNI):** added `tsot_cni.proto` to `ixshare/build.rs` (was NOT previously compiled — the
+  server trait did not exist), wired `pub mod tsot_cni` in lib.rs, implemented `grpc/tsot_cni_svc.rs`
+  + `CniIndex` on `tsotCniPort`.
+- **Phase 6 (GPU checkpoint/restore):** `runtime/gpu_checkpoint.rs` (cuda-checkpoint --toggle + criu
+  dump/restore choreography, measured SnapshotInfo), Snapshot/Restore wired into `create_func_pod`
+  (incl. `DUPLICATE_SNAPSHOT:` handling), `remove_snapshot` implemented, `FuncSnapshot` written to
+  etcd via `pod_reporter::ReportSnapshot`. ⚠️ **Hardware validation required** (no GPU/CRIU in sandbox);
+  the plan's cuda-checkpoint/CRIU flags and SnapshotInfo measurement sources must be confirmed on a
+  real host.
+- **Phase 7 (BlobService):** `blobstore/` (BlobStore trait + FileBlobStore plain tokio::fs reads),
+  `grpc/blob_svc.rs` (bidi `read_file` streaming `BlobBlockLease` backed by a real /dev/shm mmap so
+  `buf_addr` is a genuine shared region). No caller exists in the codebase (future-reserved surface).
+- **Phase 8 (deployment):** `Makefile nodeagent/nadeploy/podshim/onenode` targets +
+  `deployment/na.Dockerfile` build `horserun/horserun_na:${NA_VERSION}` from source. This closes the
+  previously-unresolved "missing `horserun_na` image" gap (gotcha 5). `cuda-checkpoint` download in the
+  Dockerfile is a commented placeholder pending URL verification.
+
+Verification gates: `cargo build --workspace` green; `cargo test -p nodeagent` green (21 tests). The
+pre-existing 3 ixshare lib-test failures (http_gateway route-error map, scheduler_handler gpu-limit,
+throttle timing) are unrelated to these changes.
+
+**Bugfix pass (2026-08-19):**
+- **ReconcileRunningPods IP divergence (fixed):** `ReconcileRunningPods` previously did
+  `cidr.Release(ip); cidr.Allocate(&id)` and stored the container-label IP, so the allocator's
+  reservation and the pods map could diverge (leaking an allocator reservation and double-allocating
+  the label IP). Added `CidrAlloc::Reserve(ip, key)` and reconciliation now reserves the exact label IP.
+- **Cross-component cleanup on terminate (fixed):** `terminate_pod_inner` and the restore rollback now
+  also `PodTable::Unregister(ip)`, so the TSOT muxer no longer routes to a dead pod's socket and the
+  IP is fully released across all components.
+- **/dev/shm leak in BlobService (fixed):** the backing shm file is now unlinked right after mmap
+  (the mmap keeps `buf_addr` valid) so repeated `read_file` calls don't fill `/dev/shm`.
+- **pod_shim fd handling (fixed):** nix 0.23 does not auto-close `ScmRights` fds, so error paths now
+  close received fds to avoid leaks, and `splice` no longer panics on `try_clone()` failure.
+- **KNOWN GAP (restored pod, requires real-GPU validation):** `criu restore` runs the restored process
+  as a bare process, not in a Docker container — so a restored pod has no `funcpod_<id>` container and
+  no bind-mounted TSOT socket/pod_shim, meaning its data-plane routing is not functional yet. Documented
+  in `node_agent_svc::handle_restore`; closing it needs a hardware-enabled integration pass.
+
+---
+
+### Remediation Plan progress (Fix 3 — compile/verification gate, 2026-08-19)
+
+Baseline run (in the plan's exact order), captured 2026-08-19:
+- `cargo build --workspace` — ✅ clean.
+- `cargo test -p nodeagent` — ✅ 23 passed.
+- `cargo test -p pod_shim` — ✅ 0 passed (no tests in that crate), builds clean.
+- `cargo clippy --workspace -- -D warnings` — ❌ FAILS on **346 pre-existing lints** that are
+  **unrelated to this remediation plan**: 344 in legacy `horserunlib` (selector.rs 118, resource.rs 59,
+  data_obj.rs 46, validation.rs 33, pod_mgr.rs 22, func_mgr.rs 20, print.rs 14, funcsnapshot_mgr.rs 13,
+  node.rs 9, common.rs 3, tenant/node/nodestatus/funcstatus/funcpolicy_mgr 6) and 2 in `ixshare/build.rs`.
+  **Zero** are in nodeagent code — nodeagent itself was clippy-clean.
+
+**Decision (user-confirmed, 2026-08-19):** allow legacy lints; gate clippy to the **nodeagent crate only**.
+The `-D warnings` gate cannot run against the whole workspace without mass-fixing 346 unrelated legacy
+lints (a large, risky, out-of-scope change). Instead:
+- **Makefile `nodeagent-check` target added** — runs: `cargo build --workspace`, `cargo test -p nodeagent`,
+  `cargo test -p pod_shim` (separate workspace), and `cargo clippy -p nodeagent --no-deps -- -D warnings`.
+  `--no-deps` is required so clippy doesn't lint the legacy `horserunlib`/`ixshare` path deps.
+- **Fixed 31 genuine nodeagent clippy lints** (mechanical, non-semantic): 7× redundant `map_err` closures
+  (docker.rs), redundant field name + `name: name` (docker.rs), 3× `&'static str`→`&str` const lifetimes
+  (main.rs), `&mut bufs`→`&bufs` + removed now-unused `mut` (tsot_muxer.rs), `port as u32`→`port`
+  (tsot_pod_socket.rs), `manual div_ceil`→`div_ceil()` (blob_svc.rs), needless `return` + `match`→`if let`
+  (registration.rs).
+- **Crate-level `#![allow(clippy::result_large_err)]`** added to nodeagent `main.rs` (with comment): the
+  large `Err` is the shared `ixshare::common::Error` enum (184+ bytes) reused workspace-wide; boxing it
+  would require changing the shared library (out of scope). Scoped to the nodeagent crate only.
+- **Gate status:** `make nodeagent-check` now passes (build + nodeagent tests + pod_shim + nodeagent
+  clippy). The 346 legacy `horserunlib`/`ixshare/build.rs` clippy lints remain **open and documented** —
+  fixing them is a separate cleanup, not part of this remediation plan.
+- **Legacy clippy lints NOT addressed here (pre-existing, recorded for later):** needless_return,
+  len_zero, assign_op_pattern, redundant_field_names, manual_div_ceil, needless_question_mark,
+  collapsible_if, needless_late_init, single_match, unnecessary_cast, clone_on_copy, eq_op,
+  never_loop, result_large_err (horserunlib), manual_range_contains, op_ref, needless_borrow,
+  redundant_static_lifetimes, useless_format, derived-impl, loop-counter. Fixing these is tracked
+  separately from the remediation plan.
+
+### Remediation Plan progress (Fix 2 — container egress via `horserun_funcnet`, 2026-08-19)
+
+- **`nodeagent/src/runtime/docker.rs`:** added `pub const FUNC_NETWORK: &str = "horserun_funcnet";`
+  and `DockerRuntime::EnsureFuncNetwork()` (async). It idempotently inspects `FUNC_NETWORK` and, if
+  absent, creates a user-defined bridge network with `driver: "bridge"`, `internal: false` (so Docker's
+  default NAT/MASQUERADE gives real egress) and the standard bridge-driver option
+  `com.docker.network.bridge.enable_icc=false` (blocks direct container-to-container traffic on the
+  bridge). A concurrent-creator race on create is treated as success.
+- **`CreatePod`:** `host_config.network_mode` changed from `Some("none")` to `Some(FUNC_NETWORK)`.
+  Pod identity/routing is unchanged — the platform still routes via the `cidr_alloc` virtual IP, and
+  Docker's embedded DNS (127.0.0.11, auto-available on user-defined bridges) provides egress name
+  resolution. `nano_cpus`/`memory` limits are unaffected by network mode.
+- **`nodeagent/src/main.rs`:** `run_node_agent` now calls `docker.EnsureFuncNetwork().await` (log-only
+  on failure, non-fatal) before any pod can be created.
+- **Integration test** `runtime::docker::tests::test_funcnet_isolation_and_egress` (marked `#[ignore]`,
+  requires a real Docker daemon; run with `cargo test -p nodeagent -- --ignored ...`): ensures the
+  network exists with ICC disabled, starts an `alpine` listener container A, then verifies (a) a peer
+  container B cannot reach A's port on `horserun_funcnet`, and (b) a container C can reach an external
+  host (`1.1.1.1:53`) — an actual runtime verification, not an assumption from Docker docs.
+- **Verification:** `cargo build --workspace` clean; `cargo test -p nodeagent` 23 passed / 2 ignored;
+  `cargo clippy -p nodeagent --no-deps -- -D warnings` clean. The `#[ignore]` test must still be run on
+  a Docker-enabled host (not runnable in this sandbox).
+- **DNS note:** user-defined bridge networks enable Docker's embedded DNS automatically; verified from
+  the bollard `HostConfig` that no other field in `CreatePod` disables it.
+
+### Remediation Plan progress (Fix 1 — BlobService FD handoff via blob fd broker, 2026-08-19)
+
+Replaces the broken cross-process shared-memory handle in `read_file` with the proven SCM_RIGHTS fd
+handoff pattern (as in `dataplane/tsot_muxer.rs`). There is no third option for making a raw virtual
+address meaningful across processes without real RDMA/SPDK (Tier B) or an actual fd to the same kernel
+object — this fix takes the fd path.
+
+- **`nodeagent/src/grpc/blob_fd_broker.rs` (new):** a Unix seqpacket fd broker modeled on
+  `tsot_pod_socket.rs`. `BlobFdBroker` (shareable `Arc`) holds a lease table keyed by `rkey` (a uuid v4
+  correlation token). `run_acceptor` is a long-lived accept loop that also runs a background reaper
+  (`LEASE_TIMEOUT = 30s`) force-closing un-returned leases so a vanished consumer can't leak fds. A
+  consumer connects, sends the `rkey`, and receives one memfd per block via SCM_RIGHTS, then mmaps each
+  in its own address space.
+- **`nodeagent/src/grpc/blob_svc.rs` (rewrite of `read_file`):** streams from disk per `BLOCK_SIZE` (one
+  memfd per block via `memfd_create` + `nix::unistd::write`), registers the lease with the broker, sends
+  `BlobReadFileResp{rkey, svc_addr=broker path, buf_addr=0}` then one `BlobBlockLease` per block
+  (`block_addr=0`), and spawns a task that drains the request stream for `BlobBlockReturn` messages,
+  honoring the lease/return protocol (`broker.MarkReturned` drops the lease once all blocks are returned).
+  No more single whole-range `Vec` allocation; `buf_addr`/`block_addr` are set to 0 and documented unused
+  (the fd is the only real handle).
+- **`nodeagent/src/main.rs`:** when blob store is enabled, creates the broker on
+  `ixshare::consts::BLOB_FD_BROKER_SOCKET_PATH` (`/opt/horserun/sockets/blob-fd-broker`) and spawns
+  `run_acceptor`. Removed the now-obsolete `BLOB_SHM_ROOT` const and `/dev/shm` mmap approach.
+- **`ixshare/src/consts.rs`:** added `BLOB_FD_BROKER_SOCKET_PATH`.
+- **`nodeagent/Cargo.toml`:** added `uuid` (v4) for rkey tokens.
+- **`ixshare/proto/na.proto`:** no shape change; added comments documenting the reinterpretation
+  (`rkey` = correlation token, `svc_addr` = broker socket path, `buf_addr`/`block_addr` unused).
+- **Integration test** `grpc::blob_svc::tests::test_blob_broker_fd_handoff_subprocess` (marked
+  `#[ignore]`; **run and passing in this sandbox**): registers 3 block memfds (2 full 4 MiB + 1 short
+  tail), then spawns a REAL subprocess (re-exec of the test binary via `current_exe()`) that connects to
+  the broker, sends the rkey, receives the fds via SCM_RIGHTS, mmaps them in its own address space, and
+  reassembles the bytes — proving the address-space-independence claim (a same-process second task would
+  not catch this class of bug).
+- **Also fixed** a pre-existing `clippy::never_loop` in `dataplane/tests.rs` (first-fd extraction) surfaced
+  while validating `clippy --tests`.
+- **Verification:** `make nodeagent-check` green (`cargo build --workspace`, `cargo test -p nodeagent`
+  23 passed / 2 ignored, `cargo test -p pod_shim`, `cargo clippy -p nodeagent --no-deps -- -D warnings`);
+  the ignored subprocess test passes when run explicitly. Deferred: nothing here needs Tier B/SPDK — the
+  only deferred item is *performance*, which was always out of scope for Tier A.
 
 ---
 

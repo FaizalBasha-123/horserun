@@ -58,7 +58,7 @@ sudo docker run --rm \
   -v /home/brad/test/output:/output \
    -e "API_KEY=YOUR_API_KEY_HERE" \
    docling-test \
-   base_url=https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
+   base_url=https://horserunmodels.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
    api_key=YOUR_API_KEY_HERE \
    model=Qwen/Qwen3-Coder-Next-FP8
 ```
@@ -72,7 +72,7 @@ sudo docker run --rm \
    -e "API_KEY=YOUR_API_KEY_HERE" \
    -e "USE_DSPY=true" \
    docling-test \
-   base_url=https://model.horserun.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
+   base_url=https://horserunmodels.upcraftsolutions.com/funccall/tn-a3t79iogb2/endpoints/Qwen3-Coder-Next-FP8/v1 \
    api_key=YOUR_API_KEY_HERE \
    model=Qwen/Qwen3-Coder-Next-FP8
 ```
