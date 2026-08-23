@@ -26,6 +26,7 @@ RUN apt-get update && apt-get install -y \
     pkg-config \
     libssl-dev \
     protobuf-compiler \
+    python3 python3-dev python3-venv \
     && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
         | sh -s -- -y --default-toolchain stable \
     && rm -rf /var/lib/apt/lists/* /root/.cargo/registry /root/.cargo/git
@@ -89,14 +90,18 @@ RUN apt-get update && apt-get install -y \
     libnftnl-dev \
     && git clone --depth 1 --branch v4.0 https://github.com/checkpoint-restore/criu.git /tmp/criu \
     && make -C /tmp/criu -j"$(nproc)" \
-    && make -C /tmp/criu install \
+    # Use `install-criu` (not `install`): `make install` runs install-man which
+    # requires asciidoc/xmlto (not installed), so it fails with
+    # "/bin/sh: asciidoc: not found". `install-criu` installs just the criu
+    # binary + libraries, which is all the nodeagent needs.
+    && make -C /tmp/criu install-criu \
     && rm -rf /tmp/criu \
     && rm -rf /var/lib/apt/lists/*
 
 # Docker (DinD): the nodeagent creates/stops function containers through the
 # local dockerd it drives via /var/run/docker.sock (see compose dind mount).
 RUN apt-get update && apt-get install -y \
-    apt-transport-https ca-certificates curl gnupg lsb-release \
+    apt-transport-https ca-certificates curl gnupg lsb-release software-properties-common \
     && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - \
     && add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu focal stable" \
     && apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io \
@@ -127,5 +132,12 @@ COPY --from=builder /build/target/release/nodeagent /usr/local/bin/nodeagent
 COPY --from=builder /build/nodeagent/dataplane/pod_shim/target/release/pod_shim /usr/local/bin/pod_shim
 RUN chmod +x /usr/local/bin/nodeagent /usr/local/bin/pod_shim
 
+# DinD entrypoint: starts dockerd inside the container (data on the bind-mounted
+# /var/lib/docker), waits for /var/run/docker.sock, then execs nodeagent. The
+# nodeagent connects to /var/run/docker.sock (bollard default) to create/stops
+# function pods, so dockerd must be up before nodeagent starts.
+COPY na-entrypoint.sh /usr/local/bin/na-entrypoint.sh
+RUN chmod +x /usr/local/bin/na-entrypoint.sh
+
 # The nodeagent reads config from /opt/horserun/config/node.json (mounted).
-ENTRYPOINT ["/usr/local/bin/nodeagent"]
+ENTRYPOINT ["/usr/local/bin/na-entrypoint.sh"]

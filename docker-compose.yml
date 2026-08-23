@@ -144,6 +144,7 @@ services:
       - /opt/horserun/run:/opt/horserun/run
       # - /opt/horserun/:/opt/horserun/
       - /opt/horserun/dind:/var/lib/docker
+      - /opt/horserun/sockets:/opt/horserun/sockets
       - /run/udev:/run/udev
       - /dev/hugepages:/dev/hugepages
       - /etc/letsencrypt/:/etc/letsencrypt/
@@ -213,6 +214,7 @@ services:
       - /opt/horserun/run:/opt/horserun/run
       # - /opt/horserun/:/opt/horserun/
       - /opt/horserun/dind:/var/lib/docker
+      - /opt/horserun/sockets:/opt/horserun/sockets
       - /run/udev:/run/udev
       - /dev/hugepages:/dev/hugepages
       - /etc/letsencrypt/:/etc/letsencrypt/
@@ -286,6 +288,7 @@ services:
       - KC_PROXY_ADDRESS_FORWARDING=true
       - KC_PROXY_HEADERS=xforwarded
       - KC_HTTP_RELATIVE_PATH=/authn
+      - KC_FEATURES=preview
     depends_on:
       keycloak-postgres:
         condition: service_started

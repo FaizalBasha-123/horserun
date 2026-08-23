@@ -27,6 +27,11 @@ SPEC_PATH="${1:-$DEFAULT_SPEC}"
 # Env for the importer to reach the gateway (falls back to same defaults as app.py).
 export HORSERUN_APIGW_ADDR="${HORSERUN_APIGW_ADDR:-http://localhost:4000}"
 export HORSERUN_ADMIN_APIKEY="${HORSERUN_ADMIN_APIKEY:-}"
+# app.py connects to the secret DB for catalog writes. Its built-in default uses
+# password 123456, but the secret_db container is initialized with
+# $SECRET_DB_PASSWORD (sourced from secrets.env by deploy.sh). Pass the real
+# value so the importer authenticates against the running secret_db.
+export SECRDB_ADDR="${SECRDB_ADDR:-postgresql://secret:${SECRET_DB_PASSWORD:-123456}@localhost:5431/secretdb}"
 
 log "Using API gateway: ${HORSERUN_APIGW_ADDR}"
 log "Importing: ${SPEC_PATH}"

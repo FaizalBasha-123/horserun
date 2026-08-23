@@ -70,6 +70,7 @@ nadeploy:
 	- mkdir -p ./target/na
 	-rm ./target/na/* -rf
 	cp ./deployment/na.Dockerfile ./target/na/Dockerfile
+	cp ./deployment/na-entrypoint.sh ./target/na/na-entrypoint.sh
 	cp ./Cargo.toml ./target/na/Cargo.toml
 	cp -r ./nodeagent ./target/na/nodeagent
 	cp -r ./horserunlib ./target/na/horserunlib

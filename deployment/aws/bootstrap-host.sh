@@ -26,7 +26,8 @@ apt-get update -y
 apt-get install -y --no-install-recommends \
     ca-certificates curl gnupg lsb-release unzip \
     ufw openssh-server openssl uuid-runtime \
-    python3-venv python3-pip python3-dev
+    python3-venv python3-pip python3-dev \
+    build-essential protobuf-compiler
 
 # ---- 2. Docker Engine + compose plugin --------------------------------------
 if ! command -v docker >/dev/null 2>&1; then
@@ -103,7 +104,7 @@ fi
 
 # ---- 5. /opt/horserun data tree --------------------------------------------------
 log "Creating /opt/horserun directory tree"
-mkdir -p /opt/horserun/{bin,config,data,cache,snapshot,docker_log,work,run,log}
+mkdir -p /opt/horserun/{bin,config,data,cache,snapshot,docker_log,work,run,log,sockets}
 chmod -R 0755 /opt/horserun
 
 # ---- 5.1 Dashboard Python venv (for import_default_model.sh) --------------------

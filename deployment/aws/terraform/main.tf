@@ -76,25 +76,40 @@ resource "aws_instance" "horserun" {
     volume_type = "gp3"
   }
 
-  # Format + mount the attached EBS data volume (aws_volume_attachment below,
-  # /dev/sdf -> /dev/nvme1n1 on Nitro) at /opt/horserun so the model cache,
-  # Docker-in-Docker data and logs don't fill the 40GB root volume. Runs at
-  # first boot, before bootstrap-host.sh populates /opt/horserun.
+  # Format + mount the attached EBS data volume at /opt/horserun so the model
+  # cache, Docker-in-Docker data and logs don't fill the 40GB root volume.
+  #
+  # IMPORTANT (fix): g6.xlarge has BOTH a local NVMe instance store AND multiple
+  # EBS volumes (the 40GB root + the 200GB data volume). Raw NVMe names
+  # (/dev/nvmeNn1) are NOT stable across reboots, and grep-matching ANY
+  # "Amazon_Elastic_Block_Store" serial grabs the first alphabetically (the root
+  # volume, which sorts first), NOT the data volume. So we select the EBS device
+  # whose SIZE equals the data volume (var.data_volume_size_gb), which uniquely
+  # identifies it vs the root volume, and write its stable by-id path to fstab.
   user_data = <<-EOF
     #!/usr/bin/env bash
     set -euo pipefail
-    # Wait for the EBS device to appear (NVMe name on Nitro, else /dev/sdf).
+    TARGET_SIZE="${var.data_volume_size_gb}"
+    # Find the EBS device whose size (in GB) matches the data volume. `lsblk -dn
+    # -o NAME,SIZE` reports GiB, so multiply TARGET_SIZE by 1.07 for the GiB
+    # label and match a prefix (e.g. 200 -> "200G" / "232.8G" for a 200GiB vol).
     DEV=""
-    for i in $(seq 1 60); do
-      if [ -e /dev/nvme1n1 ]; then DEV=/dev/nvme1n1; break; fi
-      if [ -e /dev/sdf ]; then DEV=/dev/sdf; break; fi
-      sleep 2
-    done
+    while IFS= read -r line; do
+      name="$(echo "$line" | awk '{print $1}')"
+      size="$(echo "$line" | awk '{print $2}')"
+      # Match devices whose size rounds to TARGET_SIZE (200G data vs 40G root).
+      gbsize="$(echo "$size" | sed 's/G$//' | awk -v t="$TARGET_SIZE" '{s=$1+0; print (s>=t-2 && s<=t+40)?"1":"0"}')"
+      if [ "$gbsize" = "1" ] && [ -n "$name" ]; then
+        BYID="$(ls /dev/disk/by-id/ | grep "Amazon_Elastic_Block_Store" | while read s; do [ "$(readlink -f /dev/disk/by-id/$s)" = "/dev/$name" ] && echo "$s" && break; done)"
+        if [ -n "$BYID" ]; then DEV="/dev/disk/by-id/$BYID"; break; fi
+      fi
+    done < <(lsblk -dn -o NAME,SIZE)
     if [ -z "$DEV" ]; then
-      echo "[horserun] data volume not found; continuing on root volume" >&2
+      echo "[horserun] data volume ($${TARGET_SIZE}G) not found; continuing on root volume" >&2
       exit 0
     fi
-    # Format only if it has no filesystem yet.
+    # Format only if it has no filesystem yet (never over a device that already
+    # holds a filesystem — avoids wiping the root volume).
     if ! blkid "$DEV" >/dev/null 2>&1; then
       mkfs.ext4 -q "$DEV"
     fi
