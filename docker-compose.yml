@@ -131,7 +131,10 @@ services:
         condition: service_started
     volumes:
       # - /opt/horserun/bin:/opt/horserun/bin
-      # - /opt/horserun/config:/opt/horserun/config
+      # Nodeagent requires node.json at /opt/horserun/config/node.json (NODE_CONFIG
+      # panics if absent). The na image does NOT bake it; it is bind-mounted from
+      # the host tree (populated by `make nadeploy`/`deploy.sh`).
+      - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data
       - /opt/horserun/log:/opt/horserun/log
       - /opt/horserun/cache:/opt/horserun/cache
@@ -199,7 +202,9 @@ services:
         condition: service_started
     volumes:
       # - /opt/horserun/bin:/opt/horserun/bin
-      # - /opt/horserun/config:/opt/horserun/config
+      # IxProxy shares the nodeagent binary; it also needs node.json
+      # (/opt/horserun/config/node.json) or NODE_CONFIG panics at startup.
+      - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data
       - /opt/horserun/log:/opt/horserun/log
       - /opt/horserun/cache:/opt/horserun/cache
@@ -225,7 +230,7 @@ services:
     container_name: horserun_dashboard
     network_mode: "host"
     environment:
-      - KEYCLOAK_URL=http://${LOCAL_IP}:1260/authn
+      - KEYCLOAK_URL=${KEYCLOAK_URL:-http://${LOCAL_IP}:1260/authn}
       - KEYCLOAK_REALM_NAME=horserun
       - KEYCLOAK_CLIENT_ID=infer_client
       - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET:-M2Dse5531tdtyipZdGizLEeoOVgziQRX}
@@ -259,7 +264,7 @@ services:
     volumes:
       - /opt/horserun/data/postgres_keycloak:/data/postgres
   keycloak:
-    image: quay.io/keycloak/keycloak:latest
+    image: quay.io/keycloak/keycloak:26.5
     restart: on-failure
     container_name: keycloak
     # network_mode: "host"
@@ -284,9 +289,15 @@ services:
     depends_on:
       keycloak-postgres:
         condition: service_started
+    volumes:
+      # Import the horserun realm (realm + infer_client + horserun_admin user)
+      # at startup. Without this, OIDC discovery at /realms/horserun 404s and the
+      # dashboard login cannot work.
+      - ./horserun-realm.json:/opt/keycloak/data/import/horserun-realm.json:ro
     command:
       - start-dev
       - --verbose
+      - --import-realm
 networks:
   keycloak-network:
     driver: bridge

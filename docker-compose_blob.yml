@@ -141,7 +141,9 @@ services:
         condition: service_started
     volumes:
       - /opt/horserun/bin:/opt/horserun/bin
-      # - /opt/horserun/config:/opt/horserun/config
+      # Nodeagent/IxProxy require node.json at /opt/horserun/config/node.json
+      # (NODE_CONFIG panics if absent); bind-mounted from the host tree.
+      - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data
       - /opt/horserun/log:/opt/horserun/log
       - /opt/horserun/cache:/opt/horserun/cache
@@ -204,7 +206,9 @@ services:
         condition: service_started
     volumes:
       - /opt/horserun/bin:/opt/horserun/bin
-      # - /opt/horserun/config:/opt/horserun/config
+      # Nodeagent/IxProxy require node.json at /opt/horserun/config/node.json
+      # (NODE_CONFIG panics if absent); bind-mounted from the host tree.
+      - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data
       - /opt/horserun/log:/opt/horserun/log
       - /opt/horserun/cache:/opt/horserun/cache
@@ -259,7 +263,7 @@ services:
     volumes:
       - /opt/horserun/data/postgres_keycloak:/data/postgres
   keycloak:
-    image: quay.io/keycloak/keycloak:latest
+    image: quay.io/keycloak/keycloak:26.5
     restart: on-failure
     container_name: keycloak
     # network_mode: "host"
@@ -284,9 +288,12 @@ services:
     depends_on:
       keycloak-postgres:
         condition: service_started
+    volumes:
+      - ./horserun-realm.json:/opt/keycloak/data/import/horserun-realm.json:ro
     command:
       - start-dev
       - --verbose
+      - --import-realm
 networks:
   keycloak-network:
     driver: bridge

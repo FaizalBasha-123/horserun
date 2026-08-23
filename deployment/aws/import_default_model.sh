@@ -31,9 +31,17 @@ export HORSERUN_ADMIN_APIKEY="${HORSERUN_ADMIN_APIKEY:-}"
 log "Using API gateway: ${HORSERUN_APIGW_ADDR}"
 log "Importing: ${SPEC_PATH}"
 
+# Prefer the dashboard venv created by bootstrap-host.sh (has requirements.txt).
+if [ -x /opt/horserun/venv/bin/python3 ]; then
+    PYTHON=/opt/horserun/venv/bin/python3
+else
+    PYTHON=python3
+fi
+log "Using Python: ${PYTHON}"
+
 # Run from the dashboard dir so `import app` resolves, with the config path
 # resolved back to the repo root.
-python3 dashboard/import_model_catalog.py \
+"$PYTHON" dashboard/import_model_catalog.py \
     --create-only \
     "$REPO_ROOT/$SPEC_PATH"
 

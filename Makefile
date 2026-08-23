@@ -35,7 +35,11 @@ svcdeploy: svc
 	# sudo docker push horserun/horserun_platform:$(PLATFORM_VERSION)
 
 nodeagent: $(shell find nodeagent -type f)
-	cargo +stable build --bin nodeagent
+	# `-p nodeagent --bin nodeagent` (not `--bin nodeagent`): the workspace root
+	# also declares the `qservice` package (ixctl/svc bins), so a bare `--bin
+	# nodeagent` from the root resolves against the wrong default package and
+	# fails with "no bin target named `nodeagent`". Select the member explicitly.
+	cargo +stable build -p nodeagent --bin nodeagent
 	-sudo mkdir -p /opt/horserun/data
 	-sudo cp -f nodeconfig/node*.json /opt/horserun/config/
 
@@ -56,12 +60,25 @@ nodeagent-check: nodeagent
 podshim:
 	cargo +stable build --manifest-path nodeagent/dataplane/pod_shim/Cargo.toml --release
 
-nadeploy: nodeagent podshim
+# In-image build (option C, glibc fix): `nadeploy` stages the SOURCE TREE (not
+# host-built binaries) and builds nodeagent + pod_shim INSIDE the focal Dockerfile
+# builder stage. This removes the host-glibc coupling (a 22.04 host otherwise
+# produces binaries referencing GLIBC_2.34+ that crash in the 20.04 container).
+# The host-side `cargo +stable build` remains available via `make nodeagent` /
+# `make podshim` for the compile/test gate (`nodeagent-check`).
+nadeploy:
 	- mkdir -p ./target/na
 	-rm ./target/na/* -rf
-	cp ./target/debug/nodeagent ./target/na/nodeagent
-	cp ./nodeagent/dataplane/pod_shim/target/release/pod_shim ./target/na/pod_shim
 	cp ./deployment/na.Dockerfile ./target/na/Dockerfile
+	cp ./Cargo.toml ./target/na/Cargo.toml
+	cp -r ./nodeagent ./target/na/nodeagent
+	cp -r ./horserunlib ./target/na/horserunlib
+	cp -r ./ixshare ./target/na/ixshare
+	# Stage node config onto the host /opt/horserun/config tree: the na image
+	# does NOT bake node.json (see docker-compose bind-mount), and the nodeagent
+	# NODE_CONFIG panics at startup if /opt/horserun/config/node.json is absent.
+	- sudo mkdir -p /opt/horserun/config
+	- sudo cp -f nodeconfig/node*.json /opt/horserun/config/
 	sudo docker build --network=host -t horserun/horserun_na:$(NA_VERSION) ./target/na
 # 	sudo docker image prune -f
 	# sudo docker push horserun/horserun_na:$(NA_VERSION)

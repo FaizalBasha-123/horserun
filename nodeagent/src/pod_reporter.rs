@@ -154,7 +154,7 @@ fn build_snapshot(
         nodename: nodeName.to_owned(),
         state: SnapshotState::Ready,
         meta: SnapshotMeta {
-            imagename: String::new(),
+            imagename: info.containerImage.clone(),
             buildId: Vec::new(),
         },
         info: info.clone(),
@@ -308,7 +308,8 @@ mod tests {
 
     #[test]
     fn test_build_snapshot_key_fields() {
-        let info = SnapshotInfo::default();
+        let mut info = SnapshotInfo::default();
+        info.containerImage = "horserun/echo:3".to_owned();
         let snap = build_snapshot("node-a", "horserun", "default", "echo", 3, "pod-42", &info);
         assert_eq!(snap.objType, ContainerSnapshot::KEY); // "snapshot"
         assert_eq!(snap.tenant, "horserun");
@@ -320,5 +321,7 @@ mod tests {
         assert_eq!(snap.object.funckey, "horserun/default/echo/3");
         assert_eq!(snap.object.nodename, "node-a");
         assert_eq!(snap.object.state, SnapshotState::Ready);
+        // B4: imagename must be populated from SnapshotInfo.containerImage.
+        assert_eq!(snap.object.meta.imagename, "horserun/echo:3");
     }
 }

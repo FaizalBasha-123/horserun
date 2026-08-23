@@ -52,6 +52,69 @@ until curl -fsS "$HEALTH_URL" >/dev/null 2>&1; do
 done
 log "API gateway is healthy."
 
+# ---- 3.5 Keycloak: allow login redirects to this host's IP -------------------
+# The dashboard redirects the browser back to `http://<host>:1250` after Keycloak
+# login, so `infer_client.redirectUris` must include the host the operator reaches
+# the dashboard at. The realm file ships static origins; here we add the VM's
+# detected public + private IPs so login works regardless of the launch-time IP.
+log "Adding this host's IP to Keycloak infer_client redirects"
+KC_BASE="http://localhost:1260/authn"
+KC_REALM="horserun"
+PUB_IP=""
+PRIV_IP=""
+# AWS instance metadata (IMDSv1); ignore failures -> just use private IP.
+PUB_IP="$(curl -fsS --connect-timeout 2 http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null || true)"
+PRIV_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+HOSTS=""
+for ip in "$PUB_IP" "$PRIV_IP" "localhost" "127.0.0.1"; do
+    [ -n "$ip" ] || continue
+    case "$HOSTS" in
+        *"$ip"*) ;;
+        *) HOSTS="${HOSTS:+$HOSTS }$ip" ;;
+    esac
+done
+if [ -z "$HOSTS" ]; then
+    log "WARNING: could not determine any host IP; skipping keycloak redirect update (login redirect may fail)"
+else
+    KC_ADMIN="${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+    # shellcheck disable=SC2016
+    TOKEN="$(curl -fsS -X POST "$KC_BASE/realms/master/protocol/openid-connect/token" \
+        -d "grant_type=password" -d "client_id=admin-cli" \
+        -d "username=admin" -d "password=$KC_ADMIN" \
+        | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))' 2>/dev/null || true)"
+    if [ -n "$TOKEN" ]; then
+        CID="$(curl -fsS -H "Authorization: Bearer $TOKEN" \
+            "$KC_BASE/admin/realms/$KC_REALM/clients?clientId=infer_client" \
+            | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d[0]["id"] if d else "")' 2>/dev/null || true)"
+        if [ -n "$CID" ]; then
+            python3 - "$CID" "$HOSTS" "$TOKEN" "$KC_BASE" "$KC_REALM" <<'PY'
+import json, subprocess, sys
+cid, hosts = sys.argv[1], sys.argv[2].split()
+token, base, realm = sys.argv[3], sys.argv[4], sys.argv[5]
+client = json.loads(subprocess.check_output([
+    "curl","-fsS","-H",f"Authorization: Bearer {token}",
+    f"{base}/admin/realms/{realm}/clients/{cid}"]))
+ports = ["1250", "4000"]
+for h in hosts:
+    for p in ports:
+        u = f"http://{h}:{p}"
+        if u + "/*" not in client.setdefault("redirectUris", []):
+            client["redirectUris"].append(u + "/*")
+        if u not in client.setdefault("webOrigins", []):
+            client["webOrigins"].append(u)
+subprocess.run(["curl","-fsS","-X","PUT","-H",f"Authorization: Bearer {token}",
+    "-H","Content-Type: application/json",
+    "-d",json.dumps(client),f"{base}/admin/realms/{realm}/clients/{cid}"], check=True)
+print("updated redirectUris:", client["redirectUris"])
+PY
+        else
+            log "WARNING: infer_client not found in realm; keycloak redirect update skipped"
+        fi
+    else
+        log "WARNING: could not get keycloak admin token; login redirect may fail for non-localhost access"
+    fi
+fi
+
 # ---- 4. Import default model ---------------------------------------------------
 log "Importing default model spec"
 bash deployment/aws/import_default_model.sh

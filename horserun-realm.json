@@ -534,9 +534,9 @@
     "enabled" : true,
     "alwaysDisplayInConsole" : false,
     "clientAuthenticatorType" : "client-secret",
-    "secret" : "zvFEYdM7hFHYZxx4Rk5ruYJLEjRhAR78",
-    "redirectUris" : [ "https://horserun.upcraftsolutions.com/*", "http://192.168.0.22:1250/*", "http://192.168.0.22:4000/*", "http://192.168.0.22:81/*" ],
-    "webOrigins" : [ "http://192.168.0.22:81", "http://192.168.0.22:4000", "http://192.168.0.22:1250", "https://horserun.upcraftsolutions.com" ],
+    "secret" : "M2Dse5531tdtyipZdGizLEeoOVgziQRX",
+    "redirectUris" : [ "https://horserun.upcraftsolutions.com/*", "http://192.168.0.22:1250/*", "http://192.168.0.22:4000/*", "http://192.168.0.22:81/*", "http://localhost:1250/*", "http://127.0.0.1:1250/*" ],
+    "webOrigins" : [ "http://192.168.0.22:81", "http://192.168.0.22:4000", "http://192.168.0.22:1250", "https://horserun.upcraftsolutions.com", "http://localhost:1250", "http://127.0.0.1:1250" ],
     "notBefore" : 0,
     "bearerOnly" : false,
     "consentRequired" : false,
@@ -2074,5 +2074,18 @@
   },
   "clientPolicies" : {
     "policies" : [ ]
-  }
+  },
+  "users" : [ {
+    "username" : "horserun_admin",
+    "enabled" : true,
+    "emailVerified" : false,
+    "firstName" : "Horserun",
+    "lastName" : "Admin",
+    "credentials" : [ {
+      "type" : "password",
+      "value" : "HorserunAdmin123!",
+      "temporary" : false
+    } ],
+    "realmRoles" : [ "default-roles-horserun" ]
+  } ]
 }

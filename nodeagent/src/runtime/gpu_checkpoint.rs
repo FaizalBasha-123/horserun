@@ -58,6 +58,7 @@ impl GpuCheckpoint {
         pid: i32,
         gpu_indices: &[i32],
         funckey: &str,
+        image: &str,
     ) -> Result<SnapshotHandle> {
         // 1. Quiesce the CUDA context. Per the NVIDIA choreography the GPU
         //    process must be toggled (suspend its CUDA work) before the CPU
@@ -107,7 +108,7 @@ impl GpuCheckpoint {
             fatbinSize: 0, // wired from cuda-checkpoint/NVML on deployment host
             gpuMemSizes,
             standby: Standby::default(),
-            containerImage: String::new(),
+            containerImage: image.to_owned(),
         };
 
         Ok(SnapshotHandle {
@@ -119,22 +120,40 @@ impl GpuCheckpoint {
 
     /// Restore a process from a previously-created snapshot directory.
     /// Returns the restored process PID.
-    pub async fn Restore(&self, snapshot_dir: &str) -> Result<i32> {
+    ///
+    /// B7: when `container_pid` is Some (the PID of a `funcpod_<id>` container's
+    /// init process), the process is restored INTO that container's PID/net/mnt
+    /// namespaces via `criu restore --join-ns`, so the restored pod is a proper
+    /// container context with the bind-mounted TSOT socket (routable by the data
+    /// plane). When None, the legacy bare-process `--shell-job` restore is used
+    /// (no container context; NOT routable).
+    pub async fn Restore(
+        &self,
+        snapshot_dir: &str,
+        container_pid: Option<i32>,
+    ) -> Result<i32> {
         let pidfile = format!("{}/restore.pid", snapshot_dir);
+        let mut args: Vec<String> = vec![
+            "restore".to_owned(),
+            "-D".to_owned(),
+            snapshot_dir.to_owned(),
+            "-v0".to_owned(),
+            "--pidfile".to_owned(),
+            pidfile.clone(),
+        ];
+        if let Some(pid) = container_pid {
+            // Restore into the container's namespaces. `--shell-job` and
+            // `--join-ns` are mutually exclusive, so we use --join-ns here.
+            for ns in ["pid", "net", "mnt"] {
+                args.push("--join-ns".to_owned());
+                args.push(format!("{}:/proc/{}/ns/{}", ns, pid, ns));
+            }
+        } else {
+            args.push("--shell-job".to_owned());
+        }
+        let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
         // criu restore writes the restored process pid to the pidfile.
-        run_tool(
-            "criu",
-            &[
-                "restore",
-                "-D",
-                snapshot_dir,
-                "--shell-job",
-                "-v0",
-                "--pidfile",
-                &pidfile,
-            ],
-        )
-        .await?;
+        run_tool("criu", &arg_refs).await?;
 
         let pid_str = std::fs::read_to_string(&pidfile)
             .map_err(|e| Error::CommonError(format!("read restore pidfile {}: {}", pidfile, e)))?;

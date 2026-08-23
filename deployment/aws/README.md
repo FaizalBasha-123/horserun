@@ -90,16 +90,23 @@ run `bootstrap-host.sh` and `deploy.sh` on the instance afterwards.
 
 ## Known gaps
 
-1. `horserun/horserun_na:${NA_VERSION}` (nodeagent) is now built from source via
-   `make nadeploy` (`deployment/na.Dockerfile`). Two sub-items remain for GPU
-   checkpoint/restore on a real host: the `cuda-checkpoint` download step in the
-   Dockerfile is a commented placeholder until its exact release URL is verified,
-   and Ubuntu 20.04's apt `criu` may be too old and need building from source.
+1. `horserun/horserun_na:${NA_VERSION}` (nodeagent) is built from source via
+   `make nadeploy` (`deployment/na.Dockerfile`), with nodeagent + pod_shim compiled
+   in-image (option C) so the binaries ABI-match the focal runtime. The
+   `cuda-checkpoint` binary is downloaded and SHA256-pinned, and CRIU 4.0 is built
+   from source. GPU checkpoint/restore correctness (cuda-checkpoint + CUDA state +
+   the restored-pod data-plane wiring) still needs validation on a real GPU host.
 2. Stripe billing is metering-only by default (`ENFORCE_BILLING=false`) until
    real keys are set in `secrets.env`.
 3. No CI/registry push flow — images are built directly on the target host
    (matches the existing Makefile's local-build design). A registry-based flow
    is a follow-up if reproducible/faster redeploys are needed.
+4. The Keycloak `horserun` realm is imported at startup from `horserun-realm.json`
+   (`--import-realm`); `deploy.sh` adds the VM's detected IP to the `infer_client`
+   redirect allow-list so login works regardless of the launch-time public IP.
+   For browser access the dashboard's `KEYCLOAK_URL` falls back to
+   `http://<LOCAL_IP>:1260/authn` — set `KEYCLOAK_URL` (and `HORSERUN_APIGW_ADDR`)
+   in `secrets.env` to the public-facing host if accessing over a public IP.
 
 ## Firewall / security
 

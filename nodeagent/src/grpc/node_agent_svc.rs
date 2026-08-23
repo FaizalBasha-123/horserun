@@ -138,9 +138,21 @@ impl NodeAgentSvc {
 
         let gpu_indices: Vec<i32> = alloc.gpus.map.keys().copied().collect();
 
+        // The container image is recorded on the snapshot (B4) so the scheduler
+        // knows which image a restored pod must launch.
+        let spec = match Self::deserialize_funcspec(&req.funcspec) {
+            Ok(s) => s,
+            Err(e) => {
+                return Ok(tonic::Response::new(CreateFuncPodResp {
+                    error: format!("{:?}", e),
+                    ipaddress: 0,
+                }))
+            }
+        };
+
         let handle = match self
             .gpu_checkpoint
-            .Snapshot(pid, &gpu_indices, &funckey)
+            .Snapshot(pid, &gpu_indices, &funckey, &spec.image)
             .await
         {
             Ok(h) => h,
@@ -196,14 +208,12 @@ impl NodeAgentSvc {
     // a ready pod, allocate its virtual ip, and report it ready so the scheduler
     // sees a standby/ready pod.
     //
-    // KNOWN GAP (requires real-GPU validation to close): `criu restore` runs the
-    // restored process as a bare process, NOT inside a Docker container. This
-    // means the restored pod has no `funcpod_<id>` container (so terminate_pod,
-    // ReadPodLog and ReconcileRunningPods won't see it as a docker container)
-    // and, critically, no bind-mounted TSOT seqpacket socket / pod_shim — so
-    // gateway connections to this pod's virtual ip cannot be routed by the data
-    // plane. Fully wiring restore to a container+data-plane context is deferred
-    // to a hardware-enabled integration pass.
+    // B6: unlike the original bare-process restore, this creates a real
+    // `funcpod_<id>` container (with pod_shim, so the pod registers a data-plane
+    // endpoint and is routable) and restores the snapshotted process tree INTO
+    // that container's PID/net/mnt namespaces (see GpuCheckpoint::Restore, B7).
+    // The full GPU snapshot/restore correctness (cuda-checkpoint + CUDA state)
+    // is validated on AWS (B9); this wires the container + data-plane context.
     async fn handle_restore(
         &self,
         req: &CreateFuncPodReq,
@@ -220,6 +230,16 @@ impl NodeAgentSvc {
             }));
         }
 
+        let spec = match Self::deserialize_funcspec(&req.funcspec) {
+            Ok(s) => s,
+            Err(e) => {
+                return Ok(tonic::Response::new(CreateFuncPodResp {
+                    error: format!("{:?}", e),
+                    ipaddress: 0,
+                }))
+            }
+        };
+
         // Allocate the virtual pod ip for the restored pod before restoring, so a
         // failure to allocate aborts early (mirrors the Normal path).
         let ip = match self.cidr_alloc.lock().await.Allocate(&req.id) {
@@ -232,9 +252,21 @@ impl NodeAgentSvc {
             }
         };
 
-        let restored_pid = match self.gpu_checkpoint.Restore(&snapshot_dir).await {
-            Ok(pid) => pid,
+        // Insert id -> ip BEFORE creating the container so pod_shim's PodRegister
+        // (sent as soon as the container starts) resolves the ip and registers
+        // the data-plane endpoint. Roll back on any later failure.
+        self.pods.lock().await.insert(req.id.clone(), ip);
+
+        // Create the funcpod container that holds the restored process and
+        // registers a routable data-plane endpoint via pod_shim (B6).
+        let handle = match self
+            .docker
+            .CreateRestoreContainer(&spec, alloc, quota, &req.id, ip)
+            .await
+        {
+            Ok(h) => h,
             Err(e) => {
+                self.pods.lock().await.remove(&req.id);
                 self.cidr_alloc.lock().await.Release(ip);
                 return Ok(tonic::Response::new(CreateFuncPodResp {
                     error: format!("{:?}", e),
@@ -243,22 +275,53 @@ impl NodeAgentSvc {
             }
         };
 
-        log::info!("restored pod {} pid={} ip={}", req.id, restored_pid, ip);
-        self.pods.lock().await.insert(req.id.clone(), ip);
-
-        // The restored process is the running pod; report it ready so the
-        // scheduler/gateway informers observe it.
-        let spec = match Self::deserialize_funcspec(&req.funcspec) {
-            Ok(s) => s,
+        // Resolve the container's init PID so criu can restore INTO its
+        // PID/net/mnt namespaces.
+        let container_pid = match self.docker.GetContainerPid(&req.id).await {
+            Ok(pid) => pid,
             Err(e) => {
-                log::warn!("restore {}: invalid funcspec, using default: {:?}", req.id, e);
-                FuncSpec::default()
+                self.pods.lock().await.remove(&req.id);
+                let _ = self.docker.RemovePod(&req.id).await;
+                self.cidr_alloc.lock().await.Release(ip);
+                return Ok(tonic::Response::new(CreateFuncPodResp {
+                    error: format!("{:?}", e),
+                    ipaddress: 0,
+                }));
             }
         };
+
+        let restored_pid = match self
+            .gpu_checkpoint
+            .Restore(&snapshot_dir, Some(container_pid))
+            .await
+        {
+            Ok(pid) => pid,
+            Err(e) => {
+                self.pods.lock().await.remove(&req.id);
+                let _ = self.docker.RemovePod(&req.id).await;
+                self.cidr_alloc.lock().await.Release(ip);
+                return Ok(tonic::Response::new(CreateFuncPodResp {
+                    error: format!("{:?}", e),
+                    ipaddress: 0,
+                }));
+            }
+        };
+
+        log::info!(
+            "restored pod {} container={} restored_pid={} ip={}",
+            req.id,
+            handle.id,
+            restored_pid,
+            ip
+        );
+
+        // The restored pod is a ready pod in a container context; report it ready
+        // so the scheduler/gateway informers observe it.
         if let Err(e) = self.pod_reporter.ReportPodReady(req, ip, &spec, alloc, quota).await {
             log::error!("failed to report restored pod ready {}: {:?}", req.id, e);
             self.pods.lock().await.remove(&req.id);
             self.pod_table.Unregister(ip).await;
+            let _ = self.docker.RemovePod(&req.id).await;
             self.cidr_alloc.lock().await.Release(ip);
             return Ok(tonic::Response::new(CreateFuncPodResp {
                 error: format!("{:?}", e),

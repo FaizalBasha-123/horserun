@@ -76,6 +76,36 @@ resource "aws_instance" "horserun" {
     volume_type = "gp3"
   }
 
+  # Format + mount the attached EBS data volume (aws_volume_attachment below,
+  # /dev/sdf -> /dev/nvme1n1 on Nitro) at /opt/horserun so the model cache,
+  # Docker-in-Docker data and logs don't fill the 40GB root volume. Runs at
+  # first boot, before bootstrap-host.sh populates /opt/horserun.
+  user_data = <<-EOF
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Wait for the EBS device to appear (NVMe name on Nitro, else /dev/sdf).
+    DEV=""
+    for i in $(seq 1 60); do
+      if [ -e /dev/nvme1n1 ]; then DEV=/dev/nvme1n1; break; fi
+      if [ -e /dev/sdf ]; then DEV=/dev/sdf; break; fi
+      sleep 2
+    done
+    if [ -z "$DEV" ]; then
+      echo "[horserun] data volume not found; continuing on root volume" >&2
+      exit 0
+    fi
+    # Format only if it has no filesystem yet.
+    if ! blkid "$DEV" >/dev/null 2>&1; then
+      mkfs.ext4 -q "$DEV"
+    fi
+    mkdir -p /opt/horserun
+    if ! grep -qs "/opt/horserun" /etc/fstab; then
+      echo "$DEV /opt/horserun ext4 defaults,noatime 0 2" >> /etc/fstab
+    fi
+    mount -a
+    echo "[horserun] data volume $DEV mounted at /opt/horserun"
+  EOF
+
   tags = merge(var.tags, { Name = "horserun" })
 }
 
