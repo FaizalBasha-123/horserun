@@ -1,9 +1,9 @@
 use std::io::IoSlice;
 use std::os::fd::AsRawFd;
 
-use ixshare::common::{Error, Result};
-use ixshare::peer_mgr::{TsotConnReq, TsotConnResp, TsotErrCode};
-use ixshare::tsot::PodConnect;
+use services::common::{Error, Result};
+use services::peer_mgr::{TsotConnReq, TsotConnResp, TsotErrCode};
+use services::tsot::PodConnect;
 use tokio::net::{TcpListener, TcpStream};
 use tokio_seqpacket::ancillary::AncillaryMessageWriter;
 

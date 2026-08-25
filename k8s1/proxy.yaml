@@ -1,0 +1,159 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: proxy
+  labels:
+    app: proxy
+spec:
+  selector:
+    matchLabels:
+      app: proxy
+  template:
+    metadata:
+      labels:
+        app: proxy
+    spec:
+      runtimeClassName: nvidia
+      nodeSelector:
+        horserun_nodeType: horserun_file   
+      containers:
+        - name: proxy
+          image: horserun/horserun_na:${VERSION}
+          imagePullPolicy: IfNotPresent
+          livenessProbe:          # <-- Kubernetes keepalive check
+            httpGet:
+              path: /
+              port: 1240
+            initialDelaySeconds: 6    # wait before first probe
+            periodSeconds: 10         # ping every 10s
+            timeoutSeconds: 2         # fail if no response in 2s
+            failureThreshold: 10
+          securityContext:
+            privileged: true
+            capabilities:
+              add: ["SYS_ADMIN", "IPC_LOCK", "SYS_RAWIO"]
+            runAsUser: 0
+            runAsGroup: 0
+          env:
+          - name: STATESVC_ADDR
+            value: "http://statesvc:1237"
+          - name: RUN_SERVICE
+            value: "Proxy"
+          - name: ENABLE_COREDUMP
+            value: "false"
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: NODE_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: spec.nodeName
+          - name: ALLOC_MEMORY
+            valueFrom:
+              resourceFieldRef:
+                containerName: proxy
+                resource: limits.memory                
+          - name: ALLOC_MEMORY_2M
+            valueFrom:
+              resourceFieldRef:
+                containerName: proxy
+                resource: limits.hugepages-2Mi   
+          - name: CACHE_MEMORY
+            value: "25Gi"
+          - name: ENABLE_2MB_PAGE
+            value: "false"  
+          - name: RESERVE_MEM_PERCENTAGE
+            value: "12"
+          - name: CONTEXT_COUNT
+            value: "1"      
+          - name: ALLOC_CPU
+            valueFrom:
+              resourceFieldRef:
+                containerName: proxy
+                resource: limits.cpu                            
+          - name: ENALBE_BLOB
+            value: "false"                     
+          resources:
+            requests:
+              cpu: "1"
+              memory: "30Gi"              # Regular memory request (RAM)
+              # hugepages-2Mi: "30Gi" 
+            limits:
+              cpu: "20"
+              memory: "160Gi"              # Regular memory request (RAM)
+              # hugepages-2Mi: "30Gi" 
+              # nvidia.com/gpu: 1
+          volumeMounts:
+            - mountPath: /run/udev
+              name: run-udev
+            - mountPath: /dev/hugepages
+              name: dev-hugepages
+            - name: shm
+              mountPath: /dev/shm
+            # - mountPath: /opt/horserun/
+            #   name: opt-horserun
+            # - mountPath: /opt/horserun/config
+            #   name: opt-horserun-config
+            - mountPath: /opt/horserun/bin
+              name: opt-horserun-bin
+            - mountPath: /opt/horserun/work
+              name: opt-horserun-work
+            - mountPath: /opt/horserun/log
+              name: opt-horserun-log
+            - mountPath: /opt/horserun/data
+              name: opt-horserun-data
+            - mountPath: /opt/horserun/cache
+              name: opt-horserun-cache
+            - mountPath: /opt/horserun/snapshot
+              name: opt-horserun-snapshot
+            - mountPath: /var/run/docker/runtime-runc/moby/
+              name: docker-runtime
+            - name: dind
+              mountPath: /var/lib/docker
+            - name: opt-horserun-run
+              mountPath: /opt/horserun/run
+      volumes:
+        - name: run-udev
+          hostPath:
+            path: /run/udev
+        - name: dev-hugepages
+          hostPath:
+            path: /dev/hugepages
+        - name: opt-horserun
+          hostPath:
+            path: /opt/horserun/
+        - name: opt-horserun-log
+          hostPath:
+            path: /opt/horserun/log
+        - name: opt-horserun-config
+          hostPath:
+            path: /opt/horserun/config
+        - name: opt-horserun-work
+          hostPath:
+            path: /opt/horserun/work
+        - name: opt-horserun-bin
+          hostPath:
+            path: /opt/horserun/bin
+        - name: opt-horserun-cache
+          persistentVolumeClaim:
+            claimName: horserun-cache-pvc
+        - name: opt-horserun-data
+          hostPath:
+            path: /opt/horserun/data
+        - name: opt-horserun-snapshot
+          hostPath:
+            path: /opt/horserun/snapshot
+        - name: docker-runtime
+          hostPath:
+            path: /var/run/docker/runtime-runc/moby/
+        - name: dind
+          hostPath:
+            path: /opt/horserun/dind
+        - name: opt-horserun-run
+          hostPath:
+            path: /opt/horserun/run
+        - name: shm
+          hostPath:
+            path: /dev/shm
+      restartPolicy: Always

@@ -2,7 +2,7 @@
 #![allow(non_snake_case)]
 #![allow(non_camel_case_types)]
 #![allow(non_upper_case_globals)]
-// Functions returning `ixshare::common::Result` use the shared `common::Error`
+// Functions returning `services::common::Result` use the shared `common::Error`
 // enum, which is deliberately a single rich error type (184+ bytes) reused
 // across the workspace. Boxing it would require changing the shared library,
 // which is out of scope here; keep `-D warnings` clean by scoping this lint to
@@ -20,9 +20,9 @@ use std::env;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use ixshare::common::Result;
-use ixshare::na::node_agent_service_server::NodeAgentServiceServer;
-use ixshare::node_config::{NodeAgentConfig, NODE_CONFIG};
+use services::common::Result;
+use services::na::node_agent_service_server::NodeAgentServiceServer;
+use services::node_config::{NodeAgentConfig, NODE_CONFIG};
 use log::LevelFilter;
 use simple_logging::log_to_stderr;
 
@@ -42,7 +42,7 @@ pub const BLOB_ROOT: &str = "/opt/horserun/blob";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RunService {
     NodeAgent,
-    IxProxy,
+    Proxy,
     NodeAgentAll,
 }
 
@@ -50,7 +50,7 @@ fn parse_run_service() -> RunService {
     match env::var(RUN_SERVICE) {
         Ok(v) => match v.as_str() {
             "NodeAgent" => RunService::NodeAgent,
-            "IxProxy" => RunService::IxProxy,
+            "Proxy" => RunService::Proxy,
             "NodeAgentAll" => RunService::NodeAgentAll,
             other => {
                 log::error!("invalid environment variable {} -> {}", RUN_SERVICE, other);
@@ -66,7 +66,7 @@ fn parse_run_service() -> RunService {
 
 fn ensure_log_dir() -> Result<()> {
     std::fs::create_dir_all("/opt/horserun/log").map_err(|e| {
-        ixshare::common::Error::CommonError(format!(
+        services::common::Error::CommonError(format!(
             "failed to create /opt/horserun/log: {}",
             e
         ))
@@ -96,7 +96,7 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
     let pod_reporter = PodReporter::New(nodeConfig).await?;
 
     // Data-plane pod table, shared between the nodeagent control plane, the
-    // TSOT pod socket/muxer, and the IxProxy/CNI services.
+    // TSOT pod socket/muxer, and the Proxy/CNI services.
     let pod_table = dataplane::pod_table::PodTable::New();
 
     let svc = NodeAgentSvc::New(
@@ -164,7 +164,7 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
         }
     });
 
-    let ixproxy = grpc::ixproxy_svc::IxProxySvc::New(
+    let proxy = grpc::proxy_svc::ProxySvc::New(
         cidr_alloc,
         pod_table.clone(),
         pods.clone(),
@@ -174,12 +174,12 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
     let addr = format!("{}:{}", nodeConfig.nodeIp, nodeConfig.podMgrPort);
     let addr = addr
         .parse::<std::net::SocketAddr>()
-        .map_err(|e| ixshare::common::Error::CommonError(format!("invalid listen addr {}: {}", addr, e)))?;
+        .map_err(|e| services::common::Error::CommonError(format!("invalid listen addr {}: {}", addr, e)))?;
 
     let mut server = tonic::transport::Server::builder();
     let router = server
         .add_service(NodeAgentServiceServer::new(svc))
-        .add_service(grpc::ixproxy_svc::IxProxyServiceServer::new(ixproxy));
+        .add_service(grpc::proxy_svc::ProxyServiceServer::new(proxy));
 
     // Tier-A BlobService (file backend) when blob store is enabled.
     let router = if nodeConfig.enableBlobStore {
@@ -188,7 +188,7 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
         );
         // Blob fd broker: hands block memfds to consumers over a Unix-domain
         // socket (SCM_RIGHTS), so a separate process can mmap them itself.
-        let broker_path = ixshare::consts::BLOB_FD_BROKER_SOCKET_PATH;
+        let broker_path = services::consts::BLOB_FD_BROKER_SOCKET_PATH;
         if let Some(parent) = std::path::Path::new(broker_path).parent() {
             let _ = std::fs::create_dir_all(parent);
         }
@@ -196,7 +196,7 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
             grpc::blob_fd_broker::BlobFdBroker::New(broker_path)
                 .await
                 .map_err(|e| {
-                    ixshare::common::Error::CommonError(format!("blob fd broker: {:?}", e))
+                    services::common::Error::CommonError(format!("blob fd broker: {:?}", e))
                 })?;
         let broker_state = broker.state();
         tokio::spawn(async move {
@@ -218,7 +218,7 @@ async fn run_node_agent(nodeConfig: &NodeAgentConfig) -> Result<()> {
         .serve(addr)
         .await
         .map_err(|e| {
-            ixshare::common::Error::CommonError(format!("gRPC server error: {}", e))
+            services::common::Error::CommonError(format!("gRPC server error: {}", e))
         })?;
 
     Ok(())
@@ -238,7 +238,7 @@ async fn run_tsot_cni_server(
     let addr = format!("{}:{}", nodeIp, tsotCniPort);
     let addr = addr
         .parse::<std::net::SocketAddr>()
-        .map_err(|e| ixshare::common::Error::CommonError(format!("invalid cni listen addr {}: {}", addr, e)))?;
+        .map_err(|e| services::common::Error::CommonError(format!("invalid cni listen addr {}: {}", addr, e)))?;
 
     log::info!("tsot cni gRPC server listening on {}", addr);
     tonic::transport::Server::builder()
@@ -246,7 +246,7 @@ async fn run_tsot_cni_server(
         .serve(addr)
         .await
         .map_err(|e| {
-            ixshare::common::Error::CommonError(format!("tsot cni gRPC server error: {}", e))
+            services::common::Error::CommonError(format!("tsot cni gRPC server error: {}", e))
         })?;
 
     Ok(())
@@ -267,11 +267,11 @@ async fn main() -> Result<()> {
         RunService::NodeAgent | RunService::NodeAgentAll => {
             run_node_agent(&nodeConfig).await?;
         }
-        RunService::IxProxy => {
-            // The IxProxy data plane (TSOT muxer + pod socket) is started as part
-            // of run_node_agent; a standalone IxProxy-only mode is not separately
+        RunService::Proxy => {
+            // The Proxy data plane (TSOT muxer + pod socket) is started as part
+            // of run_node_agent; a standalone Proxy-only mode is not separately
             // wired in this V1.
-            log::info!("IxProxy data plane runs within the NodeAgent mode");
+            log::info!("Proxy data plane runs within the NodeAgent mode");
         }
     }
 

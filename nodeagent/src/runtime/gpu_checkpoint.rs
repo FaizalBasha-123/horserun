@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 use horserunlib::obj_mgr::funcsnapshot_mgr::SnapshotInfo;
 use horserunlib::resource::Standby;
 

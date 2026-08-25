@@ -1,5 +1,5 @@
 use horserunlib::resource::{GPUAlloc, GPUResourceMap, GPUType};
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 use std::collections::BTreeMap;
 use std::process::Command;
 

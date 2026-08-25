@@ -1,5 +1,5 @@
 use bytes::Bytes;
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 use super::BlobStore;

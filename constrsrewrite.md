@@ -1,4 +1,9 @@
 
+<!-- On-disk rename (2026-08-25): `ixshare/` was renamed to `services/` on disk
+     and the `ixshare` crate to `services`. All `ixshare/src/...` line citations
+     below now map to `services/src/...` on disk; `ixshare::` → `services::`.
+     Citations preserved as the historical change map. -->
+
 
 ```
 ============================================================

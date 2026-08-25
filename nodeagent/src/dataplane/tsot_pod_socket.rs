@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use ixshare::common::{Error, Result};
-use ixshare::tsot::{PodConnect, PodRegister};
+use services::common::{Error, Result};
+use services::tsot::{PodConnect, PodRegister};
 use prost::Message;
 use tokio_seqpacket::UnixSeqpacket;
 use tokio_seqpacket::UnixSeqpacketListener;

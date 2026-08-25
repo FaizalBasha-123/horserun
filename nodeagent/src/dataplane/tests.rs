@@ -6,8 +6,8 @@ use std::os::unix::io::FromRawFd;
 use std::sync::Arc;
 use tokio::sync::{Mutex, Notify};
 
-use ixshare::peer_mgr::TsotConnReq;
-use ixshare::tsot::PodRegister;
+use services::peer_mgr::TsotConnReq;
+use services::tsot::PodRegister;
 use prost::Message;
 use tokio_seqpacket::UnixSeqpacket;
 

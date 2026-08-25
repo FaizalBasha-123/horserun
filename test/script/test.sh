@@ -13,7 +13,7 @@ curl -s http://localhost:31501/debug/func_agents | jq . >func_agents.json
 
 nohup test/script/stopscheduler-cw.sh > stopscheduler-cw.log 2>&1 &
 
-nohup test/script/stopixproxy-cw.sh > stopixproxy-cw.log 2>&1 &
+nohup test/script/stopproxy-cw.sh > stopproxy-cw.log 2>&1 &
 
 
 test/ixtest/target/debug/ixtest concurrency=10 duration=20 alias="Qwen/Llama-3.2-3B-Instruct-FP8" model="neuralmagic/Llama-3.2-3B-Instruct-FP8" endpoint="http://166.19.16.217:4000" prompt="write a quick sor

@@ -18,24 +18,24 @@
 #![allow(deprecated)]
 
 #[macro_use]
-extern crate ixshare;
+extern crate services;
 
 extern crate rand;
 
 use std::io::Write;
 use std::sync::Arc;
 
-use ixshare::gateway::func_agent_mgr::GatewaySvc;
-use ixshare::gateway::metrics::{InitTracer, GATEWAY_METRICS};
-use ixshare::print::{init_verbose_logging_from_env, LOG};
+use services::gateway::func_agent_mgr::GatewaySvc;
+use services::gateway::metrics::{InitTracer, GATEWAY_METRICS};
+use services::print::{init_verbose_logging_from_env, LOG};
 use tokio::sync::Notify;
 
-use ixshare::common::*;
-use ixshare::metastore::unique_id::{UniqueId, UID};
-use ixshare::node_config::NODE_CONFIG;
-use ixshare::scheduler::scheduler::SchedulerSvc;
+use services::common::*;
+use services::metastore::unique_id::{UniqueId, UID};
+use services::node_config::NODE_CONFIG;
+use services::scheduler::scheduler::SchedulerSvc;
 
-use ixshare::state_svc::state_svc::{StateService, STATESVC_CONFIG};
+use services::state_svc::state_svc::{StateService, STATESVC_CONFIG};
 
 pub fn LogPanic(info: &str) {
     // std::fs::write("/opt/horserun/log/panic.log", info).expect("Unable to write file");

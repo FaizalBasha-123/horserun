@@ -9,7 +9,7 @@ path = "src/main.rs"
 
 [dependencies]
 horserunlib = { path = "../horserunlib" }
-ixshare = { path = "../ixshare" }
+services = { path = "../services" }
 
 tonic = { version = "0.8" }
 prost = "0.11"

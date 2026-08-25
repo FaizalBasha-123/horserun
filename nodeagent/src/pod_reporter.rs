@@ -1,7 +1,7 @@
-use ixshare::common::Result;
-use ixshare::etcd::etcd_store::EtcdStore;
-use ixshare::na::{CreateFuncPodReq, TerminatePodReq};
-use ixshare::node_config::NodeAgentConfig;
+use services::common::Result;
+use services::etcd::etcd_store::EtcdStore;
+use services::na::{CreateFuncPodReq, TerminatePodReq};
+use services::node_config::NodeAgentConfig;
 
 use horserunlib::obj_mgr::func_mgr::FuncSpec;
 use horserunlib::obj_mgr::funcsnapshot_mgr::{ContainerSnapshot, FuncSnapshot, SnapshotInfo, SnapshotMeta, SnapshotState};

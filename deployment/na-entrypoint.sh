@@ -10,12 +10,12 @@
 # nodeagent binary.
 set -e
 
-# The IxProxy data plane runs within NodeAgent mode (see nodeagent/src/main.rs),
-# so the IxProxy container does not need its own Docker daemon. Only NodeAgent
+# The Proxy data plane runs within NodeAgent mode (see nodeagent/src/main.rs),
+# so the Proxy container does not need its own Docker daemon. Only NodeAgent
 # (and NodeAgentAll) modes start dockerd here. This also avoids a dockerd lock
 # conflict when two containers share one /var/lib/docker bind mount.
-if [ "${RUN_SERVICE:-}" = "IxProxy" ]; then
-  echo "na-entrypoint: IxProxy mode, skipping dockerd startup"
+if [ "${RUN_SERVICE:-}" = "Proxy" ]; then
+  echo "na-entrypoint: Proxy mode, skipping dockerd startup"
   exec /usr/local/bin/nodeagent "$@"
 fi
 
@@ -32,5 +32,5 @@ for i in $(seq 1 60); do
   sleep 1
 done
 
-# Run the nodeagent binary (RUN_SERVICE selects NodeAgent / IxProxy / NodeAgentAll).
+# Run the nodeagent binary (RUN_SERVICE selects NodeAgent / Proxy / NodeAgentAll).
 exec /usr/local/bin/nodeagent "$@"

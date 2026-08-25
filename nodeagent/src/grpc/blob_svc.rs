@@ -5,9 +5,9 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use futures::Stream;
-use ixshare::na::blob_service_server::BlobService;
-pub use ixshare::na::blob_service_server::BlobServiceServer;
-use ixshare::na::{
+use services::na::blob_service_server::BlobService;
+pub use services::na::blob_service_server::BlobServiceServer;
+use services::na::{
     read_file_req, read_file_resp, BlobBlockLease, BlobReadFileReq, BlobReadFileResp,
     ReadFileReq, ReadFileResp,
 };

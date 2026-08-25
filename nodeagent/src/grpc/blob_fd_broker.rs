@@ -8,7 +8,7 @@ use tokio_seqpacket::UnixSeqpacket;
 use tokio_seqpacket::UnixSeqpacketListener;
 use tokio_seqpacket::ancillary::AncillaryMessageWriter;
 
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 
 // How long an un-returned lease is held before the reaper force-closes its
 // memfds. Guards against a consumer that connects, receives a lease, and dies

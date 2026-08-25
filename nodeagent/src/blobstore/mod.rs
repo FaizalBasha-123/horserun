@@ -1,7 +1,7 @@
 pub mod file_backend;
 
 use bytes::Bytes;
-use ixshare::common::Result;
+use services::common::Result;
 
 // Tier-A blob storage abstraction. The full product uses an SPDK-backed blob
 // store with RDMA-style zero-copy reads; the Tier-A fallback (file_backend)

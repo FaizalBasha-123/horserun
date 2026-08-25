@@ -1,6 +1,6 @@
-use ixshare::tsot_cni::tsot_cni_service_server::TsotCniService;
-pub use ixshare::tsot_cni::tsot_cni_service_server::TsotCniServiceServer;
-use ixshare::tsot_cni::{
+use services::tsot_cni::tsot_cni_service_server::TsotCniService;
+pub use services::tsot_cni::tsot_cni_service_server::TsotCniServiceServer;
+use services::tsot_cni::{
     GetPodSandboxAddrReq, GetPodSandboxAddrResp, RemovePodSandboxReq, RemovePodSandboxResp,
 };
 
@@ -10,7 +10,7 @@ use crate::dataplane::pod_table::{CniIndex, PodTable};
 // variant, where a real CNI plugin (invoked by kubelet, not by this codebase)
 // queries pod -> virtual-ip mappings. The Docker-in-Docker path does not need
 // this service; it is kept here for the CRI variant and stays in sync with the
-// shared CniIndex populated by IxProxyService.
+// shared CniIndex populated by ProxyService.
 pub struct TsotCniSvc {
     pub cni_index: CniIndex,
     pub pod_table: PodTable,

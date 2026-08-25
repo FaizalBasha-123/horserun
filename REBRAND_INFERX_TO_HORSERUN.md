@@ -20,6 +20,17 @@
 > - `INFERX` / `INFERX_` (upper case): **64** occurrences
 > - `inferx_admin`: **137** occurrences
 > - Files containing `inferx`: **404**
+>
+> **On-disk rename (2026-08-25, post-rebrand):** the internal crate/module
+> directories `ixshare/` and `ixctl/` were renamed to `services/` and `ctl/`
+> on disk, and the `ixshare` crate → `services`, `ixctl` bin → `ctl`, the
+> `ixmeta` proto package/module → `meta`, and the `ixproxy`/`IxProxy` gRPC
+> service → `proxy`/`Proxy` (RUN_SERVICE string contract: `IxProxy` → `Proxy`).
+> All `ixshare/src/...` and `ixctl/...` line citations below now map to
+> `services/...` and `ctl/...` on disk; all `ixshare::` → `services::`,
+> `crate::ixmeta` → `crate::meta`, `IxMetaService` → `MetaService`,
+> `IxProxyService` → `ProxyService`. The citations themselves are preserved
+> as the historical change map.
 
 ---
 
@@ -619,6 +630,47 @@ This gap is fully closed — deployable.
 **Definition of done (final):** `grep -ri "inferx" .` returns only intentional leftovers (documented
 above) + generated/binary artifacts. All 10 dependency groups fully renamed in lockstep. All phases
 verification gates green.
+
+---
+
+### Internal module rename (2026-08-25) — ixshare/ixctl/ixmeta/ixproxy → services/ctl/meta/proxy
+
+**Status:** code edits complete; **local build verified green 2026-08-25** — `cargo
+metadata`, `build --workspace`, `build --bin svc --bin ctl`, `build -p nodeagent`,
+`build pod_shim --release`, `test -p nodeagent` (24 passed), `clippy -p nodeagent -D warnings`
+all pass; zero residual `ix*` references (excluding .md docs).
+
+This is a *separate* rename from the `inferx`→`horserun` brand rename (Phases
+1–5). It erases the internal `ix*` crate/module/proto/service names:
+- `ixshare` (folder + crate) → `services`
+- `ixctl` (folder + bin + CLI) → `ctl`
+- `ixmeta` (proto package + module + generated code) → `meta` (`IxMetaService`→`MetaService`)
+- `ixproxy`/`IxProxy` (proto service + generated code + k8s/compose/entrypoint) → `proxy`/`Proxy`
+
+**Critical dependency groups moved in lockstep:**
+- Group 1 (RUN_SERVICE string contract): `na-entrypoint.sh` (`"IxProxy"`→`"Proxy"`),
+  `docker-compose.yml` + `docker-compose_blob.yml` (`RUN_SERVICE=IxProxy`→`Proxy`),
+  `k8s/proxy*.yaml` + `k8s1/proxy.yaml` (`value: "IxProxy"`→`value: "Proxy"`),
+  `nodeagent/src/main.rs` (`"IxProxy" => RunService::IxProxy` → `"Proxy" => RunService::Proxy`).
+- Group 2 (ixmeta proto package → gRPC wire path `/meta.MetaService/`): proto `package meta`,
+  `services/src/lib.rs` `pub mod meta`, all `crate::ixmeta`→`crate::meta` in etcd/metastore/state_svc.
+- Group 3 (IxProxyService proto service → generated `ProxyService`/`proxy_service_server`):
+  `na.proto` `service ProxyService`, `nodeagent/src/grpc/proxy_svc.rs`, `nodeagent/src/main.rs`.
+
+**Files renamed (git mv):** `ixshare`→`services`, `ixctl`→`ctl`, `ixmeta.proto`→`meta.proto`,
+`ixproxy_svc.rs`→`proxy_svc.rs`, `k8s/ixproxy*.yaml`→`proxy*.yaml` (5), `k8s1/ixproxy.yaml`→`proxy.yaml`,
+`stopixproxy*.sh`→`stopproxy*.sh` (2), `ixctl_logging_config.yaml`→`ctl_logging_config.yaml`.
+
+**Generated pb_gen regenerated:** deleted `ixmeta.rs`/`qmeta.rs`/`na.rs`; `cargo build`
+regenerates `meta.rs` + `na.rs`. (`qmeta.rs` was dead code — zero `include!`/`use` refs.)
+
+**Docs not mass-edited:** `REBRAND_INFERX_TO_HORSERUN.md` and `constrsrewrite.md`
+keep their historical `ixshare`/`ixctl` line citations; a note was added at the top
+of each mapping the old paths to the new on-disk names.
+
+**Local build gate (verified green 2026-08-25):** `cargo build` regenerates pb_gen
+and the workspace compiles (`svc`, `ctl`, `nodeagent`, `pod_shim`); `test -p nodeagent`
+passes; `grep` confirms zero `ix*` references remain (excluding .md docs).
 
 ---
 

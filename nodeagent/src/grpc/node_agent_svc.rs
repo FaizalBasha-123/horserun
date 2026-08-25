@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use ixshare::common::{Error, Result};
-use ixshare::na::node_agent_service_server::NodeAgentService;
-use ixshare::na::{
+use services::common::{Error, Result};
+use services::na::node_agent_service_server::NodeAgentService;
+use services::na::{
     CreateFuncPodReq, CreateFuncPodResp, CreatePodType, ReadPodLogReq, ReadPodLogResp,
     RemoveSnapshotReq, RemoveSnapshotResp, ResumePodReq, ResumePodResp, TerminatePodReq,
     TerminatePodResp,

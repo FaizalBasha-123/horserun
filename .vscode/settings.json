@@ -1,7 +1,7 @@
 {
   "rust-analyzer.linkedProjects": [
     "Cargo.toml",
-    "ixshare/Cargo.toml",
+    "services/Cargo.toml",
     "horserunlib/Cargo.toml",
     "test/ixtest/Cargo.toml"
   ]

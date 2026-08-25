@@ -78,6 +78,15 @@ services:
       - SECRDB_ADDR=postgresql://secret:${SECRET_DB_PASSWORD:-123456}@localhost:5431/secretdb
       - ENFORCE_BILLING=${ENFORCE_BILLING:-false}
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      # JWT validation needs a resolvable Keycloak URL from the host network.
+      # node.json bakes in http://keycloak:8080/authn (bridge-network DNS name),
+      # which the host-networked platform cannot resolve; override with the
+      # published port (keycloak-network maps 1260->8080).
+      - KEYCLOAK_URL=${KEYCLOAK_URL:-http://localhost:1260/authn}
+      - KEYCLOAK_REALM=${KEYCLOAK_REALM:-horserun}
+      # /v1/* provider API (OpenAI-compatible) requires tenant allowlist; the
+      # default horserun tenant must be listed or every provider call 403s.
+      - PROVIDER_API_ALLOWED_TENANTS=${PROVIDER_API_ALLOWED_TENANTS:-horserun}
     pid: "host"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:4000" ]
@@ -156,7 +165,7 @@ services:
             - driver: nvidia
               count: all # alternatively, use `count: all` for all GPUs
               capabilities: [ gpu ]
-  horserun_ixproxy:
+  horserun_proxy:
     image: horserun/horserun_na:${NA_VERSION}
     restart: always
     container_name: horserun_proxy
@@ -170,7 +179,7 @@ services:
         hard: 1048576  # hard limit  
     environment:
       - STATESVC_ADDR=http://localhost:1237
-      - RUN_SERVICE=IxProxy
+      - RUN_SERVICE=Proxy
       - POD_IP=${LOCAL_IP}
       - NODE_NAME=${HOSTNAME}
       - ALLOC_MEMORY=${PROXY_ALLOC_MEMORY:-180Gi}
@@ -203,7 +212,7 @@ services:
         condition: service_started
     volumes:
       # - /opt/horserun/bin:/opt/horserun/bin
-      # IxProxy shares the nodeagent binary; it also needs node.json
+      # Proxy shares the nodeagent binary; it also needs node.json
       # (/opt/horserun/config/node.json) or NODE_CONFIG panics at startup.
       - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data

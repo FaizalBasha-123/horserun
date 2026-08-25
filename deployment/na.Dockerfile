@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
-# NodeAgent / IxProxy image (horserun/horserun_na).
+# NodeAgent / Proxy image (horserun/horserun_na).
 #
 # Runs the nodeagent binary (Docker control plane + TSOT data plane + CNI + GPU
-# checkpoint) and the IxProxy data plane, sharing a single image per
+# checkpoint) and the Proxy data plane, sharing a single image per
 # docker-compose.yml (RUN_SERVICE selects the mode).
 #
 # Base matches one.Dockerfile so the CUDA/driver ABI is compatible across the
@@ -33,10 +33,10 @@ RUN apt-get update && apt-get install -y \
 ENV PATH="/root/.cargo/bin:${PATH}"
 # Stage the whole source tree (root workspace + nodeagent crate + pod_shim
 # standalone crate) so the build resolves the relative-path deps horserunlib
-# and ixshare and builds inside this image.
+# and services and builds inside this image.
 COPY . .
 # `-p nodeagent --bin nodeagent` (not `--bin nodeagent` alone): the workspace
-# root also declares the `qservice` package with `ixctl`/`svc` bins, so a bare
+# root also declares the `qservice` package with `ctl`/`svc` bins, so a bare
 # `cargo build --bin nodeagent` from the root resolves against the wrong default
 # package and fails with "no bin target named `nodeagent` in default-run
 # packages". Selecting the member package explicitly builds the nodeagent bin.

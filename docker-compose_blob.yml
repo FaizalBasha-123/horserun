@@ -141,7 +141,7 @@ services:
         condition: service_started
     volumes:
       - /opt/horserun/bin:/opt/horserun/bin
-      # Nodeagent/IxProxy require node.json at /opt/horserun/config/node.json
+      # Nodeagent/Proxy require node.json at /opt/horserun/config/node.json
       # (NODE_CONFIG panics if absent); bind-mounted from the host tree.
       - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data
@@ -163,7 +163,7 @@ services:
             - driver: nvidia
               count: all # alternatively, use `count: all` for all GPUs
               capabilities: [ gpu ]
-  horserun_ixproxy:
+  horserun_proxy:
     image: horserun/horserun_na:${NA_VERSION}
     restart: always
     container_name: horserun_proxy
@@ -173,7 +173,7 @@ services:
     network_mode: "host"
     environment:
       - STATESVC_ADDR=http://localhost:1237
-      - RUN_SERVICE=IxProxy
+      - RUN_SERVICE=Proxy
       - POD_IP=${LOCAL_IP}
       - NODE_NAME=${HOSTNAME}
       - ALLOC_MEMORY=180Gi
@@ -206,7 +206,7 @@ services:
         condition: service_started
     volumes:
       - /opt/horserun/bin:/opt/horserun/bin
-      # Nodeagent/IxProxy require node.json at /opt/horserun/config/node.json
+      # Nodeagent/Proxy require node.json at /opt/horserun/config/node.json
       # (NODE_CONFIG panics if absent); bind-mounted from the host tree.
       - /opt/horserun/config:/opt/horserun/config
       - /opt/horserun/data:/opt/horserun/data

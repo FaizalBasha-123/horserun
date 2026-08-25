@@ -14,7 +14,7 @@ UBUNTU_VERSION :=$(shell lsb_release -sr)
 
 all: ctl dash spdk runmodel
 
-WATCHED_DIR := ixshare svc
+WATCHED_DIR := services svc
 
 svc: $(shell find $(WATCHED_DIR) -type f)
 	cargo +stable build --bin svc
@@ -36,7 +36,7 @@ svcdeploy: svc
 
 nodeagent: $(shell find nodeagent -type f)
 	# `-p nodeagent --bin nodeagent` (not `--bin nodeagent`): the workspace root
-	# also declares the `qservice` package (ixctl/svc bins), so a bare `--bin
+	# also declares the `qservice` package (ctl/svc bins), so a bare `--bin
 	# nodeagent` from the root resolves against the wrong default package and
 	# fails with "no bin target named `nodeagent`". Select the member explicitly.
 	cargo +stable build -p nodeagent --bin nodeagent
@@ -46,7 +46,7 @@ nodeagent: $(shell find nodeagent -type f)
 # Compile/verification gate for the nodeagent crate (Fix 3 of the remediation
 # plan). This MUST pass before `horserun/horserun_na` is tagged/pushed. Clippy
 # is scoped to the nodeagent crate only: full-workspace `-D warnings` still
-# fails on ~346 PRE-EXISTING lints in the legacy `horserunlib`/`ixshare/build.rs`
+# fails on ~346 PRE-EXISTING lints in the legacy `horserunlib`/`services/build.rs`
 # crates (see REBRAND_INFERX_TO_HORSERUN.md Part F) that are unrelated to this
 # remediation plan; nodeagent itself is clippy-clean.
 nodeagent-check: nodeagent
@@ -74,7 +74,7 @@ nadeploy:
 	cp ./Cargo.toml ./target/na/Cargo.toml
 	cp -r ./nodeagent ./target/na/nodeagent
 	cp -r ./horserunlib ./target/na/horserunlib
-	cp -r ./ixshare ./target/na/ixshare
+	cp -r ./services ./target/na/services
 	# Stage node config onto the host /opt/horserun/config tree: the na image
 	# does NOT bake node.json (see docker-compose bind-mount), and the nodeagent
 	# NODE_CONFIG panics at startup if /opt/horserun/config/node.json is absent.
@@ -140,10 +140,10 @@ pushall: pushsvc pushdb pushdash
 
 ctl:
 	# need to run "cargo install bindgen-cli"
-	OPENSSL_STATIC=1 AWS_LC_SYS_PREGENERATING_BINDINGS=1 cargo +stable build --bin ixctl --release
-	# sudo strip target/debug/ixctl
-	-sudo cp -f ixctl_logging_config.yaml /opt/horserun/config/
-	-sudo cp -f target/release/ixctl /opt/horserun/bin/
+	OPENSSL_STATIC=1 AWS_LC_SYS_PREGENERATING_BINDINGS=1 cargo +stable build --bin ctl --release
+	# sudo strip target/debug/ctl
+	-sudo cp -f ctl_logging_config.yaml /opt/horserun/config/
+	-sudo cp -f target/release/ctl /opt/horserun/bin/
 
 dash:
 	mkdir -p ./target/dashboard
@@ -272,7 +272,7 @@ runkblob:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | sudo kubectl apply -f -
-	# VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | sudo kubectl apply -f -
+	# VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | sudo kubectl apply -f -
 	# VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | sudo kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard.yaml | sudo kubectl apply -f -
 	# sudo kubectl apply -f k8s/dashboard.yaml
@@ -335,21 +335,21 @@ runna:
 	# -sudo rm /opt/horserun/log/*.log
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | sudo kubectl apply -f -
 stopna:
-# 	sudo kubectl delete DaemonSet ixproxy
+# 	sudo kubectl delete DaemonSet proxy
 	sudo kubectl delete DaemonSet nodeagent-blob
 	sudo kubectl delete DaemonSet nodeagent-file
 
 runproxy:
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | sudo kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | sudo kubectl apply -f -
 stopproxy:
-	sudo kubectl delete DaemonSet ixproxy
+	sudo kubectl delete DaemonSet proxy
 
 runnaall:
 	# -sudo rm /opt/horserun/log/*.log
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | sudo kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | sudo kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | sudo kubectl apply -f -
 stopnaall:
-	sudo kubectl delete DaemonSet ixproxy
+	sudo kubectl delete DaemonSet proxy
 	sudo kubectl delete DaemonSet nodeagent-blob
 	sudo kubectl delete DaemonSet nodeagent-file
 
@@ -368,7 +368,7 @@ runallcw:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard_lb.yaml | kubectl apply -f -
@@ -386,7 +386,7 @@ runallfw:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard_lb.yaml | kubectl apply -f -
@@ -404,7 +404,7 @@ runallnb:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | sudo kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy-nb.yaml | sudo kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy-nb.yaml | sudo kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent-nb.yaml | sudo kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard.yaml | sudo kubectl apply -f -
 	sudo kubectl apply -f k8s/ingress.yaml
@@ -420,7 +420,7 @@ runallnbmg:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | sudo kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | sudo kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy-nbmg.yaml | sudo kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy-nbmg.yaml | sudo kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent-nbmg.yaml | sudo kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard-nb.yaml | sudo kubectl apply -f -
 	sudo kubectl apply -f k8s/ingress.yaml
@@ -436,7 +436,7 @@ runallcx:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/statesvc.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/gateway.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s/scheduler.yaml | kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s/ixproxy.yaml | kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s/proxy.yaml | kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s/nodeagent.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s/dashboard_lb.yaml | kubectl apply -f -
@@ -456,7 +456,7 @@ runallcwnew:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/statesvc.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/gateway-cwnew.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/scheduler.yaml | kubectl apply -f -
-	VERSION=$(NA_VERSION) envsubst < k8s1/ixproxy-cwnew.yaml | kubectl apply -f -
+	VERSION=$(NA_VERSION) envsubst < k8s1/proxy-cwnew.yaml | kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s1/nodeagent-cwnew.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s1/dashboard-cwnew.yaml | kubectl apply -f -
 	kubectl apply -f k8s1/ingress-cwnew.yaml
@@ -477,7 +477,7 @@ runall:
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/statesvc.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/gateway.yaml | kubectl apply -f -
 	VERSION=$(PLATFORM_VERSION) envsubst < k8s1/scheduler.yaml | kubectl apply -f -
-# 	VERSION=$(NA_VERSION) envsubst < k8s1/ixproxy.yaml | kubectl apply -f -
+# 	VERSION=$(NA_VERSION) envsubst < k8s1/proxy.yaml | kubectl apply -f -
 	VERSION=$(NA_VERSION) envsubst < k8s1/nodeagent.yaml | kubectl apply -f -
 	VERSION=$(DASHBOARD_VERSION) envsubst < k8s1/dashboard.yaml | kubectl apply -f -
 # 	kubectl apply -f k8s1/ingress-cwnew.yaml

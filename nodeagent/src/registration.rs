@@ -2,9 +2,9 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use tokio::sync::Notify;
 
-use ixshare::common::{Error, Result};
-use ixshare::etcd::etcd_store::EtcdStore;
-use ixshare::node_config::NodeAgentConfig;
+use services::common::{Error, Result};
+use services::etcd::etcd_store::EtcdStore;
+use services::node_config::NodeAgentConfig;
 use horserunlib::obj_mgr::node_mgr::{NAState, Node, NodeSpec};
 use horserunlib::resource::NodeResources;
 

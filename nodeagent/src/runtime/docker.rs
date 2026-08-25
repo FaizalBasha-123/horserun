@@ -11,7 +11,7 @@ use bollard::Docker;
 use futures::StreamExt;
 use horserunlib::obj_mgr::func_mgr::FuncSpec;
 use horserunlib::resource::{NodeResources, Resources};
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 
 // Dedicated user-defined bridge network that function containers attach to for
 // NAT egress. It is created once at nodeagent startup with inter-container

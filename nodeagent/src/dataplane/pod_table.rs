@@ -4,7 +4,7 @@ use tokio::sync::RwLock;
 use tokio_seqpacket::UnixSeqpacket;
 
 // A pod's data-plane endpoint. `sock` is None while the ip is merely reserved
-// (e.g. by IxProxyService::create_pod_sandbox) and becomes Some once the pod's
+// (e.g. by ProxyService::create_pod_sandbox) and becomes Some once the pod's
 // shim connects and sends a PodRegister over the TSOT seqpacket socket. The
 // socket is wrapped in Arc because the muxer may hand multiple connections to
 // the same pod concurrently (UnixSeqpacket I/O is safe via shared &self).
@@ -17,7 +17,7 @@ pub struct PodHandle {
 // A secondary index for the CRI/CNI path: maps a pod's sandbox identifier
 // (the CRI pod_uid and/or container_id) to its virtual ip. This lets the
 // kubelet-invoked CNI plugin query the ip for a sandbox by its CRI ids. It is
-// kept in sync with the primary (ip -> handle) table by IxProxyService.
+// kept in sync with the primary (ip -> handle) table by ProxyService.
 #[derive(Clone, Default)]
 pub struct CniIndex {
     inner: Arc<RwLock<HashMap<String, u32>>>,
@@ -45,7 +45,7 @@ impl CniIndex {
 
 // Maps a pod's virtual ip (host-order u32) to its data-plane endpoint.
 // Shared between the TSOT pod-socket acceptor, the TSOT muxer, and the
-// IxProxy gRPC service.
+// Proxy gRPC service.
 #[derive(Clone, Default)]
 pub struct PodTable {
     inner: Arc<RwLock<HashMap<u32, PodHandle>>>,

@@ -1,4 +1,4 @@
-use ixshare::common::{Error, Result};
+use services::common::{Error, Result};
 use std::collections::BTreeMap;
 
 use ipnetwork::Ipv4Network;
