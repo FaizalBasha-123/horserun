@@ -160,7 +160,9 @@ resource "aws_iam_role" "horserun_ci" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}/*/${var.github_repo}@*:*"
+          # GitHub's OIDC sub format (verified from a live token 2026-08-26):
+          #   repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}@*/${var.github_repo}@*:*"
         }
       }
     }]
