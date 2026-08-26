@@ -88,7 +88,11 @@ jobs:
         with:
           name: ctl-bin
           path: target/release/ctl
-          if-no-files-found: error
+          # The ctl host CLI is optional (not used by the VM deploy, which pulls
+          # docker images + the repo tarball). The Makefile target name `ctl`
+          # collides with the ctl/ source dir, so make may report it "up to date"
+          # without building; a missing binary must not block the deploy.
+          if-no-files-found: warn
 
   deploy-vm:
     name: Start VM, pull builds, deploy
@@ -125,6 +129,9 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:

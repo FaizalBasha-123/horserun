@@ -10,7 +10,7 @@ SPDK_VERSION ?= v0.2.6
 NODE_NAME=${shell hostname}
 UBUNTU_VERSION :=$(shell lsb_release -sr)
 
-.PHONY: svc
+.PHONY: svc ctl
 
 all: ctl dash spdk runmodel
 
