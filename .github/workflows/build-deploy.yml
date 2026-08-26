@@ -71,11 +71,15 @@ jobs:
       - name: Install Rust toolchain (for make svcdeploy / ctl)
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install build prerequisites (cmake, protobuf, gcc)
+      - name: Install build prerequisites (cmake, protobuf, gcc, OpenSSL headers)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake build-essential protobuf-compiler
+            cmake build-essential protobuf-compiler \
+            libssl-dev clang llvm-dev libclang-dev
+
+      - name: Install bindgen-cli (required by aws-lc-sys for make ctl)
+        run: cargo install bindgen-cli --locked
 
       - name: Build images + ctl, push to ECR
         run: bash deployment/aws/ci/build-push-images.sh
