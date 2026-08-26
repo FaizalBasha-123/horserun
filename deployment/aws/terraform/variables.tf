@@ -52,3 +52,15 @@ variable "tags" {
     Managed = "terraform"
   }
 }
+
+variable "github_owner" {
+  description = "GitHub org/user that owns the CI repository (for OIDC trust)"
+  type        = string
+  default     = "FaizalBasha-123"
+}
+
+variable "github_repo" {
+  description = "GitHub repository name (for OIDC trust)"
+  type        = string
+  default     = "horserun"
+}

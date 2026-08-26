@@ -22,3 +22,18 @@ output "ssh_command" {
   description = "Example SSH command to reach the instance"
   value       = "ssh -i <your-key.pem> ubuntu@${aws_instance.horserun.public_ip}"
 }
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs for the four horserun images (for CI push)"
+  value = {
+    platform  = aws_ecr_repository.horserun["platform"].repository_url
+    dashboard = aws_ecr_repository.horserun["dashboard"].repository_url
+    postgres  = aws_ecr_repository.horserun["postgres"].repository_url
+    na        = aws_ecr_repository.horserun["na"].repository_url
+  }
+}
+
+output "ci_runner_role_arn" {
+  description = "ARN of the IAM role GitHub Actions assumes via OIDC"
+  value       = aws_iam_role.horserun_ci.arn
+}

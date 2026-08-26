@@ -70,6 +70,7 @@ resource "aws_instance" "horserun" {
   key_name               = var.key_name
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [aws_security_group.horserun.id]
+  iam_instance_profile   = aws_iam_instance_profile.horserun_instance.name
 
   root_block_device {
     volume_size = 40

@@ -1,0 +1,135 @@
+# build-deploy.yml — the 4-step CI/CD automation for the horserun AWS GPU VM:
+#
+#   clean (once, manual) -> CI build -> start VM -> push builds -> deploy -> stop VM (not terminate)
+#
+# Flow:
+#   1. build-and-push : build the 4 images + ctl binary, push images to ECR,
+#                       upload repo tarball to the CI sync S3 bucket.
+#   2. deploy-vm      : start the (stopped) VM, wait for boot + SSM + docker,
+#                       then pull images from ECR, retag, and run deploy.sh.
+#   3. stop-vm        : stop the instance (EBS disk persists — NOT terminated)
+#                       so the hourly GPU charge stops.
+#
+# Security: AWS auth via OIDC (no long-lived keys) using the ci_runner role
+# created in deployment/aws/terraform/ecr.tf. VM access via SSM instance
+# profile (no SSH key, no open port 22 to the public).
+#
+# Required repo secrets:
+#   AWS_ROLE_ARN    -> arn of the terraform `horserun_ci` role (terraform output
+#                      `ci_runner_role_arn`)
+#   AWS_REGION      -> e.g. us-east-1
+#   AWS_ACCOUNT_ID  -> the AWS account that owns ECR/the instance
+#   INSTANCE_ID     -> the EC2 instance id (terraform output `instance_id`)
+#
+# Optional secret:
+#   SYNC_BUCKET     -> default horserun-ci-sync-<ACCOUNT_ID>
+#
+# Triggers: workflow_dispatch (manual) by default. Add push: branches: [main]
+# if you want it to run on every commit.
+
+name: horserun-ci-build-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      clean_target:
+        description: "Also wipe stale target/ build dirs on the VM (clean once)"
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: horserun-vm-ci
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+  INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
+
+jobs:
+  build-and-push:
+    name: Build + push to ECR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-duration-seconds: 1800
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Install Rust toolchain (for make svcdeploy / ctl)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install build prerequisites (cmake, protobuf, gcc)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake build-essential protobuf-compiler
+
+      - name: Build images + ctl, push to ECR
+        run: bash deployment/aws/ci/build-push-images.sh
+
+      - name: Sync repo tarball to S3
+        run: bash deployment/aws/ci/sync-repo.sh
+
+      - name: Upload ctl binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctl-bin
+          path: target/release/ctl
+          if-no-files-found: error
+
+  deploy-vm:
+    name: Start VM, pull builds, deploy
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-duration-seconds: 3600
+
+      - name: Start VM + wait for boot/SSM/docker
+        run: |
+          bash deployment/aws/ci/start-vm.sh
+          bash deployment/aws/ci/wait-boot.sh
+
+      - name: Clean stale target dirs (guarded, one-time)
+        if: inputs.clean_target == true
+        run: bash deployment/aws/ci/clean-target-once.sh
+
+      - name: Pull images from ECR, retag, deploy
+        env:
+          SKIP_BUILD: "1"
+        run: bash deployment/aws/ci/deploy-vm.sh
+
+  stop-vm:
+    name: Stop VM (save cost)
+    needs: deploy-vm
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Stop VM
+        run: bash deployment/aws/ci/stop-vm.sh

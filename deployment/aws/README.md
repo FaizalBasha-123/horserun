@@ -12,8 +12,55 @@ deployment/aws/
 ├── build_images.sh           # build the horserun docker images (svc/dash/db)
 ├── deploy.sh                 # full bring-up: build -> make run -> healthcheck -> import
 ├── import_default_model.sh   # import config/Qwen2.5-Coder-0.5B.json into the catalog
+├── ci/                       # CI/CD automation for the "build->start->push->stop" flow
+│   ├── start-vm.sh           #   start the (stopped) instance, wait for SSM online
+│   ├── wait-boot.sh          #   wait for SSM agent + docker ready
+│   ├── stop-vm.sh            #   stop the instance (disk persists; NOT terminated)
+│   ├── clean-target-once.sh  #   one-time wipe of stale target/ build dirs on the VM
+│   ├── ssm-run.sh            #   run a shell command on the VM via AWS SSM (no SSH key)
+│   ├── build-push-images.sh  #   build 4 images + ctl, push to ECR (CI runner)
+│   ├── sync-repo.sh          #   package repo (excl. target/.git) to S3 for the VM
+│   └── deploy-vm.sh          #   on VM: ECR pull -> retag -> deploy.sh (SKIP_BUILD=1)
 └── terraform/                # minimal infra-as-code (EC2 + SG + data volume)
 ```
+
+## CI/CD automation (GitHub Actions → AWS)
+
+The repo ships a 4-step automated flow (`.github/workflows/build-deploy.yml`):
+**clean (once) → CI build → start VM → push builds → deploy → stop VM (not terminate).**
+
+- **Build** runs on a GitHub `ubuntu-latest` runner: builds the 4 images + `ctl`
+  binary, pushes images to **ECR**, and uploads the repo tarball to a **S3 sync bucket**.
+- **Deploy** starts the stopped instance, waits for SSM + docker, then pulls the
+  images from ECR, retags them to the `horserun/*` names `docker-compose` expects,
+  and runs `deploy.sh` with `SKIP_BUILD=1` (no local rebuild).
+- **Stop** stops the instance so the hourly GPU charge ends. The EBS disk persists,
+  so the next run just restarts it.
+
+### One-time infra + secrets setup
+
+1. `terraform apply` in `deployment/aws/terraform/`. This provisions:
+   - the 4 ECR repos + the CI sync S3 bucket,
+   - the **instance role** (SSM core + ECR pull + S3 read) attached to the EC2 instance,
+   - the **CI runner role** trusted by GitHub via OIDC.
+   - Check `terraform plan` first: if the account already has a GitHub OIDC provider,
+     import it (`terraform import aws_iam_openid_connect_provider.github <arn>`) rather
+     than letting it create a duplicate.
+2. From `terraform output` capture `ci_runner_role_arn` (also `instance_id`,
+   `ecr_repository_urls`).
+3. In the GitHub repo settings add **Actions secrets**:
+   - `AWS_ROLE_ARN` = the `ci_runner_role_arn`
+   - `AWS_REGION` = e.g. `us-east-1`
+   - `AWS_ACCOUNT_ID`
+   - `INSTANCE_ID` = the terraform `instance_id`
+   - `SYNC_BUCKET` (optional; defaults to `horserun-ci-sync-<ACCOUNT_ID>`)
+4. `secrets.env` lives **on the VM** (persists on the EBS volume; it is gitignored and
+   excluded from the CI tarball). Place it at `/root/horserun/secrets.env` once.
+
+### Running the flow
+
+Trigger the `horserun-ci-build-deploy` workflow manually (Actions → run workflow).
+Tick `clean_target` on the first run to wipe stale `target/` dirs on the VM.
 
 ## Prerequisites
 

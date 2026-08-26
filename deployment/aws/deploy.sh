@@ -33,8 +33,12 @@ else
 fi
 
 # ---- 1. Build images ----------------------------------------------------------
-log "Building images"
-bash deployment/aws/build_images.sh
+if [ "${SKIP_BUILD:-0}" = "1" ]; then
+    log "SKIP_BUILD=1 — skipping local image build (images pulled/retagged by CI)"
+else
+    log "Building images"
+    bash deployment/aws/build_images.sh
+fi
 
 # ---- 2. Bring up the stack ----------------------------------------------------
 log "Bringing up the stack (make run)"

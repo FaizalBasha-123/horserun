@@ -31,3 +31,7 @@ secrets.env
 # Python bytecode / cache
 __pycache__/
 *.pyc
+
+# Terraform local provider cache / working dirs (never commit)
+.terraform/
+*.tfstate.lock.info
